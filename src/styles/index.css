@@ -1,0 +1,230 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-color: #08090C;
+    --surface-color: #0E1015;
+    --surface-2-color: #13151C;
+    --surface-3-color: #181B22;
+    --border-color: #1E212B;
+    --border-subtle: #171920;
+    --text-primary: #F4F4F5;
+    --text-muted: #9496A1;
+    --accent-color: #5E6AD2;
+    --accent-glow: rgba(94, 106, 210, 0.15);
+  }
+
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+    zoom: 0.8;
+  }
+
+  body {
+    background-color: #08090C;
+    color: #F4F4F5;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  /* Focus ring for accessibility */
+  *:focus-visible {
+    outline: 2px solid #5E6AD2;
+    outline-offset: 2px;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #08090C;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1F2128;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #2D3139;
+}
+
+/* Visibly noticeable technical background grid */
+.bg-tech-grid {
+  background-size: 48px 48px;
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.038) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.038) 1px, transparent 1px);
+}
+
+.bg-tech-dots {
+  background-size: 24px 24px;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+}
+
+.mask-radial-faded {
+  mask-image: radial-gradient(circle at 50% 35%, black 30%, transparent 80%);
+  -webkit-mask-image: radial-gradient(circle at 50% 35%, black 30%, transparent 80%);
+}
+
+.mask-radial-hero {
+  mask-image: radial-gradient(ellipse at 50% 42%, black 45%, transparent 88%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 42%, black 45%, transparent 88%);
+}
+
+.mask-radial-section {
+  mask-image: radial-gradient(circle at 50% 0%, black 30%, transparent 85%);
+  -webkit-mask-image: radial-gradient(circle at 50% 0%, black 30%, transparent 85%);
+}
+
+/* Analog noise grain texture */
+.bg-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.045'/%3E%3C/svg%3E");
+}
+
+/* Ambient Slow Floating Light Keyframes (Rich multi-axis drift) */
+@keyframes ambient-float-1 {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.8;
+  }
+  33% {
+    transform: translate(40px, -35px) scale(1.08);
+    opacity: 0.95;
+  }
+  66% {
+    transform: translate(-25px, 20px) scale(0.96);
+    opacity: 0.75;
+  }
+}
+
+@keyframes ambient-float-2 {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.7;
+  }
+  33% {
+    transform: translate(-45px, 30px) scale(0.92);
+    opacity: 0.85;
+  }
+  66% {
+    transform: translate(30px, -20px) scale(1.06);
+    opacity: 0.75;
+  }
+}
+
+@keyframes ambient-float-3 {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translate(35px, 25px) scale(1.1);
+    opacity: 0.85;
+  }
+}
+
+@keyframes subtle-pulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes dash-flow {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+@keyframes node-beacon {
+  0%, 100% {
+    r: 3.5;
+    opacity: 0.8;
+  }
+  50% {
+    r: 5.5;
+    opacity: 1;
+  }
+}
+
+@keyframes scanline-sweep {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.6;
+  }
+  80% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(350%);
+    opacity: 0;
+  }
+}
+
+.animate-ambient-1 {
+  animation: ambient-float-1 16s ease-in-out infinite;
+}
+
+.animate-ambient-2 {
+  animation: ambient-float-2 22s ease-in-out infinite;
+}
+
+.animate-ambient-3 {
+  animation: ambient-float-3 26s ease-in-out infinite;
+}
+
+.animate-subtle-pulse {
+  animation: subtle-pulse 2.8s ease-in-out infinite;
+}
+
+.animate-dash-flow {
+  animation: dash-flow 3.5s linear infinite;
+}
+
+.animate-dash-flow-slow {
+  animation: dash-flow 5.5s linear infinite;
+}
+
+.animate-scanline-sweep {
+  animation: scanline-sweep 7s ease-in-out infinite;
+}
+
+/* Motion reduction support */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-ambient-1,
+  .animate-ambient-2,
+  .animate-ambient-3,
+  .animate-subtle-pulse,
+  .animate-dash-flow,
+  .animate-dash-flow-slow,
+  .animate-scanline-sweep {
+    animation: none !important;
+  }
+}
+

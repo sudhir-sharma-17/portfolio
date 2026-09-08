@@ -1,0 +1,84 @@
+import React from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { GraduationCap, Calendar, Award } from 'lucide-react';
+import { Education as EducationType } from '../../types/portfolio';
+import { ScrollReveal } from '../common/ScrollReveal';
+
+interface EducationProps {
+  educationList: EducationType[];
+}
+
+export const Education: React.FC<EducationProps> = ({ educationList }) => {
+  const shouldReduceMotion = useReducedMotion();
+
+  return (
+    <section id="education" className="py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-border-subtle/80 relative">
+      {/* Section Header */}
+      <ScrollReveal className="mb-14 text-left">
+        <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold tracking-[0.18em] text-accent-light uppercase mb-2.5">
+          <GraduationCap className="w-3.5 h-3.5" />
+          <span>05 / ACADEMIC FOUNDATION</span>
+        </div>
+        <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tightest uppercase">
+          EDUCATION
+        </h2>
+        <p className="mt-3 text-sm sm:text-base text-primary-muted max-w-xl font-normal leading-relaxed">
+          Formal academic training in computer science, system fundamentals, and software engineering principles.
+        </p>
+      </ScrollReveal>
+
+      <div className="grid grid-cols-1 gap-6">
+        {educationList.map((item, index) => (
+          <motion.div
+            key={item.id}
+            initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-40px' }}
+            transition={{ duration: shouldReduceMotion ? 0.01 : 0.4, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
+            whileHover={shouldReduceMotion ? {} : { y: -3, transition: { duration: 0.15 } }}
+            className="group bg-surface border border-border hover:border-border-strong rounded-xl p-6 sm:p-8 transition-all duration-200 shadow-md shadow-black/10 relative overflow-hidden"
+          >
+            {/* Subtle top edge glow */}
+            <div
+              className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-accent/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+              aria-hidden="true"
+            />
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 className="text-xl sm:text-2xl font-bold text-white mb-1 group-hover:text-accent-light transition-colors">
+                  {item.degree}
+                </h3>
+                <div className="text-sm sm:text-base font-semibold text-accent-light">
+                  {item.institution}
+                </div>
+              </div>
+
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-elevated border border-border text-xs font-mono text-primary-dim self-start sm:self-auto">
+                <Calendar className="w-3.5 h-3.5 text-accent" />
+                <span>{item.period}</span>
+              </div>
+            </div>
+
+            <p className="text-sm sm:text-base text-primary-muted leading-relaxed mb-6 font-normal">
+              {item.description}
+            </p>
+
+            {item.highlights && item.highlights.length > 0 && (
+              <div className="space-y-2 pt-4 border-t border-border">
+                {item.highlights.map((highlight, i) => (
+                  <div key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-primary-muted">
+                    <Award className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
+                    <span>{highlight}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </motion.div>
+        ))}
+      </div>
+    </section>
+  );
+};
+
+

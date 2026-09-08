@@ -1,0 +1,138 @@
+export interface Profile {
+  id?: string;
+  name: string;
+  headline: string;
+  supportingText?: string;
+  bio: string;
+  location: string;
+  email: string;
+  profileImageUrl?: string;
+  resumeUrl?: string;
+  github?: string;
+  linkedin?: string;
+  status: string;
+}
+
+export interface ArchitectureStep {
+  id: number;
+  label: string;
+  title: string;
+  description: string;
+  tag: string;
+  iconType: 'user' | 'language' | 'nlp' | 'ai' | 'database' | 'response' | 'hardware' | 'sensor' | 'led';
+}
+
+export interface ProjectSection {
+  id?: string;
+  projectId?: string;
+  sectionType: 'overview' | 'problem' | 'approach' | 'architecture' | 'implementation' | 'key_outcomes' | 'custom';
+  title: string;
+  content: string;
+  displayOrder: number;
+}
+
+export type ProjectStatus = 'draft' | 'published';
+
+export interface Project {
+  id: string;
+  slug: string;
+  title: string;
+  category: string;
+  shortDescription: string;
+  technologies: string[];
+  coverImageUrl?: string;
+  featured?: boolean;
+  displayOrder?: number;
+  status?: ProjectStatus;
+  
+  // Case Study detailed fields
+  overview: string;
+  problem: string;
+  approach: string;
+  architectureFlow?: ArchitectureStep[];
+  implementation: string[];
+  keyOutcomes: string[];
+  sections?: ProjectSection[];
+  githubUrl?: string;
+  demoUrl?: string;
+  accentColor?: string;
+  type: 'ai-chatbot' | 'police-intelligence' | 'music-led' | 'generic';
+}
+
+export interface SkillItem {
+  id: string;
+  category: string;
+  name: string;
+  icon?: string;
+  description?: string;
+  displayOrder?: number;
+}
+
+export interface SkillCategory {
+  id: string;
+  category: string;
+  description?: string;
+  skills: string[];
+}
+
+export interface Certification {
+  id: string;
+  name: string;
+  issuer: string;
+  issueDate: string;
+  expiryDate?: string;
+  credentialId?: string;
+  credentialUrl?: string;
+  certificateImageUrl?: string;
+  description?: string;
+  skills?: string[];
+  displayOrder?: number;
+  featured?: boolean;
+}
+
+export interface Experience {
+  id: string;
+  organization: string;
+  role: string;
+  period: string;
+  startDate?: string;
+  endDate?: string;
+  description: string;
+  achievements?: string[];
+  technologies: string[];
+  displayOrder?: number;
+}
+
+export interface Education {
+  id: string;
+  institution: string;
+  degree: string;
+  period: string;
+  startDate?: string;
+  endDate?: string;
+  description: string;
+  highlights?: string[];
+  displayOrder?: number;
+}
+
+export interface SocialLink {
+  id: string;
+  name: string;
+  url: string;
+  icon: 'github' | 'linkedin' | 'email' | 'twitter' | string;
+  handle?: string;
+  displayOrder?: number;
+}
+
+export interface AdminUser {
+  id: string;
+  email: string;
+}
+
+export type ToastType = 'success' | 'error' | 'info';
+
+export interface ToastMessage {
+  id: string;
+  type: ToastType;
+  message: string;
+}

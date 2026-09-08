@@ -1,0 +1,43 @@
+import { Certification } from '../types/portfolio';
+
+export const certificationsData: Certification[] = [
+  {
+    id: "cert-1",
+    name: "Deep Learning Specialization",
+    issuer: "DeepLearning.AI / Coursera",
+    issueDate: "2023",
+    credentialId: "DL-AI-88392",
+    credentialUrl: "https://coursera.org/verify/specialization",
+    certificateImageUrl: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=800&auto=format&fit=crop",
+    description: "Comprehensive mastery of neural networks, deep convolutional models, sequence architectures (RNN/LSTM), and transformer attention mechanisms.",
+    skills: ["Deep Learning", "Neural Networks", "NLP", "Python", "TensorFlow"],
+    displayOrder: 1,
+    featured: true,
+  },
+  {
+    id: "cert-2",
+    name: "Generative AI with Large Language Models",
+    issuer: "AWS & DeepLearning.AI",
+    issueDate: "2023",
+    credentialId: "GENAI-AWS-4921",
+    credentialUrl: "https://coursera.org/verify",
+    certificateImageUrl: "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=800&auto=format&fit=crop",
+    description: "Foundational LLM lifecycle, fine-tuning techniques (LoRA/PEFT), RLHF alignment, and efficient inference deployment.",
+    skills: ["LLMs", "Generative AI", "Prompt Engineering", "Fine-Tuning", "RAG"],
+    displayOrder: 2,
+    featured: true,
+  },
+  {
+    id: "cert-3",
+    name: "Embedded Systems & Microcontroller Programming",
+    issuer: "ARM University Program",
+    issueDate: "2022",
+    credentialId: "EMB-ARM-1104",
+    credentialUrl: "https://arm.com/education",
+    certificateImageUrl: "https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=800&auto=format&fit=crop",
+    description: "Low-level hardware interfacing, GPIO timers, ADC sampling, interrupt management, and direct register manipulation in C/C++.",
+    skills: ["C++", "Microcontrollers", "Embedded C", "Circuit Prototyping", "DSP"],
+    displayOrder: 3,
+    featured: true,
+  },
+];

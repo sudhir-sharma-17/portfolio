@@ -1,0 +1,100 @@
+import { Experience } from '../types/portfolio';
+import { experienceData } from '../data/experience';
+import { supabase } from './supabase';
+
+export const experienceService = {
+  getExperience: async (): Promise<Experience[]> => {
+    if (!supabase) {
+      const local = localStorage.getItem('portfolio_local_experience');
+      if (local) {
+        try {
+          return JSON.parse(local);
+        } catch {}
+      }
+      return experienceData;
+    }
+
+    try {
+      const { data, error } = await supabase
+        .from('experiences')
+        .select('*')
+        .order('display_order', { ascending: true });
+
+      if (error || !data || data.length === 0) {
+        console.warn('Supabase experiences empty/error, fallback to local data.', error);
+        return experienceData;
+      }
+
+      return data.map((item: any) => ({
+        id: item.id,
+        organization: item.organization,
+        role: item.role,
+        period: item.period,
+        startDate: item.start_date || undefined,
+        endDate: item.end_date || undefined,
+        description: item.description,
+        achievements: Array.isArray(item.achievements) ? item.achievements : [],
+        technologies: Array.isArray(item.technologies) ? item.technologies : [],
+        displayOrder: item.display_order ?? 0,
+      }));
+    } catch (err) {
+      console.error('Failed to fetch experiences from Supabase:', err);
+      return experienceData;
+    }
+  },
+
+  saveExperience: async (exp: Experience): Promise<{ success: boolean; error?: string }> => {
+    if (!supabase) {
+      const current = await experienceService.getExperience();
+      const idx = current.findIndex((e) => e.id === exp.id);
+      let updated: Experience[];
+      if (idx >= 0) {
+        updated = [...current];
+        updated[idx] = exp;
+      } else {
+        updated = [...current, exp];
+      }
+      localStorage.setItem('portfolio_local_experience', JSON.stringify(updated));
+      return { success: true };
+    }
+
+    try {
+      const dbRecord = {
+        id: exp.id || `exp-${Date.now()}`,
+        organization: exp.organization,
+        role: exp.role,
+        period: exp.period,
+        start_date: exp.startDate || null,
+        end_date: exp.endDate || null,
+        description: exp.description,
+        achievements: exp.achievements || [],
+        technologies: exp.technologies || [],
+        display_order: exp.displayOrder ?? 0,
+        updated_at: new Date().toISOString(),
+      };
+
+      const { error } = await supabase.from('experiences').upsert(dbRecord);
+      if (error) return { success: false, error: error.message };
+      return { success: true };
+    } catch (err: any) {
+      return { success: false, error: err.message || 'Failed to save experience' };
+    }
+  },
+
+  deleteExperience: async (id: string): Promise<{ success: boolean; error?: string }> => {
+    if (!supabase) {
+      const current = await experienceService.getExperience();
+      const updated = current.filter((e) => e.id !== id);
+      localStorage.setItem('portfolio_local_experience', JSON.stringify(updated));
+      return { success: true };
+    }
+
+    try {
+      const { error } = await supabase.from('experiences').delete().eq('id', id);
+      if (error) return { success: false, error: error.message };
+      return { success: true };
+    } catch (err: any) {
+      return { success: false, error: err.message || 'Failed to delete experience' };
+    }
+  },
+};
