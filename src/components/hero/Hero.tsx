@@ -43,7 +43,7 @@ export const Hero: React.FC<HeroProps> = ({ profile, onNavigate }) => {
   const techDomains = [
     {
       id: 'ml',
-      positionClass: 'top-[21%] lg:top-[22%] left-[3%] sm:left-[5%] lg:left-[6%] xl:left-[7%]',
+      positionClass: 'top-[15%] lg:top-[16%] left-[3%] sm:left-[4%] lg:left-[5%] xl:left-[6%]',
       title: 'MACHINE LEARNING',
       subtitle: 'MODELS • TRAINING • EVALUATION',
       icon: Brain,
@@ -56,7 +56,7 @@ export const Hero: React.FC<HeroProps> = ({ profile, onNavigate }) => {
     },
     {
       id: 'data',
-      positionClass: 'top-[21%] lg:top-[22%] right-[3%] sm:right-[5%] lg:right-[6%] xl:right-[7%]',
+      positionClass: 'top-[15%] lg:top-[16%] right-[3%] sm:right-[4%] lg:right-[5%] xl:right-[6%]',
       title: 'DATA & ANALYTICS',
       subtitle: 'DATA • FEATURES • INSIGHTS',
       icon: Database,
@@ -69,7 +69,7 @@ export const Hero: React.FC<HeroProps> = ({ profile, onNavigate }) => {
     },
     {
       id: 'llm',
-      positionClass: 'top-[48%] lg:top-[49%] right-[2%] sm:right-[4%] lg:right-[5%] xl:right-[6%]',
+      positionClass: 'top-[47%] lg:top-[48%] right-[2%] sm:right-[3%] lg:right-[4%] xl:right-[5%]',
       title: 'LLM & NLP',
       subtitle: 'RAG • AGENTS • NLP',
       icon: Layers,
@@ -82,7 +82,7 @@ export const Hero: React.FC<HeroProps> = ({ profile, onNavigate }) => {
     },
     {
       id: 'embedded',
-      positionClass: 'bottom-[14%] lg:bottom-[15%] left-[3%] sm:left-[5%] lg:left-[6%] xl:left-[7%]',
+      positionClass: 'bottom-[9%] lg:bottom-[10%] left-[3%] sm:left-[4%] lg:left-[5%] xl:left-[6%]',
       title: 'EMBEDDED AI',
       subtitle: 'EDGE • DSP • MCU',
       icon: Cpu,
@@ -95,7 +95,7 @@ export const Hero: React.FC<HeroProps> = ({ profile, onNavigate }) => {
     },
     {
       id: 'dsp',
-      positionClass: 'bottom-[14%] lg:bottom-[15%] right-[3%] sm:right-[5%] lg:right-[6%] xl:right-[7%]',
+      positionClass: 'bottom-[9%] lg:bottom-[10%] right-[3%] sm:right-[4%] lg:right-[5%] xl:right-[6%]',
       title: 'AUDIO & SIGNAL PROCESSING',
       subtitle: 'DSP • ANALYSIS • INFERENCE',
       icon: Activity,
@@ -118,7 +118,7 @@ export const Hero: React.FC<HeroProps> = ({ profile, onNavigate }) => {
     <section
       id="hero"
       aria-label="Hero Introduction"
-      className="relative min-h-screen w-full flex flex-col items-center justify-between pt-32 sm:pt-36 pb-8 px-4 sm:px-6 lg:px-8 overflow-hidden bg-background"
+      className="relative min-h-screen w-full flex flex-col items-center justify-between pt-24 sm:pt-28 pb-6 px-4 sm:px-6 lg:px-8 overflow-hidden bg-background"
     >
       {/* ========================================================================= */}
       {/* 1. FULL-WIDTH TECHNICAL BACKGROUND & AMBIENT ATMOSPHERE                   */}
@@ -275,11 +275,6 @@ export const Hero: React.FC<HeroProps> = ({ profile, onNavigate }) => {
               strokeDasharray="7 7"
               className="animate-dash-flow-slow"
             />
-
-            {/* Subtle top architectural micro label (Cleanly below navbar) */}
-            <text x="720" y="148" textAnchor="middle" fill="rgba(148, 150, 161, 0.45)" fontSize="9" fontFamily="monospace" letterSpacing="0.2em">
-              RESEARCH • ARCHITECTURE • DEPLOYMENT • HARDWARE
-            </text>
           </g>
 
           {/* Animated Flowing Data Packets on Circuit Lines */}
@@ -367,14 +362,14 @@ export const Hero: React.FC<HeroProps> = ({ profile, onNavigate }) => {
       {/* ========================================================================= */}
       {/* 4. CENTRAL HERO CONTENT (PRIMARY FOCAL POINT)                              */}
       {/* ========================================================================= */}
-      <div className="relative max-w-4xl mx-auto w-full text-center flex flex-col items-center z-20 my-auto py-8">
+      <div className="relative max-w-4xl mx-auto w-full text-center flex flex-col items-center z-20 my-auto py-2 sm:py-4">
         <div className="flex flex-col items-center w-full">
           {/* Step 1: 0.20s - Technical Category Badge */}
           <motion.div
             variants={createStaggerVariant(0.2)}
             initial="hidden"
             animate="visible"
-            className="mb-5 sm:mb-6"
+            className="mb-4 sm:mb-5"
           >
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface/90 border border-border/90 text-[11px] sm:text-xs font-mono font-medium tracking-[0.2em] text-primary hover:text-white uppercase backdrop-blur-md shadow-lg shadow-black/20 hover:border-accent/50 transition-all">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-subtle-pulse shadow-[0_0_8px_rgba(52,211,153,0.7)]" />
@@ -387,7 +382,7 @@ export const Hero: React.FC<HeroProps> = ({ profile, onNavigate }) => {
             variants={createStaggerVariant(0.45)}
             initial="hidden"
             animate="visible"
-            className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tightest text-white uppercase mb-4 leading-none select-none drop-shadow-[0_4px_24px_rgba(255,255,255,0.12)]"
+            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-tightest text-white uppercase mb-3 leading-none select-none drop-shadow-[0_4px_24px_rgba(255,255,255,0.12)]"
           >
             {name}
           </motion.h1>
@@ -397,9 +392,9 @@ export const Hero: React.FC<HeroProps> = ({ profile, onNavigate }) => {
             variants={createStaggerVariant(0.7)}
             initial="hidden"
             animate="visible"
-            className="mb-5 sm:mb-6"
+            className="mb-4 sm:mb-5"
           >
-            <h2 className="text-sm sm:text-lg md:text-xl font-bold tracking-[0.22em] text-accent-light uppercase font-mono">
+            <h2 className="text-xs sm:text-base md:text-lg font-bold tracking-[0.22em] text-accent-light uppercase font-mono">
               {headline}
             </h2>
           </motion.div>
@@ -409,7 +404,7 @@ export const Hero: React.FC<HeroProps> = ({ profile, onNavigate }) => {
             variants={createStaggerVariant(0.95)}
             initial="hidden"
             animate="visible"
-            className="max-w-2xl text-base sm:text-lg md:text-xl text-primary-muted leading-relaxed mb-9 sm:mb-10 font-normal px-4"
+            className="max-w-2xl text-sm sm:text-base md:text-lg text-primary-muted leading-relaxed mb-6 sm:mb-8 font-normal px-4"
           >
             {supportingText}
           </motion.p>
@@ -445,7 +440,7 @@ export const Hero: React.FC<HeroProps> = ({ profile, onNavigate }) => {
             variants={createStaggerVariant(1.45)}
             initial="hidden"
             animate="visible"
-            className="mt-8 sm:mt-9 pt-5 border-t border-border/60 flex items-center justify-center gap-2.5 text-xs font-mono text-primary-muted"
+            className="mt-6 sm:mt-7 pt-4 border-t border-border/60 flex items-center justify-center gap-2.5 text-xs font-mono text-primary-muted"
           >
             <span className="w-2 h-2 rounded-full bg-accent animate-subtle-pulse shadow-[0_0_6px_rgba(94,106,210,0.8)]" />
             <span>
@@ -480,7 +475,7 @@ export const Hero: React.FC<HeroProps> = ({ profile, onNavigate }) => {
         initial="hidden"
         animate="visible"
         onClick={() => onNavigate('home', 'work')}
-        className="relative z-20 flex flex-col items-center gap-1.5 text-primary-dim hover:text-white transition-colors cursor-pointer group pb-1 focus:outline-none"
+        className="relative z-20 flex flex-col items-center gap-1 text-primary-dim hover:text-white transition-colors cursor-pointer group pb-2 focus:outline-none"
         aria-label="Scroll to explore work"
       >
         <span className="text-[10px] font-mono font-medium tracking-[0.2em] uppercase">
