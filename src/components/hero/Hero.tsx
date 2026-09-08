@@ -183,112 +183,216 @@ export const Hero: React.FC<HeroProps> = ({ profile, onNavigate }) => {
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
         >
-          {/* Background Technical Grid Crosses & Alignment Coordinates */}
-          <g opacity="0.35">
-            <line x1="80" y1="200" x2="1360" y2="200" stroke="rgba(255, 255, 255, 0.06)" strokeWidth="1" strokeDasharray="4 8" />
-            <line x1="80" y1="700" x2="1360" y2="700" stroke="rgba(255, 255, 255, 0.06)" strokeWidth="1" strokeDasharray="4 8" />
-            <line x1="220" y1="60" x2="220" y2="840" stroke="rgba(255, 255, 255, 0.04)" strokeWidth="1" strokeDasharray="3 9" />
-            <line x1="1220" y1="60" x2="1220" y2="840" stroke="rgba(255, 255, 255, 0.04)" strokeWidth="1" strokeDasharray="3 9" />
+          {/* ===================================================================== */}
+          {/* DEFINITIONS & GLOW FILTERS                                            */}
+          {/* ===================================================================== */}
+          <defs>
+            <linearGradient id="grad-indigo-blue" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#818CF8" stopOpacity="0.7" />
+              <stop offset="100%" stopColor="#5E6AD2" stopOpacity="0.4" />
+            </linearGradient>
+            <linearGradient id="grad-cyan-teal" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.7" />
+              <stop offset="100%" stopColor="#34D399" stopOpacity="0.4" />
+            </linearGradient>
+            <linearGradient id="grad-purple-cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#A78BFA" stopOpacity="0.65" />
+              <stop offset="100%" stopColor="#38BDF8" stopOpacity="0.4" />
+            </linearGradient>
+            <filter id="glow-light" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="3" result="blur" />
+              <feComposite in="SourceGraphic" in2="blur" operator="over" />
+            </filter>
+          </defs>
 
-            {/* Precision Coordinate Marks */}
-            <path d="M 80,80 L 100,80 M 80,80 L 80,100" stroke="rgba(94, 106, 210, 0.5)" strokeWidth="1.5" />
-            <path d="M 1360,80 L 1340,80 M 1360,80 L 1360,100" stroke="rgba(94, 106, 210, 0.5)" strokeWidth="1.5" />
-            <path d="M 80,820 L 100,820 M 80,820 L 80,800" stroke="rgba(94, 106, 210, 0.5)" strokeWidth="1.5" />
-            <path d="M 1360,820 L 1340,820 M 1360,820 L 1360,800" stroke="rgba(94, 106, 210, 0.5)" strokeWidth="1.5" />
+          {/* ===================================================================== */}
+          {/* 1. ARCHITECTURAL SCHEMATIC GRID & COORDINATES                         */}
+          {/* ===================================================================== */}
+          <g opacity="0.35">
+            {/* Horizontal schematic guidelines */}
+            <line x1="60" y1="180" x2="1380" y2="180" stroke="rgba(255, 255, 255, 0.045)" strokeWidth="1" strokeDasharray="4 8" />
+            <line x1="60" y1="460" x2="1380" y2="460" stroke="rgba(255, 255, 255, 0.03)" strokeWidth="1" strokeDasharray="3 9" />
+            <line x1="60" y1="720" x2="1380" y2="720" stroke="rgba(255, 255, 255, 0.045)" strokeWidth="1" strokeDasharray="4 8" />
+
+            {/* Vertical bus alignment lines */}
+            <line x1="160" y1="60" x2="160" y2="840" stroke="rgba(255, 255, 255, 0.035)" strokeWidth="1" strokeDasharray="3 9" />
+            <line x1="1280" y1="60" x2="1280" y2="840" stroke="rgba(255, 255, 255, 0.035)" strokeWidth="1" strokeDasharray="3 9" />
+
+            {/* Corner Target Reticles */}
+            <path d="M 60,60 L 80,60 M 60,60 L 60,80" stroke="rgba(129, 140, 248, 0.4)" strokeWidth="1.5" />
+            <path d="M 1380,60 L 1360,60 M 1380,60 L 1380,80" stroke="rgba(56, 189, 248, 0.4)" strokeWidth="1.5" />
+            <path d="M 60,840 L 80,840 M 60,840 L 60,820" stroke="rgba(52, 211, 153, 0.4)" strokeWidth="1.5" />
+            <path d="M 1380,840 L 1360,840 M 1380,840 L 1380,820" stroke="rgba(167, 139, 250, 0.4)" strokeWidth="1.5" />
           </g>
 
-          {/* Left Network Sub-System Circuit (Connecting ML & Embedded AI) */}
-          <g opacity="0.95">
-            {/* Main Left Vertical Bus with smooth offset */}
+          {/* ===================================================================== */}
+          {/* 2. LEFT FLANK: ML TO EMBEDDED HIGH-SPEED DUAL CIRCUIT BUS             */}
+          {/* ===================================================================== */}
+          <g>
+            {/* Left Primary PCB Bus (45-degree chamfered geometry with glowing underlay) */}
             <path
-              d="M 210,210 L 140,340 L 140,560 L 210,690"
-              stroke="rgba(129, 140, 248, 0.58)"
+              d="M 180,240 L 180,380 L 120,440 L 120,540 L 180,600 L 180,680"
+              stroke="rgba(129, 140, 248, 0.15)"
+              strokeWidth="4"
+              fill="none"
+            />
+            <path
+              d="M 180,240 L 180,380 L 120,440 L 120,540 L 180,600 L 180,680"
+              stroke="url(#grad-indigo-blue)"
               strokeWidth="1.6"
               strokeDasharray="8 6"
               className="animate-dash-flow"
+              fill="none"
             />
-            <path
-              d="M 210,210 L 260,300 L 260,600 L 210,690"
-              stroke="rgba(129, 140, 248, 0.48)"
-              strokeWidth="1.4"
-              strokeDasharray="6 6"
-              className="animate-dash-flow-slow"
-            />
-            {/* Left nodes and data points */}
-            <circle cx="140" cy="340" r="3.5" fill="#818CF8" />
-            <circle cx="140" cy="560" r="3.5" fill="#34D399" />
-            <circle cx="260" cy="450" r="3" fill="#A78BFA" opacity="0.9" />
 
-            {/* Micro decorative telemetry on left flank */}
-            <text x="75" y="344" fill="rgba(129, 140, 248, 0.65)" fontSize="9" fontFamily="monospace">
-              [BUS.01_LEFT]
+            {/* Left Secondary Bus (Parallel High-Throughput Track) */}
+            <path
+              d="M 230,240 L 230,360 L 170,420 L 170,560 L 230,620 L 230,680"
+              stroke="rgba(52, 211, 153, 0.45)"
+              strokeWidth="1.2"
+              strokeDasharray="5 5"
+              className="animate-dash-flow-slow"
+              fill="none"
+            />
+
+            {/* Inward Branch toward central core badge */}
+            <path
+              d="M 170,420 L 280,420 L 330,370 L 480,370"
+              stroke="rgba(129, 140, 248, 0.35)"
+              strokeWidth="1.2"
+              strokeDasharray="6 6"
+              className="animate-dash-flow"
+              fill="none"
+            />
+
+            {/* Left Circuit Hardware Via Pins & Logic Nodes */}
+            <circle cx="180" cy="240" r="3.5" fill="#818CF8" />
+            <circle cx="180" cy="240" r="6.5" fill="none" stroke="#818CF8" strokeWidth="1" opacity="0.6" />
+            
+            <circle cx="120" cy="440" r="3" fill="#818CF8" />
+            <circle cx="120" cy="540" r="3" fill="#34D399" />
+            
+            <circle cx="180" cy="680" r="3.5" fill="#34D399" />
+            <circle cx="180" cy="680" r="6.5" fill="none" stroke="#34D399" strokeWidth="1" opacity="0.6" />
+
+            <circle cx="480" cy="370" r="2.5" fill="#818CF8" />
+
+            {/* Left Telemetry Labels */}
+            <text x="65" y="444" fill="rgba(129, 140, 248, 0.65)" fontSize="9" fontFamily="monospace">
+              [BUS.01_ML]
             </text>
-            <text x="75" y="564" fill="rgba(52, 211, 153, 0.65)" fontSize="9" fontFamily="monospace">
+            <text x="65" y="544" fill="rgba(52, 211, 153, 0.65)" fontSize="9" fontFamily="monospace">
               [BUS.04_MCU]
             </text>
           </g>
 
-          {/* Right Network Sub-System Circuit (Connecting Data, LLM, and Audio/DSP) */}
-          <g opacity="0.95">
-            {/* Main Right Vertical Bus connecting Top to Mid to Bottom */}
+          {/* ===================================================================== */}
+          {/* 3. RIGHT FLANK: DATA -> NLP -> DSP TRIPLE-NODE HIGHWAY                */}
+          {/* ===================================================================== */}
+          <g>
+            {/* Right Primary Highway (Stepped Chamfer Route with glowing underlay) */}
             <path
-              d="M 1230,210 L 1300,320 L 1300,580 L 1230,690"
-              stroke="rgba(56, 189, 248, 0.58)"
+              d="M 1260,240 L 1260,340 L 1320,400 L 1320,520 L 1260,580 L 1260,680"
+              stroke="rgba(56, 189, 248, 0.15)"
+              strokeWidth="4"
+              fill="none"
+            />
+            <path
+              d="M 1260,240 L 1260,340 L 1320,400 L 1320,520 L 1260,580 L 1260,680"
+              stroke="url(#grad-cyan-teal)"
               strokeWidth="1.6"
               strokeDasharray="8 6"
               className="animate-dash-flow-slow"
+              fill="none"
             />
+
+            {/* Right Inner Bus Interconnecting NLP & Core */}
             <path
-              d="M 1230,210 L 1180,440 L 1230,690"
+              d="M 1200,240 L 1200,360 L 1260,420 L 1260,550 L 1200,610 L 1200,680"
               stroke="rgba(167, 139, 250, 0.48)"
-              strokeWidth="1.4"
+              strokeWidth="1.3"
               strokeDasharray="6 6"
               className="animate-dash-flow"
+              fill="none"
             />
-            {/* Right nodes and data points */}
-            <circle cx="1300" cy="320" r="3.5" fill="#38BDF8" />
-            <circle cx="1180" cy="440" r="4" fill="#A78BFA" />
-            <circle cx="1300" cy="580" r="3.5" fill="#5E6AD2" />
 
-            {/* Micro decorative telemetry on right flank */}
-            <text x="1315" y="324" fill="rgba(56, 189, 248, 0.65)" fontSize="9" fontFamily="monospace">
+            {/* Inward Branch connecting right bus toward central buttons */}
+            <path
+              d="M 1260,420 L 1150,420 L 1100,470 L 960,470"
+              stroke="rgba(56, 189, 248, 0.35)"
+              strokeWidth="1.2"
+              strokeDasharray="6 6"
+              className="animate-dash-flow"
+              fill="none"
+            />
+
+            {/* Right Via Pins & Data Points */}
+            <circle cx="1260" cy="240" r="3.5" fill="#38BDF8" />
+            <circle cx="1260" cy="240" r="6.5" fill="none" stroke="#38BDF8" strokeWidth="1" opacity="0.6" />
+
+            <circle cx="1320" cy="400" r="3" fill="#38BDF8" />
+            <circle cx="1260" cy="420" r="3.5" fill="#A78BFA" />
+            <circle cx="1320" cy="520" r="3" fill="#5E6AD2" />
+
+            <circle cx="1260" cy="680" r="3.5" fill="#5E6AD2" />
+            <circle cx="1260" cy="680" r="6.5" fill="none" stroke="#5E6AD2" strokeWidth="1" opacity="0.6" />
+
+            <circle cx="960" cy="470" r="2.5" fill="#38BDF8" />
+
+            {/* Right Telemetry Labels */}
+            <text x="1335" y="404" fill="rgba(56, 189, 248, 0.65)" fontSize="9" fontFamily="monospace">
               [BUS.02_DATA]
             </text>
-            <text x="1315" y="584" fill="rgba(94, 106, 210, 0.65)" fontSize="9" fontFamily="monospace">
+            <text x="1335" y="524" fill="rgba(94, 106, 210, 0.65)" fontSize="9" fontFamily="monospace">
               [BUS.05_DSP]
             </text>
           </g>
 
-          {/* Top & Bottom Arch Connecting Links (Weaving around central text area) */}
-          <g opacity="0.8">
+          {/* ===================================================================== */}
+          {/* 4. CROSS-SYSTEM ARCHITECTURAL BRIDGES (SUBTLE LOWER & UPPER RUNNERS)   */}
+          {/* ===================================================================== */}
+          <g opacity="0.45">
+            {/* Top Clean Bridge */}
             <path
-              d="M 280,210 C 500,135 940,135 1160,210"
-              stroke="rgba(129, 140, 248, 0.42)"
-              strokeWidth="1.4"
-              strokeDasharray="7 7"
+              d="M 230,240 L 350,160 L 1090,160 L 1200,240"
+              stroke="rgba(129, 140, 248, 0.3)"
+              strokeWidth="1.2"
+              strokeDasharray="6 6"
               className="animate-dash-flow"
+              fill="none"
             />
+
+            {/* Bottom Clean Bridge */}
             <path
-              d="M 280,730 C 500,810 940,810 1160,730"
-              stroke="rgba(56, 189, 248, 0.38)"
-              strokeWidth="1.4"
-              strokeDasharray="7 7"
+              d="M 230,680 L 350,760 L 1090,760 L 1200,680"
+              stroke="rgba(56, 189, 248, 0.3)"
+              strokeWidth="1.2"
+              strokeDasharray="6 6"
               className="animate-dash-flow-slow"
+              fill="none"
             />
           </g>
 
-          {/* Animated Flowing Data Packets on Circuit Lines */}
-          <circle cx="210" cy="210" r="3" fill="#818CF8">
-            <animate attributeName="opacity" values="0.4;1;0.4" dur="2s" repeatCount="indefinite" />
+          {/* ===================================================================== */}
+          {/* 5. FLOWING DATA PACKETS & ENERGY PULSES                               */}
+          {/* ===================================================================== */}
+          <circle cx="180" cy="240" r="3" fill="#818CF8">
+            <animate attributeName="opacity" values="0.3;1;0.3" dur="2s" repeatCount="indefinite" />
           </circle>
-          <circle cx="1230" cy="210" r="3" fill="#38BDF8">
-            <animate attributeName="opacity" values="1;0.35;1" dur="1.8s" repeatCount="indefinite" />
+          <circle cx="120" cy="440" r="2.5" fill="#38BDF8">
+            <animate attributeName="opacity" values="1;0.4;1" dur="1.7s" repeatCount="indefinite" />
           </circle>
-          <circle cx="1180" cy="440" r="3.5" fill="#A78BFA">
-            <animate attributeName="opacity" values="0.4;1;0.4" dur="2.2s" repeatCount="indefinite" />
+          <circle cx="1260" cy="240" r="3" fill="#38BDF8">
+            <animate attributeName="opacity" values="0.3;1;0.3" dur="2.1s" repeatCount="indefinite" />
           </circle>
-          <circle cx="210" cy="690" r="3" fill="#34D399">
-            <animate attributeName="opacity" values="0.9;0.3;0.9" dur="2s" repeatCount="indefinite" />
+          <circle cx="1320" cy="520" r="2.5" fill="#A78BFA">
+            <animate attributeName="opacity" values="1;0.4;1" dur="1.9s" repeatCount="indefinite" />
+          </circle>
+          <circle cx="180" cy="680" r="3" fill="#34D399">
+            <animate attributeName="opacity" values="0.4;1;0.4" dur="2.3s" repeatCount="indefinite" />
+          </circle>
+          <circle cx="1260" cy="680" r="3" fill="#5E6AD2">
+            <animate attributeName="opacity" values="1;0.3;1" dur="2s" repeatCount="indefinite" />
           </circle>
         </svg>
       </motion.div>
