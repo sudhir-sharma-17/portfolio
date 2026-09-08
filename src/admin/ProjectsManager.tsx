@@ -33,6 +33,8 @@ export const ProjectsManager: React.FC<ProjectsManagerProps> = ({
   const [deletingProject, setDeletingProject] = useState<Project | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
   const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'draft'>('all');
+  const [orderInputs, setOrderInputs] = useState<{ [id: string]: number }>({});
+  const [savingOrderId, setSavingOrderId] = useState<string | null>(null);
 
   const handleToggleFeatured = async (project: Project) => {
     const updated = { ...project, featured: !project.featured };
@@ -57,6 +59,27 @@ export const ProjectsManager: React.FC<ProjectsManagerProps> = ({
     }
   };
 
+  const handleSaveDirectOrder = async (project: Project) => {
+    const targetOrder = orderInputs[project.id] ?? project.displayOrder ?? 1;
+    setSavingOrderId(project.id);
+    try {
+      const currentList = [...projects].sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
+      const filtered = currentList.filter((p) => p.id !== project.id);
+      const targetIndex = Math.max(0, Math.min(targetOrder - 1, filtered.length));
+      filtered.splice(targetIndex, 0, project);
+
+      const res = await projectService.reorderProjects(filtered);
+      if (res.success) {
+        onRefreshProjects();
+        toast.success(`Display order saved as #${targetOrder} for "${project.title}".`);
+      } else {
+        toast.error(res.error || 'Failed to update order.');
+      }
+    } finally {
+      setSavingOrderId(null);
+    }
+  };
+
   const handleMoveOrder = async (index: number, direction: 'up' | 'down') => {
     if (
       (direction === 'up' && index === 0) ||
@@ -66,21 +89,20 @@ export const ProjectsManager: React.FC<ProjectsManagerProps> = ({
     }
 
     const targetIdx = direction === 'up' ? index - 1 : index + 1;
-    const currentList = [...projects];
+    const currentList = [...projects].sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
     
     // Swap items
     const temp = currentList[index];
     currentList[index] = currentList[targetIdx];
     currentList[targetIdx] = temp;
 
-    // Update display orders
-    for (let i = 0; i < currentList.length; i++) {
-      currentList[i].displayOrder = i + 1;
-      await projectService.saveProject(currentList[i]);
+    const res = await projectService.reorderProjects(currentList);
+    if (res.success) {
+      onRefreshProjects();
+      toast.success('Display order updated.');
+    } else {
+      toast.error(res.error || 'Failed to update display order.');
     }
-
-    onRefreshProjects();
-    toast.info('Display order updated.');
   };
 
   const confirmDelete = async () => {
@@ -113,68 +135,59 @@ export const ProjectsManager: React.FC<ProjectsManagerProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight uppercase">
-            Project &amp; Case Study Management
+            Projects Manager
           </h2>
-          <p className="text-xs text-primary-dim font-mono mt-1">
-            Manage display ordering (lower numbers appear first), featured prominence, publishing status, and case studies
+          <p className="text-xs text-primary-muted font-mono mt-1">
+            Publish, edit, reorder, and structure technical portfolio case studies.
           </p>
         </div>
 
         <button
           onClick={onNewProject}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-accent hover:bg-accent-hover text-white font-semibold text-xs tracking-wider uppercase transition-colors shadow-lg shadow-accent/20 self-start sm:self-auto"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-mono font-semibold uppercase tracking-wider transition-all duration-150 shadow-lg shadow-accent/20 active:scale-95 self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
-          <span>+ ADD NEW PROJECT</span>
+          <span>New Project</span>
         </button>
       </div>
 
       {/* Filter Tabs */}
       <div className="flex items-center gap-2 border-b border-border pb-3">
-        <button
-          onClick={() => setStatusFilter('all')}
-          className={`px-3 py-1 rounded text-xs font-mono transition-colors uppercase ${
-            statusFilter === 'all'
-              ? 'bg-surface-elevated text-white border border-border font-bold'
-              : 'text-primary-dim hover:text-white'
-          }`}
-        >
-          All Projects ({projects.length})
-        </button>
-        <button
-          onClick={() => setStatusFilter('published')}
-          className={`px-3 py-1 rounded text-xs font-mono transition-colors uppercase flex items-center gap-1.5 ${
-            statusFilter === 'published'
-              ? 'bg-emerald-950/60 text-emerald-300 border border-emerald-800/60 font-bold'
-              : 'text-primary-dim hover:text-white'
-          }`}
-        >
-          <span className="w-2 h-2 rounded-full bg-emerald-400" />
-          <span>Published ({projects.filter((p) => p.status !== 'draft').length})</span>
-        </button>
-        <button
-          onClick={() => setStatusFilter('draft')}
-          className={`px-3 py-1 rounded text-xs font-mono transition-colors uppercase flex items-center gap-1.5 ${
-            statusFilter === 'draft'
-              ? 'bg-amber-950/60 text-amber-300 border border-amber-800/60 font-bold'
-              : 'text-primary-dim hover:text-white'
-          }`}
-        >
-          <span className="w-2 h-2 rounded-full bg-amber-400" />
-          <span>Drafts ({projects.filter((p) => p.status === 'draft').length})</span>
-        </button>
+        <span className="text-xs font-mono text-primary-dim uppercase mr-2">Filter:</span>
+        {(['all', 'published', 'draft'] as const).map((filter) => {
+          const isActive = statusFilter === filter;
+          const count =
+            filter === 'all'
+              ? projects.length
+              : projects.filter((p) => (filter === 'draft' ? p.status === 'draft' : p.status !== 'draft'))
+                  .length;
+
+          return (
+            <button
+              key={filter}
+              onClick={() => setStatusFilter(filter)}
+              className={`px-3 py-1 rounded-md text-xs font-mono uppercase transition-colors ${
+                isActive
+                  ? 'bg-surface-elevated text-white font-bold border border-border'
+                  : 'text-primary-muted hover:text-white'
+              }`}
+            >
+              {filter} ({count})
+            </button>
+          );
+        })}
       </div>
 
       {/* Projects List / Table */}
-      <div className="bg-surface border border-border rounded-xl overflow-hidden">
+      <div className="bg-surface border border-border rounded-xl overflow-hidden shadow-xl">
         {filteredProjects.length === 0 ? (
           <div className="p-12 text-center space-y-3">
             <FolderGit2 className="w-8 h-8 text-primary-dim mx-auto" />
-            <h3 className="text-sm font-bold text-white uppercase">
-              {statusFilter === 'all' ? 'No Projects Added Yet' : `No ${statusFilter} Projects`}
-            </h3>
-            <p className="text-xs text-primary-muted font-mono">
-              Click "+ Add New Project" to create your portfolio showcase item.
+            <h3 className="text-sm font-bold text-white uppercase">No Projects Found</h3>
+            <p className="text-xs text-primary-muted font-mono max-w-sm mx-auto">
+              {statusFilter === 'all'
+                ? 'Create your first project case study to start showcasing work.'
+                : `No projects match the "${statusFilter}" filter.`}
             </p>
           </div>
         ) : (
@@ -191,7 +204,7 @@ export const ProjectsManager: React.FC<ProjectsManagerProps> = ({
                   <div className="flex items-start gap-4 flex-1">
                     {/* Numeric Display Order & Reorder Controls */}
                     <div className="flex flex-col items-center gap-1 flex-shrink-0 pt-0.5">
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-1.5">
                         <div className="flex flex-col gap-0.5">
                           <button
                             onClick={() => handleMoveOrder(idx, 'up')}
@@ -212,21 +225,32 @@ export const ProjectsManager: React.FC<ProjectsManagerProps> = ({
                             <ChevronDown className="w-3 h-3" />
                           </button>
                         </div>
-                        <div className="flex flex-col items-center">
+                        <div className="flex flex-col items-center gap-1">
                           <label className="sr-only">Display Order for {project.title}</label>
                           <input
                             type="number"
                             min="1"
-                            value={project.displayOrder ?? idx + 1}
-                            onChange={async (e) => {
-                              const newOrder = parseInt(e.target.value) || 1;
-                              const updated = { ...project, displayOrder: newOrder };
-                              await projectService.saveProject(updated);
-                              onRefreshProjects();
+                            value={orderInputs[project.id] ?? project.displayOrder ?? idx + 1}
+                            onChange={(e) => {
+                              const val = parseInt(e.target.value) || 1;
+                              setOrderInputs((prev) => ({ ...prev, [project.id]: val }));
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                handleSaveDirectOrder(project);
+                              }
                             }}
                             className="w-12 px-1.5 py-1 text-center font-mono text-xs font-bold text-white bg-surface-elevated border border-border focus:border-accent rounded"
                             title="Display Order (lower numbers appear first)"
                           />
+                          <button
+                            onClick={() => handleSaveDirectOrder(project)}
+                            disabled={savingOrderId === project.id}
+                            className="w-full px-1 py-0.5 text-[9px] font-mono font-bold text-accent-light hover:text-white bg-accent/20 hover:bg-accent border border-accent/30 rounded transition-all active:scale-95 disabled:opacity-50"
+                            title="Save display order"
+                          >
+                            {savingOrderId === project.id ? '...' : 'SAVE'}
+                          </button>
                         </div>
                       </div>
                       <span className="text-[9px] font-mono text-primary-dim tracking-tighter">

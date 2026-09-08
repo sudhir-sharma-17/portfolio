@@ -103,6 +103,7 @@ export const App: React.FC = () => {
       setCurrentRoute('home');
       setSelectedProjectSlug(null);
       window.history.pushState(null, '', '#/');
+      loadData();
 
       if (sectionId) {
         setTimeout(() => {

@@ -10,11 +10,16 @@ interface SelectedWorkProps {
 }
 
 export const SelectedWork: React.FC<SelectedWorkProps> = ({ projects, onSelectProject }) => {
+  // Sort projects strictly by CMS display order
+  const sortedProjects = [...projects].sort(
+    (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)
+  );
+
   // Purely data-driven: if any project is marked featured, the first featured project in CMS display order receives the hero showcase card
-  const primaryFeatured = projects.find((p) => p.featured) || null;
+  const primaryFeatured = sortedProjects.find((p) => p.featured) || null;
   const secondaryProjects = primaryFeatured
-    ? projects.filter((p) => p.id !== primaryFeatured.id)
-    : projects;
+    ? sortedProjects.filter((p) => p.id !== primaryFeatured.id)
+    : sortedProjects;
 
   return (
     <section id="work" className="py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-border-subtle/80 relative">

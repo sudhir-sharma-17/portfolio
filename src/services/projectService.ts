@@ -1,4 +1,4 @@
-import { Project, ProjectSection } from '../types/portfolio';
+import { Project, ProjectSection, ProjectStatus } from '../types/portfolio';
 import { projectsData } from '../data/projects';
 import { supabase } from './supabase';
 
@@ -21,6 +21,9 @@ export const projectService = {
         } catch {}
       }
 
+      // Ensure consistent display order sorting
+      dataset.sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
+
       if (!includeDrafts) {
         return dataset.filter((p) => p.status !== 'draft');
       }
@@ -41,14 +44,21 @@ export const projectService = {
 
       if (error || !data || data.length === 0) {
         console.warn('Supabase projects returned empty/error, using fallback dataset.', error);
-        const fallback = projectsData.map((p) => ({
+        let fallback = projectsData.map((p) => ({
           ...p,
           status: p.status || 'published',
         }));
+        const local = localStorage.getItem('portfolio_local_projects');
+        if (local) {
+          try {
+            fallback = JSON.parse(local);
+          } catch {}
+        }
+        fallback.sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
         return includeDrafts ? fallback : fallback.filter((p) => p.status !== 'draft');
       }
 
-      return data.map((item: any) => ({
+      const mapped: Project[] = data.map((item: any): Project => ({
         id: item.id,
         slug: item.slug,
         title: item.title,
@@ -60,7 +70,7 @@ export const projectService = {
         demoUrl: item.demo_url || undefined,
         featured: item.featured ?? false,
         displayOrder: item.display_order ?? 0,
-        status: (item.status === 'draft' ? 'draft' : 'published'),
+        status: (item.status === 'draft' ? 'draft' : 'published') as ProjectStatus,
         type: item.type || 'generic',
         accentColor: item.accent_color || '#6366F1',
         overview: item.overview || '',
@@ -70,12 +80,22 @@ export const projectService = {
         keyOutcomes: Array.isArray(item.key_outcomes) ? item.key_outcomes : [],
         architectureFlow: Array.isArray(item.architecture_flow) ? item.architecture_flow : undefined,
       }));
+
+      mapped.sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
+      return mapped;
     } catch (err) {
       console.error('Failed to fetch projects from Supabase:', err);
-      const fallback = projectsData.map((p) => ({
+      let fallback = projectsData.map((p) => ({
         ...p,
         status: p.status || 'published',
       }));
+      const local = localStorage.getItem('portfolio_local_projects');
+      if (local) {
+        try {
+          fallback = JSON.parse(local);
+        } catch {}
+      }
+      fallback.sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
       return includeDrafts ? fallback : fallback.filter((p) => p.status !== 'draft');
     }
   },
@@ -215,6 +235,27 @@ export const projectService = {
       return { success: true };
     } catch (err: any) {
       return { success: false, error: err.message || 'Failed to save project sections' };
+    }
+  },
+
+  reorderProjects: async (projects: Project[]): Promise<{ success: boolean; error?: string }> => {
+    const updatedList = projects.map((p, idx) => ({
+      ...p,
+      displayOrder: idx + 1,
+    }));
+
+    if (!supabase) {
+      localStorage.setItem('portfolio_local_projects', JSON.stringify(updatedList));
+      return { success: true };
+    }
+
+    try {
+      for (const p of updatedList) {
+        await projectService.saveProject(p);
+      }
+      return { success: true };
+    } catch (err: any) {
+      return { success: false, error: err.message || 'Failed to reorder projects' };
     }
   },
 };
