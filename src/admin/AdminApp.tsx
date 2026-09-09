@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { AdminLayout, AdminTab } from './AdminLayout';
 import { Login } from './Login';
 import { DashboardOverview } from './DashboardOverview';
@@ -21,6 +21,42 @@ interface AdminAppProps {
   onViewSite: () => void;
 }
 
+const parseSubroute = (): { isLogin: boolean; tab: AdminTab } => {
+  const hash = window.location.hash;
+  const path = window.location.pathname;
+
+  let target = '';
+  if (hash.startsWith('#/admin')) {
+    target = hash.replace('#/admin', '').replace(/^\//, '');
+  } else if (path.startsWith('/admin')) {
+    target = path.replace('/admin', '').replace(/^\//, '');
+  }
+
+  // Remove trailing slashes or query params if any
+  target = target.split('?')[0].replace(/\/$/, '');
+
+  if (target === 'login') {
+    return { isLogin: true, tab: 'dashboard' };
+  }
+
+  const tabMap: Record<string, AdminTab> = {
+    '': 'dashboard',
+    dashboard: 'dashboard',
+    projects: 'projects',
+    skills: 'skills',
+    certifications: 'certifications',
+    experience: 'experience',
+    education: 'education',
+    profile: 'profile',
+    resume: 'profile',
+    'social-links': 'social-links',
+    settings: 'dashboard',
+  };
+
+  const tab = tabMap[target] || 'dashboard';
+  return { isLogin: false, tab };
+};
+
 export const AdminApp: React.FC<AdminAppProps> = ({ onViewSite }) => {
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [authChecked, setAuthChecked] = useState(false);
@@ -40,30 +76,80 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onViewSite }) => {
   const [socialLinks, setSocialLinks] = useState<SocialLink[]>([]);
   const [loadingData, setLoadingData] = useState(true);
 
-  // Check auth state on mount
+  // Check auth state and enforce route protection on mount
   useEffect(() => {
+    let isMounted = true;
+
     const checkAuth = async () => {
       try {
         const user = await authService.getCurrentUser();
+        if (!isMounted) return;
+
         setCurrentUser(user);
+        const { isLogin, tab } = parseSubroute();
+
+        if (!user) {
+          // Unauthenticated users trying to access protected routes are redirected to /admin/login
+          window.history.replaceState(null, '', '#/admin/login');
+        } else {
+          // Authenticated users on /admin/login are redirected to /admin or requested tab
+          if (isLogin) {
+            window.history.replaceState(null, '', '#/admin');
+            setActiveTab('dashboard');
+          } else {
+            setActiveTab(tab);
+          }
+        }
       } catch (err) {
         console.error('Auth verification error:', err);
+        if (isMounted) {
+          window.history.replaceState(null, '', '#/admin/login');
+        }
       } finally {
-        setAuthChecked(true);
+        if (isMounted) {
+          setAuthChecked(true);
+        }
       }
     };
 
     checkAuth();
 
     const { unsubscribe } = authService.onAuthStateChange((user) => {
+      if (!isMounted) return;
       setCurrentUser(user);
+      if (!user) {
+        window.history.replaceState(null, '', '#/admin/login');
+      }
     });
 
-    return () => unsubscribe();
+    return () => {
+      isMounted = false;
+      unsubscribe();
+    };
   }, []);
 
-  // Fetch portfolio data (includeDrafts=true for admin)
-  const loadPortfolioData = async () => {
+  // Listen to popstate changes within admin portal
+  useEffect(() => {
+    const handleAdminPopState = () => {
+      const { isLogin, tab } = parseSubroute();
+      if (!currentUser && !isLogin) {
+        window.history.replaceState(null, '', '#/admin/login');
+      } else if (currentUser) {
+        if (isLogin) {
+          window.history.replaceState(null, '', '#/admin');
+          setActiveTab('dashboard');
+        } else {
+          setActiveTab(tab);
+        }
+      }
+    };
+
+    window.addEventListener('popstate', handleAdminPopState);
+    return () => window.removeEventListener('popstate', handleAdminPopState);
+  }, [currentUser]);
+
+  // Fetch portfolio data (includeDrafts=true for admin view)
+  const loadPortfolioData = useCallback(async () => {
     setLoadingData(true);
     try {
       const [prof, projs, skls, certs, exp, edu, soc] = await Promise.all([
@@ -88,30 +174,49 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onViewSite }) => {
     } finally {
       setLoadingData(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     if (currentUser) {
       loadPortfolioData();
     }
-  }, [currentUser]);
+  }, [currentUser, loadPortfolioData]);
+
+  const handleLoginSuccess = (user: any) => {
+    setCurrentUser(user);
+    setActiveTab('dashboard');
+    window.history.replaceState(null, '', '#/admin');
+  };
 
   const handleLogout = async () => {
     await authService.signOut();
     setCurrentUser(null);
     setActiveTab('dashboard');
+    setEditingProject(null);
+    setIsCreatingProject(false);
+    window.history.pushState(null, '', '#/admin/login');
+  };
+
+  const handleSelectTab = (tab: AdminTab) => {
+    setActiveTab(tab);
+    setEditingProject(null);
+    setIsCreatingProject(false);
+    const newHash = tab === 'dashboard' ? '#/admin' : `#/admin/${tab}`;
+    window.history.pushState(null, '', newHash);
   };
 
   const handleEditProject = (project: Project) => {
     setEditingProject(project);
     setIsCreatingProject(false);
     setActiveTab('projects');
+    window.history.pushState(null, '', '#/admin/projects');
   };
 
   const handleNewProject = () => {
     setEditingProject(null);
     setIsCreatingProject(true);
     setActiveTab('projects');
+    window.history.pushState(null, '', '#/admin/projects');
   };
 
   const handleProjectSaved = () => {
@@ -120,34 +225,33 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onViewSite }) => {
     loadPortfolioData();
   };
 
+  // 1. Session check in progress — Avoid screen flashing
   if (!authChecked) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
           <div className="w-8 h-8 rounded-full border-2 border-accent border-t-transparent animate-spin" />
           <span className="text-xs font-mono text-primary-dim uppercase tracking-widest">
-            Verifying Admin Credentials...
+            Verifying Admin Authentication...
           </span>
         </div>
       </div>
     );
   }
 
-  // Not logged in -> Show Login View
+  // 2. Unauthenticated -> Show Login View
   if (!currentUser) {
     return (
       <ToastProvider>
         <Login
-          onSuccess={(user) => {
-            setCurrentUser(user);
-          }}
+          onSuccess={handleLoginSuccess}
           onBackToSite={onViewSite}
         />
       </ToastProvider>
     );
   }
 
-  // Loading data for admin dashboard
+  // 3. Authenticated -> Loading portfolio data
   if (loadingData || !profile) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -161,16 +265,13 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onViewSite }) => {
     );
   }
 
+  // 4. Authenticated -> Render Full Protected CMS Admin Layout
   return (
     <ToastProvider>
       <ErrorBoundary fallbackTitle="CMS Dashboard Error" fallbackMessage="An error occurred inside the admin panel. Please reload or return to the website.">
         <AdminLayout
           activeTab={activeTab}
-          onSelectTab={(tab) => {
-            setActiveTab(tab);
-            setEditingProject(null);
-            setIsCreatingProject(false);
-          }}
+          onSelectTab={handleSelectTab}
           onLogout={handleLogout}
           onViewSite={onViewSite}
           userEmail={currentUser.email}
@@ -183,11 +284,7 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onViewSite }) => {
               certifications={certifications}
               experience={experience}
               education={education}
-              onNavigateTab={(tab) => {
-                setActiveTab(tab);
-                setEditingProject(null);
-                setIsCreatingProject(false);
-              }}
+              onNavigateTab={handleSelectTab}
               onViewSite={onViewSite}
               onEditProject={handleEditProject}
               onNewProject={handleNewProject}

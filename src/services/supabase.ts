@@ -1,7 +1,10 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+const supabaseAnonKey =
+  import.meta.env.VITE_SUPABASE_ANON_KEY ||
+  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+  '';
 
 export const isSupabaseConfigured = (): boolean => {
   return (
@@ -20,38 +23,32 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured()
   : null;
 
 /**
- * Authentication Helpers
+ * Authentication Service Layer
+ * Interacts directly with Supabase Auth for session handling and credential verification.
  */
 export const authService = {
   signIn: async (email: string, password: string) => {
     if (!supabase) {
-      // Demo/Mock Admin Auth fallback when Supabase is not configured yet
-      if (email === 'admin@sudhirsharma.dev' && password === 'admin123') {
-        const mockUser = { id: 'mock-admin-id', email };
-        localStorage.setItem('portfolio_mock_auth', JSON.stringify(mockUser));
-        return { user: mockUser, error: null };
-      }
       return {
         user: null,
-        error: new Error('Supabase is not configured yet. You can test demo credentials: admin@sudhirsharma.dev / admin123'),
+        error: new Error('Supabase client is not configured. Please verify your environment variables.'),
       };
     }
 
     const { data, error } = await supabase.auth.signInWithPassword({
-      email,
+      email: email.trim(),
       password,
     });
 
     if (error) {
-      return { user: null, error };
+      return { user: null, session: null, error };
     }
 
-    return { user: data.user, error: null };
+    return { user: data.user, session: data.session, error: null };
   },
 
   signOut: async () => {
     if (!supabase) {
-      localStorage.removeItem('portfolio_mock_auth');
       return { error: null };
     }
 
@@ -59,32 +56,29 @@ export const authService = {
     return { error };
   },
 
+  getSession: async () => {
+    if (!supabase) return null;
+    const { data, error } = await supabase.auth.getSession();
+    if (error) return null;
+    return data?.session || null;
+  },
+
   getCurrentUser: async () => {
-    if (!supabase) {
-      const mock = localStorage.getItem('portfolio_mock_auth');
-      if (mock) {
-        try {
-          return JSON.parse(mock);
-        } catch {
-          return null;
-        }
-      }
+    if (!supabase) return null;
+
+    try {
+      const { data, error } = await supabase.auth.getUser();
+      if (error) return null;
+      return data?.user || null;
+    } catch {
       return null;
     }
-
-    const { data } = await supabase.auth.getUser();
-    return data?.user || null;
   },
 
   onAuthStateChange: (callback: (user: any) => void) => {
     if (!supabase) {
-      const checkMock = () => {
-        const mock = localStorage.getItem('portfolio_mock_auth');
-        callback(mock ? JSON.parse(mock) : null);
-      };
-      window.addEventListener('storage', checkMock);
       return {
-        unsubscribe: () => window.removeEventListener('storage', checkMock),
+        unsubscribe: () => {},
       };
     }
 

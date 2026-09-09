@@ -64,7 +64,11 @@ export const App: React.FC = () => {
       const hash = window.location.hash;
       const pathname = window.location.pathname;
 
-      if (hash.startsWith('#/admin') || pathname === '/admin') {
+      if (
+        hash.startsWith('#/admin') ||
+        pathname === '/admin' ||
+        pathname.startsWith('/admin/')
+      ) {
         setCurrentRoute('admin');
         setSelectedProjectSlug(null);
       } else if (hash.startsWith('#/project/')) {

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Lock, Mail, ArrowLeft, ShieldAlert, Sparkles } from 'lucide-react';
+import { Lock, Mail, ArrowLeft, ShieldAlert } from 'lucide-react';
 import { authService, isSupabaseConfigured } from '../services/supabase';
 
 interface LoginProps {
@@ -23,7 +23,14 @@ export const Login: React.FC<LoginProps> = ({ onSuccess, onBackToSite }) => {
     try {
       const { user, error } = await authService.signIn(email, password);
       if (error) {
-        setErrorMsg(error.message || 'Authentication failed. Please check your credentials.');
+        // Map common Supabase Auth errors to clear messages
+        if (error.message.toLowerCase().includes('invalid login credentials')) {
+          setErrorMsg('Invalid email or password. Please check your credentials and try again.');
+        } else if (error.message.toLowerCase().includes('email not confirmed')) {
+          setErrorMsg('Email address not confirmed. Please check your inbox or confirm in Supabase Dashboard.');
+        } else {
+          setErrorMsg(error.message || 'Authentication failed. Please check your credentials.');
+        }
       } else if (user) {
         onSuccess(user);
       }
@@ -34,13 +41,8 @@ export const Login: React.FC<LoginProps> = ({ onSuccess, onBackToSite }) => {
     }
   };
 
-  const handleUseDemoCredentials = () => {
-    setEmail('admin@sudhirsharma.dev');
-    setPassword('admin123');
-  };
-
   return (
-    <div className="min-h-screen bg-background text-primary flex flex-col justify-center items-center px-4 py-12 selection:bg-accent/30 selection:text-white">
+    <div className="min-h-screen bg-background text-primary flex flex-col justify-center items-center px-4 py-12 selection:bg-accent/30 selection:text-white relative">
       {/* Background ambient lighting */}
       <div className="absolute inset-0 bg-grid-pattern opacity-40 pointer-events-none" />
       <div className="absolute w-96 h-96 bg-accent/10 rounded-full blur-3xl pointer-events-none" />
@@ -49,8 +51,9 @@ export const Login: React.FC<LoginProps> = ({ onSuccess, onBackToSite }) => {
         {/* Back Link */}
         <div className="mb-6">
           <button
+            type="button"
             onClick={onBackToSite}
-            className="inline-flex items-center gap-2 text-xs font-mono text-primary-muted hover:text-white tracking-wider uppercase transition-colors"
+            className="inline-flex items-center gap-2 text-xs font-mono text-primary-muted hover:text-white tracking-wider uppercase transition-colors focus:outline-none focus:ring-2 focus:ring-accent rounded px-2 py-1"
           >
             <ArrowLeft className="w-3.5 h-3.5 text-accent-light" />
             <span>RETURN TO PUBLIC PORTFOLIO</span>
@@ -61,34 +64,27 @@ export const Login: React.FC<LoginProps> = ({ onSuccess, onBackToSite }) => {
         <div className="bg-surface border border-border rounded-2xl p-6 sm:p-8 shadow-2xl backdrop-blur-md">
           {/* Header */}
           <div className="text-center mb-8">
-            <div className="w-12 h-12 rounded-xl bg-accent/15 border border-accent/30 flex items-center justify-center mx-auto mb-3 text-accent-light">
+            <div className="w-12 h-12 rounded-xl bg-accent/15 border border-accent/30 flex items-center justify-center mx-auto mb-3 text-accent-light shadow-inner">
               <Lock className="w-5 h-5" />
             </div>
             <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight uppercase">
-              CMS AUTHENTICATION
+              CMS ADMIN LOGIN
             </h1>
             <p className="text-xs text-primary-muted mt-1 font-mono">
               Restricted portal for portfolio content management
             </p>
           </div>
 
-          {/* Database Setup Notice */}
+          {/* Supabase connection warning if not configured */}
           {!supabaseActive && (
-            <div className="mb-6 p-4 rounded-xl bg-amber-950/30 border border-amber-800/40 text-xs">
+            <div className="mb-6 p-4 rounded-xl bg-amber-950/40 border border-amber-800/50 text-xs">
               <div className="flex items-start gap-2.5">
                 <ShieldAlert className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
                 <div className="space-y-1">
-                  <p className="font-semibold text-amber-300">Supabase Credentials Not Yet Configured</p>
-                  <p className="text-amber-200/80 leading-relaxed">
-                    You can test all CMS Admin features in demo mode right now.
+                  <p className="font-semibold text-amber-300">Supabase Not Connected</p>
+                  <p className="text-amber-200/80 leading-relaxed font-mono text-[11px]">
+                    Missing Supabase configuration in `.env`. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
                   </p>
-                  <button
-                    type="button"
-                    onClick={handleUseDemoCredentials}
-                    className="inline-flex items-center gap-1 font-mono text-accent-light hover:underline pt-1 font-medium"
-                  >
-                    <Sparkles className="w-3 h-3" /> Auto-fill demo credentials
-                  </button>
                 </div>
               </div>
             </div>
@@ -96,15 +92,22 @@ export const Login: React.FC<LoginProps> = ({ onSuccess, onBackToSite }) => {
 
           {/* Error Message */}
           {errorMsg && (
-            <div className="mb-6 p-3.5 rounded-lg bg-red-950/50 border border-red-800/50 text-xs text-red-200 leading-relaxed font-mono">
-              {errorMsg}
+            <div
+              role="alert"
+              className="mb-6 p-3.5 rounded-lg bg-red-950/50 border border-red-800/50 text-xs text-red-200 leading-relaxed font-mono flex items-start gap-2.5"
+            >
+              <ShieldAlert className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
+              <span>{errorMsg}</span>
             </div>
           )}
 
           {/* Form */}
-          <form onSubmit={handleLogin} className="space-y-5">
+          <form onSubmit={handleLogin} className="space-y-5" noValidate={false}>
             <div>
-              <label className="block text-xs font-mono font-medium text-primary-muted mb-2 uppercase tracking-wider">
+              <label
+                htmlFor="admin-email"
+                className="block text-xs font-mono font-medium text-primary-muted mb-2 uppercase tracking-wider"
+              >
                 Admin Email
               </label>
               <div className="relative">
@@ -112,18 +115,23 @@ export const Login: React.FC<LoginProps> = ({ onSuccess, onBackToSite }) => {
                   <Mail className="w-4 h-4" />
                 </div>
                 <input
+                  id="admin-email"
                   type="email"
                   required
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="admin@example.com"
-                  className="w-full pl-10 pr-3 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-white placeholder:text-primary-dim text-sm font-mono transition-colors"
+                  className="w-full pl-10 pr-3 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent focus:ring-2 focus:ring-accent/30 text-white placeholder:text-primary-dim text-sm font-mono transition-colors outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-mono font-medium text-primary-muted mb-2 uppercase tracking-wider">
+              <label
+                htmlFor="admin-password"
+                className="block text-xs font-mono font-medium text-primary-muted mb-2 uppercase tracking-wider"
+              >
                 Password
               </label>
               <div className="relative">
@@ -131,20 +139,22 @@ export const Login: React.FC<LoginProps> = ({ onSuccess, onBackToSite }) => {
                   <Lock className="w-4 h-4" />
                 </div>
                 <input
+                  id="admin-password"
                   type="password"
                   required
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="w-full pl-10 pr-3 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-white placeholder:text-primary-dim text-sm font-mono transition-colors"
+                  className="w-full pl-10 pr-3 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent focus:ring-2 focus:ring-accent/30 text-white placeholder:text-primary-dim text-sm font-mono transition-colors outline-none"
                 />
               </div>
             </div>
 
             <button
               type="submit"
-              disabled={loading}
-              className="w-full py-3 rounded-lg bg-accent hover:bg-accent-hover disabled:opacity-50 text-white font-semibold text-xs sm:text-sm tracking-wider uppercase transition-all shadow-lg shadow-accent/20 flex items-center justify-center gap-2"
+              disabled={loading || !supabaseActive}
+              className="w-full py-3 rounded-lg bg-accent hover:bg-accent-hover disabled:opacity-50 text-white font-semibold text-xs sm:text-sm tracking-wider uppercase transition-all shadow-lg shadow-accent/20 flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-background cursor-pointer disabled:cursor-not-allowed"
             >
               {loading ? (
                 <>
@@ -152,7 +162,7 @@ export const Login: React.FC<LoginProps> = ({ onSuccess, onBackToSite }) => {
                   <span>AUTHENTICATING...</span>
                 </>
               ) : (
-                <span>ENTER ADMIN PANEL</span>
+                <span>SIGN IN TO CMS</span>
               )}
             </button>
           </form>
@@ -160,7 +170,7 @@ export const Login: React.FC<LoginProps> = ({ onSuccess, onBackToSite }) => {
           {/* Security footnote */}
           <div className="mt-8 pt-4 border-t border-border text-center">
             <span className="text-[10px] font-mono text-primary-dim">
-              Protected by Supabase Row Level Security (RLS)
+              Protected by Supabase Auth & Row Level Security (RLS)
             </span>
           </div>
         </div>

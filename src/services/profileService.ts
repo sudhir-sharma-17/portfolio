@@ -59,15 +59,15 @@ export const profileService = {
       const record = {
         name: profile.name,
         headline: profile.headline,
-        supporting_text: profile.supportingText,
+        supporting_text: profile.supportingText ?? null,
         bio: profile.bio,
         location: profile.location,
         email: profile.email,
-        profile_image_url: profile.profileImageUrl,
-        resume_url: profile.resumeUrl,
-        github_url: profile.github,
-        linkedin_url: profile.linkedin,
-        status: profile.status,
+        profile_image_url: profile.profileImageUrl ?? null,
+        resume_url: profile.resumeUrl ?? null,
+        github_url: profile.github ?? null,
+        linkedin_url: profile.linkedin ?? null,
+        status: profile.status ?? null,
         updated_at: new Date().toISOString(),
       };
 
