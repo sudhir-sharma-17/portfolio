@@ -1,43 +1,52 @@
 import { SocialLink } from '../types/portfolio';
 import { socialLinksData } from '../data/socialLinks';
 import { supabase } from './supabase';
+import { withTimeout } from './serviceUtils';
+
+const getCachedOrFallbackSocialLinks = (): SocialLink[] => {
+  const local = localStorage.getItem('portfolio_local_social_links');
+  if (local) {
+    try {
+      return JSON.parse(local);
+    } catch {}
+  }
+  return socialLinksData;
+};
 
 export const socialLinkService = {
   getSocialLinks: async (): Promise<SocialLink[]> => {
-    if (!supabase) {
-      const local = localStorage.getItem('portfolio_local_social_links');
-      if (local) {
-        try {
-          return JSON.parse(local);
-        } catch {}
-      }
-      return socialLinksData;
+    const fallback = getCachedOrFallbackSocialLinks();
+    const client = supabase;
+    if (!client) {
+      return fallback;
     }
 
-    try {
-      const { data, error } = await supabase
-        .from('social_links')
-        .select('*')
-        .order('display_order', { ascending: true });
+    const fetchFromSupabase = async (): Promise<SocialLink[]> => {
+      try {
+        const { data, error } = await client
+          .from('social_links')
+          .select('*')
+          .order('display_order', { ascending: true });
 
-      if (error || !data || data.length === 0) {
-        console.warn('Supabase social links empty/error, using fallback.', error);
-        return socialLinksData;
+        if (error || !data || data.length === 0) {
+          return fallback;
+        }
+
+        return data.map((item: any) => ({
+          id: item.id,
+          name: item.platform,
+          label: item.label,
+          handle: item.label,
+          url: item.url,
+          icon: item.icon,
+          displayOrder: item.display_order ?? 0,
+        }));
+      } catch (err) {
+        return fallback;
       }
+    };
 
-      return data.map((item: any) => ({
-        id: item.id,
-        name: item.platform,
-        label: item.label,
-        handle: item.label,
-        url: item.url,
-        icon: item.icon,
-        displayOrder: item.display_order ?? 0,
-      }));
-    } catch (err) {
-      console.error('Failed to fetch social links from Supabase:', err);
-      return socialLinksData;
-    }
+    return withTimeout(fetchFromSupabase(), 2500, fallback);
   },
 
   saveSocialLink: async (link: SocialLink): Promise<{ success: boolean; error?: string }> => {

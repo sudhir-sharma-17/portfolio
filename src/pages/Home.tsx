@@ -16,6 +16,7 @@ interface HomeProps {
   experience: ExperienceType[];
   education: EducationType[];
   socialLinks: SocialLink[];
+  heroKey?: number;
   onSelectProject: (project: Project) => void;
   onNavigate: (route: string, sectionId?: string) => void;
 }
@@ -28,12 +29,13 @@ export const Home: React.FC<HomeProps> = ({
   experience,
   education,
   socialLinks,
+  heroKey = 0,
   onSelectProject,
   onNavigate,
 }) => {
   return (
     <main>
-      <Hero profile={profile} onNavigate={onNavigate} />
+      <Hero profile={profile} onNavigate={onNavigate} heroKey={heroKey} />
       <SelectedWork projects={projects} onSelectProject={onSelectProject} />
       <About profile={profile} />
       <Skills categories={skills} certifications={certifications} />

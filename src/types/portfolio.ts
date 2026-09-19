@@ -2,10 +2,13 @@ export interface Profile {
   id?: string;
   name: string;
   headline: string;
+  navSubtitle?: string;
   supportingText?: string;
   bio: string;
   location: string;
   email: string;
+  phone?: string;
+  whatsapp?: string;
   profileImageUrl?: string;
   resumeUrl?: string;
   github?: string;

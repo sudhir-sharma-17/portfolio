@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { AdminLayout, AdminTab } from './AdminLayout';
 import { Login } from './Login';
+import { ForgotPassword } from './ForgotPassword';
+import { ResetPassword } from './ResetPassword';
 import { DashboardOverview } from './DashboardOverview';
 import { ProfileEditor } from './ProfileEditor';
 import { ProjectsManager } from './ProjectsManager';
@@ -21,9 +23,34 @@ interface AdminAppProps {
   onViewSite: () => void;
 }
 
-const parseSubroute = (): { isLogin: boolean; tab: AdminTab } => {
+export type AdminAuthView = 'login' | 'forgot-password' | 'reset-password';
+
+interface ParsedSubroute {
+  isAuthView: boolean;
+  authView: AdminAuthView;
+  tab: AdminTab;
+}
+
+const parseSubroute = (): ParsedSubroute => {
   const hash = window.location.hash;
   const path = window.location.pathname;
+  const search = window.location.search;
+
+  // Supabase password recovery detection
+  if (
+    search.includes('code=') ||
+    search.includes('type=recovery') ||
+    search.includes('error=') ||
+    hash.includes('code=') ||
+    hash.includes('type=recovery') ||
+    hash.includes('access_token=') ||
+    hash.includes('error=') ||
+    hash.includes('error_code=') ||
+    hash.startsWith('#/admin/reset-password') ||
+    path.startsWith('/admin/reset-password')
+  ) {
+    return { isAuthView: true, authView: 'reset-password', tab: 'dashboard' };
+  }
 
   let target = '';
   if (hash.startsWith('#/admin')) {
@@ -36,7 +63,13 @@ const parseSubroute = (): { isLogin: boolean; tab: AdminTab } => {
   target = target.split('?')[0].replace(/\/$/, '');
 
   if (target === 'login') {
-    return { isLogin: true, tab: 'dashboard' };
+    return { isAuthView: true, authView: 'login', tab: 'dashboard' };
+  }
+  if (target === 'forgot-password') {
+    return { isAuthView: true, authView: 'forgot-password', tab: 'dashboard' };
+  }
+  if (target === 'reset-password') {
+    return { isAuthView: true, authView: 'reset-password', tab: 'dashboard' };
   }
 
   const tabMap: Record<string, AdminTab> = {
@@ -54,13 +87,14 @@ const parseSubroute = (): { isLogin: boolean; tab: AdminTab } => {
   };
 
   const tab = tabMap[target] || 'dashboard';
-  return { isLogin: false, tab };
+  return { isAuthView: false, authView: 'login', tab };
 };
 
 export const AdminApp: React.FC<AdminAppProps> = ({ onViewSite }) => {
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
+  const [authView, setAuthView] = useState<AdminAuthView | null>('login');
 
   // Sub-view for project editing
   const [editingProject, setEditingProject] = useState<Project | null>(null);
@@ -86,23 +120,31 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onViewSite }) => {
         if (!isMounted) return;
 
         setCurrentUser(user);
-        const { isLogin, tab } = parseSubroute();
+        const { isAuthView, authView: parsedAuthView, tab } = parseSubroute();
 
-        if (!user) {
+        if (parsedAuthView === 'reset-password') {
+          setAuthView('reset-password');
+        } else if (parsedAuthView === 'forgot-password') {
+          setAuthView('forgot-password');
+        } else if (!user) {
           // Unauthenticated users trying to access protected routes are redirected to /admin/login
+          setAuthView('login');
           window.history.replaceState(null, '', '#/admin/login');
         } else {
           // Authenticated users on /admin/login are redirected to /admin or requested tab
-          if (isLogin) {
+          if (isAuthView) {
+            setAuthView(null);
             window.history.replaceState(null, '', '#/admin');
             setActiveTab('dashboard');
           } else {
+            setAuthView(null);
             setActiveTab(tab);
           }
         }
       } catch (err) {
         console.error('Auth verification error:', err);
         if (isMounted) {
+          setAuthView('login');
           window.history.replaceState(null, '', '#/admin/login');
         }
       } finally {
@@ -114,11 +156,21 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onViewSite }) => {
 
     checkAuth();
 
-    const { unsubscribe } = authService.onAuthStateChange((user) => {
+    const { unsubscribe } = authService.onAuthStateChange((user, event) => {
       if (!isMounted) return;
       setCurrentUser(user);
-      if (!user) {
-        window.history.replaceState(null, '', '#/admin/login');
+
+      if (event === 'PASSWORD_RECOVERY') {
+        setAuthView('reset-password');
+        window.history.replaceState(null, '', '#/admin/reset-password');
+      } else if (!user) {
+        const { authView: parsedAuthView } = parseSubroute();
+        if (parsedAuthView === 'forgot-password' || parsedAuthView === 'reset-password') {
+          setAuthView(parsedAuthView);
+        } else {
+          setAuthView('login');
+          window.history.replaceState(null, '', '#/admin/login');
+        }
       }
     });
 
@@ -131,14 +183,23 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onViewSite }) => {
   // Listen to popstate changes within admin portal
   useEffect(() => {
     const handleAdminPopState = () => {
-      const { isLogin, tab } = parseSubroute();
-      if (!currentUser && !isLogin) {
-        window.history.replaceState(null, '', '#/admin/login');
+      const { isAuthView, authView: parsedAuthView, tab } = parseSubroute();
+      if (!currentUser) {
+        if (parsedAuthView === 'forgot-password' || parsedAuthView === 'reset-password') {
+          setAuthView(parsedAuthView);
+        } else {
+          setAuthView('login');
+          window.history.replaceState(null, '', '#/admin/login');
+        }
       } else if (currentUser) {
-        if (isLogin) {
+        if (parsedAuthView === 'reset-password') {
+          setAuthView('reset-password');
+        } else if (isAuthView) {
+          setAuthView(null);
           window.history.replaceState(null, '', '#/admin');
           setActiveTab('dashboard');
         } else {
+          setAuthView(null);
           setActiveTab(tab);
         }
       }
@@ -182,8 +243,30 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onViewSite }) => {
     }
   }, [currentUser, loadPortfolioData]);
 
+  const navigateToAuth = (view: AdminAuthView) => {
+    setAuthView(view);
+    const hash =
+      view === 'forgot-password'
+        ? '#/admin/forgot-password'
+        : view === 'reset-password'
+        ? '#/admin/reset-password'
+        : '#/admin/login';
+    window.history.pushState(null, '', hash);
+  };
+
+  const handlePasswordResetSuccess = () => {
+    if (currentUser) {
+      setAuthView(null);
+      setActiveTab('dashboard');
+      window.history.replaceState(null, '', '#/admin');
+    } else {
+      navigateToAuth('login');
+    }
+  };
+
   const handleLoginSuccess = (user: any) => {
     setCurrentUser(user);
+    setAuthView(null);
     setActiveTab('dashboard');
     window.history.replaceState(null, '', '#/admin');
   };
@@ -191,6 +274,7 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onViewSite }) => {
   const handleLogout = async () => {
     await authService.signOut();
     setCurrentUser(null);
+    setAuthView('login');
     setActiveTab('dashboard');
     setEditingProject(null);
     setIsCreatingProject(false);
@@ -199,6 +283,7 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onViewSite }) => {
 
   const handleSelectTab = (tab: AdminTab) => {
     setActiveTab(tab);
+    setAuthView(null);
     setEditingProject(null);
     setIsCreatingProject(false);
     const newHash = tab === 'dashboard' ? '#/admin' : `#/admin/${tab}`;
@@ -239,13 +324,38 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onViewSite }) => {
     );
   }
 
-  // 2. Unauthenticated -> Show Login View
-  if (!currentUser) {
+  // 2. Dedicated Auth Views (Forgot Password, Reset Password, or Login)
+  if (authView === 'forgot-password') {
+    return (
+      <ToastProvider>
+        <ForgotPassword
+          onBackToLogin={() => navigateToAuth('login')}
+          onBackToSite={onViewSite}
+        />
+      </ToastProvider>
+    );
+  }
+
+  if (authView === 'reset-password') {
+    return (
+      <ToastProvider>
+        <ResetPassword
+          onSuccess={handlePasswordResetSuccess}
+          onBackToLogin={() => navigateToAuth('login')}
+          onBackToSite={onViewSite}
+          onRequestNewLink={() => navigateToAuth('forgot-password')}
+        />
+      </ToastProvider>
+    );
+  }
+
+  if (!currentUser || authView === 'login') {
     return (
       <ToastProvider>
         <Login
           onSuccess={handleLoginSuccess}
           onBackToSite={onViewSite}
+          onForgotPassword={() => navigateToAuth('forgot-password')}
         />
       </ToastProvider>
     );

@@ -1,45 +1,54 @@
 import { Education } from '../types/portfolio';
 import { educationData } from '../data/education';
 import { supabase } from './supabase';
+import { withTimeout } from './serviceUtils';
+
+const getCachedOrFallbackEducation = (): Education[] => {
+  const local = localStorage.getItem('portfolio_local_education');
+  if (local) {
+    try {
+      return JSON.parse(local);
+    } catch {}
+  }
+  return educationData;
+};
 
 export const educationService = {
   getEducation: async (): Promise<Education[]> => {
-    if (!supabase) {
-      const local = localStorage.getItem('portfolio_local_education');
-      if (local) {
-        try {
-          return JSON.parse(local);
-        } catch {}
-      }
-      return educationData;
+    const fallback = getCachedOrFallbackEducation();
+    const client = supabase;
+    if (!client) {
+      return fallback;
     }
 
-    try {
-      const { data, error } = await supabase
-        .from('education')
-        .select('*')
-        .order('display_order', { ascending: true });
+    const fetchFromSupabase = async (): Promise<Education[]> => {
+      try {
+        const { data, error } = await client
+          .from('education')
+          .select('*')
+          .order('display_order', { ascending: true });
 
-      if (error || !data || data.length === 0) {
-        console.warn('Supabase education empty/error, fallback to local data.', error);
-        return educationData;
+        if (error || !data || data.length === 0) {
+          return fallback;
+        }
+
+        return data.map((item: any) => ({
+          id: item.id,
+          institution: item.institution,
+          degree: item.degree,
+          period: item.period,
+          startDate: item.start_date || undefined,
+          endDate: item.end_date || undefined,
+          description: item.description,
+          highlights: Array.isArray(item.highlights) ? item.highlights : [],
+          displayOrder: item.display_order ?? 0,
+        }));
+      } catch (err) {
+        return fallback;
       }
+    };
 
-      return data.map((item: any) => ({
-        id: item.id,
-        institution: item.institution,
-        degree: item.degree,
-        period: item.period,
-        startDate: item.start_date || undefined,
-        endDate: item.end_date || undefined,
-        description: item.description,
-        highlights: Array.isArray(item.highlights) ? item.highlights : [],
-        displayOrder: item.display_order ?? 0,
-      }));
-    } catch (err) {
-      console.error('Failed to fetch education from Supabase:', err);
-      return educationData;
-    }
+    return withTimeout(fetchFromSupabase(), 2500, fallback);
   },
 
   saveEducation: async (edu: Education): Promise<{ success: boolean; error?: string }> => {

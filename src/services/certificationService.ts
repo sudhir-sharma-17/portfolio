@@ -1,48 +1,57 @@
 import { Certification } from '../types/portfolio';
 import { certificationsData } from '../data/certifications';
 import { supabase } from './supabase';
+import { withTimeout } from './serviceUtils';
+
+const getCachedOrFallbackCertifications = (): Certification[] => {
+  const local = localStorage.getItem('portfolio_local_certifications');
+  if (local) {
+    try {
+      return JSON.parse(local);
+    } catch {}
+  }
+  return certificationsData;
+};
 
 export const certificationService = {
   getCertifications: async (): Promise<Certification[]> => {
-    if (!supabase) {
-      const local = localStorage.getItem('portfolio_local_certifications');
-      if (local) {
-        try {
-          return JSON.parse(local);
-        } catch {}
-      }
-      return certificationsData;
+    const fallback = getCachedOrFallbackCertifications();
+    const client = supabase;
+    if (!client) {
+      return fallback;
     }
 
-    try {
-      const { data, error } = await supabase
-        .from('certifications')
-        .select('*')
-        .order('display_order', { ascending: true });
+    const fetchFromSupabase = async (): Promise<Certification[]> => {
+      try {
+        const { data, error } = await client
+          .from('certifications')
+          .select('*')
+          .order('display_order', { ascending: true });
 
-      if (error || !data || data.length === 0) {
-        console.warn('Supabase certifications returned empty/error, using fallback.', error);
-        return certificationsData;
+        if (error || !data || data.length === 0) {
+          return fallback;
+        }
+
+        return data.map((item: any) => ({
+          id: item.id,
+          name: item.name,
+          issuer: item.issuer,
+          issueDate: item.issue_date,
+          expiryDate: item.expiry_date || undefined,
+          credentialId: item.credential_id || undefined,
+          credentialUrl: item.credential_url || undefined,
+          certificateImageUrl: item.certificate_image_url || undefined,
+          description: item.description || undefined,
+          skills: Array.isArray(item.skills) ? item.skills : [],
+          displayOrder: item.display_order ?? 0,
+          featured: item.featured ?? false,
+        }));
+      } catch (err) {
+        return fallback;
       }
+    };
 
-      return data.map((item: any) => ({
-        id: item.id,
-        name: item.name,
-        issuer: item.issuer,
-        issueDate: item.issue_date,
-        expiryDate: item.expiry_date || undefined,
-        credentialId: item.credential_id || undefined,
-        credentialUrl: item.credential_url || undefined,
-        certificateImageUrl: item.certificate_image_url || undefined,
-        description: item.description || undefined,
-        skills: Array.isArray(item.skills) ? item.skills : [],
-        displayOrder: item.display_order ?? 0,
-        featured: item.featured ?? false,
-      }));
-    } catch (err) {
-      console.error('Failed to fetch certifications from Supabase:', err);
-      return certificationsData;
-    }
+    return withTimeout(fetchFromSupabase(), 2500, fallback);
   },
 
   saveCertification: async (cert: Certification): Promise<{ success: boolean; error?: string }> => {

@@ -8,7 +8,9 @@ import {
   Upload,
   FileText,
   Check,
-  ExternalLink
+  ExternalLink,
+  Phone,
+  MessageCircle,
 } from 'lucide-react';
 import { Profile } from '../types/portfolio';
 import { profileService } from '../services/profileService';
@@ -248,7 +250,23 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
               )}
             </div>
 
-            <div className="md:col-span-2">
+            <div>
+              <label className="block text-xs font-mono font-medium text-primary-muted mb-2 uppercase">
+                Navbar Subtitle / Tag
+              </label>
+              <input
+                type="text"
+                value={profile.navSubtitle || ''}
+                onChange={(e) => handleChange('navSubtitle', e.target.value)}
+                placeholder="e.g. AI DEV"
+                className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-white text-sm font-mono uppercase"
+              />
+              <span className="text-[11px] text-primary-dim font-mono mt-1 block">
+                Displayed under your name in the top navbar logo (e.g. AI DEV)
+              </span>
+            </div>
+
+            <div>
               <label className="block text-xs font-mono font-medium text-primary-muted mb-2 uppercase">
                 Supporting Headline Text
               </label>
@@ -451,7 +469,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
             03 / CONTACT &amp; ONLINE PROFILES
           </h3>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <div>
               <label className="block text-xs font-mono font-medium text-primary-muted mb-2 uppercase">
                 Public Email Address *
@@ -475,6 +493,42 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                   {fieldErrors.email}
                 </span>
               )}
+            </div>
+
+            <div>
+              <label className="block text-xs font-mono font-medium text-primary-muted mb-2 uppercase">
+                Direct Phone Number
+              </label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-primary-dim">
+                  <Phone className="w-4 h-4" />
+                </div>
+                <input
+                  type="text"
+                  value={profile.phone || ''}
+                  onChange={(e) => handleChange('phone', e.target.value)}
+                  placeholder="+91 98765 43210"
+                  className="w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-white text-sm font-mono"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-mono font-medium text-primary-muted mb-2 uppercase">
+                WhatsApp Number / Link
+              </label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-emerald-400">
+                  <MessageCircle className="w-4 h-4" />
+                </div>
+                <input
+                  type="text"
+                  value={profile.whatsapp || ''}
+                  onChange={(e) => handleChange('whatsapp', e.target.value)}
+                  placeholder="+919876543210 or wa.me/..."
+                  className="w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-emerald-500/60 text-white text-sm font-mono"
+                />
+              </div>
             </div>
 
             <div>

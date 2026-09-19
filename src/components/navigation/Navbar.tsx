@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, ArrowUpRight } from 'lucide-react';
+import { Menu, X, ArrowUpRight, FileText } from 'lucide-react';
 import { Profile } from '../../types/portfolio';
+import { ProfileModal } from '../profile/ProfileModal';
 
 interface NavbarProps {
   profile: Profile;
@@ -12,7 +13,16 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({ profile, currentRoute = 'home', onNavigate }) => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('hero');
+
+  const getInitials = (name: string) => {
+    const parts = name.trim().split(' ');
+    if (parts.length >= 2) {
+      return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+    }
+    return name.slice(0, 2).toUpperCase();
+  };
 
   const navItems = [
     { label: 'WORK', href: 'work' },
@@ -87,7 +97,10 @@ export const Navbar: React.FC<NavbarProps> = ({ profile, currentRoute = 'home', 
 
   return (
     <>
-      <header
+      <motion.header
+        initial={{ y: -20, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.55, delay: 1.50, ease: [0.16, 1, 0.3, 1] }}
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           scrolled
             ? 'bg-background/85 backdrop-blur-md border-b border-border py-4 shadow-lg shadow-black/25'
@@ -95,19 +108,46 @@ export const Navbar: React.FC<NavbarProps> = ({ profile, currentRoute = 'home', 
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-          {/* Logo / Name */}
-          <button
-            onClick={() => onNavigate('home', 'hero')}
-            className="group flex flex-col items-start text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
-            aria-label="Home"
-          >
-            <span className="font-bold tracking-widest text-sm sm:text-base text-primary group-hover:text-white transition-colors">
-              {profile.name}
-            </span>
-            <span className="text-[10px] sm:text-xs text-primary-muted tracking-wider group-hover:text-accent-light transition-colors font-mono uppercase">
-              {profile.headline.split('&')[0].trim()} DEV
-            </span>
-          </button>
+          {/* Logo / Avatar & Name */}
+          <div className="flex items-center gap-3 sm:gap-3.5">
+            {/* Avatar Button with enlarged popover trigger */}
+            <button
+              onClick={() => setProfileModalOpen(true)}
+              className="relative group p-0.5 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer"
+              title="Click to view profile card & bio"
+              aria-label="View profile card"
+            >
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden border border-border-strong group-hover:border-accent-light/80 bg-surface-elevated flex items-center justify-center transition-all duration-200 shadow-md shadow-black/40 group-hover:shadow-[0_0_12px_rgba(94,106,210,0.35)]">
+                {profile.profileImageUrl ? (
+                  <img
+                    src={profile.profileImageUrl}
+                    alt={profile.name}
+                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-accent/40 via-surface-elevated to-cyan-500/30 flex items-center justify-center text-xs font-mono font-bold text-white">
+                    {getInitials(profile.name)}
+                  </div>
+                )}
+              </div>
+              {/* Online indicator dot */}
+              <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#08090C] shadow-[0_0_6px_rgba(52,211,153,0.8)]" />
+            </button>
+
+            {/* Name / Title */}
+            <button
+              onClick={() => onNavigate('home', 'hero')}
+              className="group flex flex-col items-start text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
+              aria-label="Home"
+            >
+              <span className="font-bold tracking-widest text-sm sm:text-base text-primary group-hover:text-white transition-colors">
+                {profile.name}
+              </span>
+              <span className="text-[10px] sm:text-xs text-primary-muted tracking-wider group-hover:text-accent-light transition-colors font-mono uppercase">
+                {profile.navSubtitle || (profile.headline ? `${profile.headline.split('&')[0].trim()} DEV` : 'AI DEV')}
+              </span>
+            </button>
+          </div>
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-7" aria-label="Main Navigation">
@@ -132,6 +172,16 @@ export const Navbar: React.FC<NavbarProps> = ({ profile, currentRoute = 'home', 
                 </button>
               );
             })}
+            <a
+              href={profile.resumeUrl || '#about'}
+              {...(profile.resumeUrl ? { target: '_blank', rel: 'noopener noreferrer' } : { onClick: (e) => { e.preventDefault(); handleNavClick('about'); } })}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold font-mono tracking-wider text-white bg-surface-elevated hover:bg-surface-elevated/80 hover:border-accent/60 border border-border px-3.5 py-1.5 rounded-full transition-all duration-200 active:scale-95"
+            >
+              <FileText className="w-3.5 h-3.5 text-accent-light" />
+              <span>RESUME</span>
+              <ArrowUpRight className="w-3.5 h-3.5 text-primary-dim" />
+            </a>
+
             <a
               href={`mailto:${profile.email}`}
               className="inline-flex items-center gap-1 text-xs font-semibold font-mono tracking-wider text-white bg-surface-elevated hover:bg-accent hover:border-accent border border-border px-3.5 py-1.5 rounded-full transition-all duration-200 active:scale-95"
@@ -160,7 +210,7 @@ export const Navbar: React.FC<NavbarProps> = ({ profile, currentRoute = 'home', 
             </button>
           </div>
         </div>
-      </header>
+      </motion.header>
 
       {/* Mobile Menu Overlay */}
       <AnimatePresence>
@@ -185,6 +235,16 @@ export const Navbar: React.FC<NavbarProps> = ({ profile, currentRoute = 'home', 
               ))}
               <div className="pt-4 flex flex-col gap-3">
                 <a
+                  href={profile.resumeUrl || '#about'}
+                  {...(profile.resumeUrl ? { target: '_blank', rel: 'noopener noreferrer' } : { onClick: (e) => { e.preventDefault(); handleNavClick('about'); } })}
+                  className="w-full text-center text-sm font-semibold tracking-wider text-white bg-surface-elevated border border-border hover:border-accent py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2 font-mono active:scale-[0.98]"
+                >
+                  <FileText className="w-4 h-4 text-accent-light" />
+                  <span>VIEW RESUME (PDF)</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </a>
+
+                <a
                   href={`mailto:${profile.email}`}
                   className="w-full text-center text-sm font-semibold tracking-wider text-white bg-accent hover:bg-accent-hover py-3 rounded-lg transition-colors flex items-center justify-center gap-2 font-mono active:scale-[0.98]"
                 >
@@ -196,6 +256,14 @@ export const Navbar: React.FC<NavbarProps> = ({ profile, currentRoute = 'home', 
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Profile Modal Card Triggered by Avatar */}
+      <ProfileModal
+        isOpen={profileModalOpen}
+        onClose={() => setProfileModalOpen(false)}
+        profile={profile}
+        onNavigateToContact={() => handleNavClick('contact')}
+      />
     </>
   );
 };

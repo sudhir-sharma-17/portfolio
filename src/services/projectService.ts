@@ -1,6 +1,24 @@
 import { Project, ProjectSection, ProjectStatus } from '../types/portfolio';
 import { projectsData } from '../data/projects';
 import { supabase } from './supabase';
+import { withTimeout } from './serviceUtils';
+
+const getCachedOrFallbackProjects = (includeDrafts: boolean): Project[] => {
+  const local = localStorage.getItem('portfolio_local_projects');
+  let dataset: Project[] = projectsData.map((p) => ({
+    ...p,
+    status: p.status || 'published',
+  }));
+
+  if (local) {
+    try {
+      dataset = JSON.parse(local);
+    } catch {}
+  }
+
+  dataset.sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
+  return includeDrafts ? dataset : dataset.filter((p) => p.status !== 'draft');
+};
 
 export const projectService = {
   /**
@@ -8,96 +26,60 @@ export const projectService = {
    * @param includeDrafts Set to true for admin dashboard; false for public portfolio.
    */
   getProjects: async (includeDrafts: boolean = false): Promise<Project[]> => {
-    if (!supabase) {
-      const local = localStorage.getItem('portfolio_local_projects');
-      let dataset: Project[] = projectsData.map((p) => ({
-        ...p,
-        status: p.status || 'published',
-      }));
-
-      if (local) {
-        try {
-          dataset = JSON.parse(local);
-        } catch {}
-      }
-
-      // Ensure consistent display order sorting
-      dataset.sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
-
-      if (!includeDrafts) {
-        return dataset.filter((p) => p.status !== 'draft');
-      }
-      return dataset;
+    const fallback = getCachedOrFallbackProjects(includeDrafts);
+    const client = supabase;
+    if (!client) {
+      return fallback;
     }
 
-    try {
-      let query = supabase
-        .from('projects')
-        .select('*')
-        .order('display_order', { ascending: true });
+    const fetchFromSupabase = async (): Promise<Project[]> => {
+      try {
+        let query = client
+          .from('projects')
+          .select('*')
+          .order('display_order', { ascending: true });
 
-      if (!includeDrafts) {
-        query = query.eq('status', 'published');
-      }
-
-      const { data, error } = await query;
-
-      if (error || !data || data.length === 0) {
-        console.warn('Supabase projects returned empty/error, using fallback dataset.', error);
-        let fallback = projectsData.map((p) => ({
-          ...p,
-          status: p.status || 'published',
-        }));
-        const local = localStorage.getItem('portfolio_local_projects');
-        if (local) {
-          try {
-            fallback = JSON.parse(local);
-          } catch {}
+        if (!includeDrafts) {
+          query = query.eq('status', 'published');
         }
-        fallback.sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
-        return includeDrafts ? fallback : fallback.filter((p) => p.status !== 'draft');
-      }
 
-      const mapped: Project[] = data.map((item: any): Project => ({
-        id: item.id,
-        slug: item.slug,
-        title: item.title,
-        category: item.category,
-        shortDescription: item.short_description || '',
-        technologies: Array.isArray(item.technologies) ? item.technologies : [],
-        coverImageUrl: item.cover_image_url || undefined,
-        githubUrl: item.github_url || undefined,
-        demoUrl: item.demo_url || undefined,
-        featured: item.featured ?? false,
-        displayOrder: item.display_order ?? 0,
-        status: (item.status === 'draft' ? 'draft' : 'published') as ProjectStatus,
-        type: item.type || 'generic',
-        accentColor: item.accent_color || '#6366F1',
-        overview: item.overview || '',
-        problem: item.problem || '',
-        approach: item.approach || '',
-        implementation: Array.isArray(item.implementation) ? item.implementation : [],
-        keyOutcomes: Array.isArray(item.key_outcomes) ? item.key_outcomes : [],
-        architectureFlow: Array.isArray(item.architecture_flow) ? item.architecture_flow : undefined,
-      }));
+        const { data, error } = await query;
 
-      mapped.sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
-      return mapped;
-    } catch (err) {
-      console.error('Failed to fetch projects from Supabase:', err);
-      let fallback = projectsData.map((p) => ({
-        ...p,
-        status: p.status || 'published',
-      }));
-      const local = localStorage.getItem('portfolio_local_projects');
-      if (local) {
-        try {
-          fallback = JSON.parse(local);
-        } catch {}
+        if (error || !data || data.length === 0) {
+          return fallback;
+        }
+
+        const mapped: Project[] = data.map((item: any): Project => ({
+          id: item.id,
+          slug: item.slug,
+          title: item.title,
+          category: item.category,
+          shortDescription: item.short_description || '',
+          technologies: Array.isArray(item.technologies) ? item.technologies : [],
+          coverImageUrl: item.cover_image_url || undefined,
+          githubUrl: item.github_url || undefined,
+          demoUrl: item.demo_url || undefined,
+          featured: item.featured ?? false,
+          displayOrder: item.display_order ?? 0,
+          status: (item.status === 'draft' ? 'draft' : 'published') as ProjectStatus,
+          type: item.type || 'generic',
+          accentColor: item.accent_color || '#6366F1',
+          overview: item.overview || '',
+          problem: item.problem || '',
+          approach: item.approach || '',
+          implementation: Array.isArray(item.implementation) ? item.implementation : [],
+          keyOutcomes: Array.isArray(item.key_outcomes) ? item.key_outcomes : [],
+          architectureFlow: Array.isArray(item.architecture_flow) ? item.architecture_flow : undefined,
+        }));
+
+        mapped.sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
+        return mapped;
+      } catch (err) {
+        return fallback;
       }
-      fallback.sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
-      return includeDrafts ? fallback : fallback.filter((p) => p.status !== 'draft');
-    }
+    };
+
+    return withTimeout(fetchFromSupabase(), 2500, fallback);
   },
 
   getProjectBySlug: async (slug: string, includeDrafts: boolean = false): Promise<Project | null> => {

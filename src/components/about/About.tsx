@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { User, MapPin, Sparkles, Code2, Cpu, Zap, ArrowRight } from 'lucide-react';
+import { User, MapPin, Sparkles, Code2, Cpu, Zap, ArrowRight, FileText, ArrowUpRight } from 'lucide-react';
 import { Profile } from '../../types/portfolio';
 import { ScrollReveal } from '../common/ScrollReveal';
 
@@ -104,6 +104,21 @@ export const About: React.FC<AboutProps> = ({ profile }) => {
               <span>Open for: <span className="text-primary">Full-Time &amp; High-Impact Roles</span></span>
             </div>
           </div>
+
+          {profile.resumeUrl && (
+            <div className="pt-3">
+              <a
+                href={profile.resumeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-lg bg-surface-elevated hover:bg-surface-elevated/80 border border-border hover:border-accent/60 text-white font-mono text-xs font-semibold uppercase tracking-wider transition-all duration-200 shadow-md group active:scale-[0.98]"
+              >
+                <FileText className="w-4 h-4 text-accent-light group-hover:scale-110 transition-transform" />
+                <span>VIEW RESUME / CV</span>
+                <ArrowUpRight className="w-3.5 h-3.5 text-primary-dim group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+              </a>
+            </div>
+          )}
         </ScrollReveal>
 
         {/* Right Column: Focus Pillars */}

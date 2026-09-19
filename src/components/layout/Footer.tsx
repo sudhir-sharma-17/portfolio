@@ -25,8 +25,18 @@ export const Footer: React.FC<FooterProps> = ({ profile, socialLinks, onScrollTo
           </div>
         </div>
 
-        {/* Center: Social Links */}
+        {/* Center: Social Links & Resume */}
         <div className="flex items-center space-x-6">
+          {profile.resumeUrl && (
+            <a
+              href={profile.resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs font-mono text-accent-light hover:text-white transition-colors uppercase font-semibold"
+            >
+              Resume (PDF)
+            </a>
+          )}
           {socialLinks.map((link) => (
             <a
               key={link.id}

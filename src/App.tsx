@@ -1,33 +1,114 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, Suspense } from 'react';
 import { portfolioService } from './services/portfolioService';
 import { Profile, Project, SkillCategory, Certification, Experience, Education, SocialLink } from './types/portfolio';
 import { Navbar } from './components/navigation/Navbar';
 import { Footer } from './components/layout/Footer';
 import { Home } from './pages/Home';
 import { ProjectDetail } from './pages/ProjectDetail';
-import { AdminApp } from './admin/AdminApp';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { AmbientBackground } from './components/common/AmbientBackground';
-import { RefreshCw, AlertCircle } from 'lucide-react';
+import { profileData } from './data/profile';
+import { projectsData } from './data/projects';
+import { skillsData } from './data/skills';
+import { certificationsData } from './data/certifications';
+import { experienceData } from './data/experience';
+import { educationData } from './data/education';
+import { socialLinksData } from './data/socialLinks';
+
+// Code-split Admin CMS so visitors only download the lightweight portfolio bundle
+const AdminApp = React.lazy(() =>
+  import('./admin/AdminApp').then((mod) => ({ default: mod.AdminApp }))
+);
+
+// Synchronous initial data getters for instant 0ms rendering
+const getInitialProfile = (): Profile => {
+  const cached = localStorage.getItem('portfolio_local_profile');
+  if (cached) {
+    try {
+      return JSON.parse(cached);
+    } catch {}
+  }
+  return profileData;
+};
+
+const getInitialProjects = (): Project[] => {
+  const cached = localStorage.getItem('portfolio_local_projects');
+  let list = projectsData.map((p) => ({ ...p, status: p.status || 'published' }));
+  if (cached) {
+    try {
+      list = JSON.parse(cached);
+    } catch {}
+  }
+  return list
+    .filter((p) => p.status !== 'draft')
+    .sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
+};
+
+const getInitialSkills = (): SkillCategory[] => {
+  const cached = localStorage.getItem('portfolio_local_skills');
+  if (cached) {
+    try {
+      return JSON.parse(cached);
+    } catch {}
+  }
+  return skillsData;
+};
+
+const getInitialCertifications = (): Certification[] => {
+  const cached = localStorage.getItem('portfolio_local_certifications');
+  if (cached) {
+    try {
+      return JSON.parse(cached);
+    } catch {}
+  }
+  return certificationsData;
+};
+
+const getInitialExperience = (): Experience[] => {
+  const cached = localStorage.getItem('portfolio_local_experience');
+  if (cached) {
+    try {
+      return JSON.parse(cached);
+    } catch {}
+  }
+  return experienceData;
+};
+
+const getInitialEducation = (): Education[] => {
+  const cached = localStorage.getItem('portfolio_local_education');
+  if (cached) {
+    try {
+      return JSON.parse(cached);
+    } catch {}
+  }
+  return educationData;
+};
+
+const getInitialSocialLinks = (): SocialLink[] => {
+  const cached = localStorage.getItem('portfolio_local_social_links');
+  if (cached) {
+    try {
+      return JSON.parse(cached);
+    } catch {}
+  }
+  return socialLinksData;
+};
 
 export const App: React.FC = () => {
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [skills, setSkills] = useState<SkillCategory[]>([]);
-  const [certifications, setCertifications] = useState<Certification[]>([]);
-  const [experience, setExperience] = useState<Experience[]>([]);
-  const [education, setEducation] = useState<Education[]>([]);
-  const [socialLinks, setSocialLinks] = useState<SocialLink[]>([]);
+  const [profile, setProfile] = useState<Profile>(getInitialProfile);
+  const [projects, setProjects] = useState<Project[]>(getInitialProjects);
+  const [skills, setSkills] = useState<SkillCategory[]>(getInitialSkills);
+  const [certifications, setCertifications] = useState<Certification[]>(getInitialCertifications);
+  const [experience, setExperience] = useState<Experience[]>(getInitialExperience);
+  const [education, setEducation] = useState<Education[]>(getInitialEducation);
+  const [socialLinks, setSocialLinks] = useState<SocialLink[]>(getInitialSocialLinks);
   
+  const [heroKey, setHeroKey] = useState(0);
   const [currentRoute, setCurrentRoute] = useState<'home' | 'project' | 'admin'>('home');
   const [selectedProjectSlug, setSelectedProjectSlug] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [fetchError, setFetchError] = useState<string | null>(null);
 
-  // Initial Data Fetching from Service Layer (connected to Supabase with fallback)
+  // Background Data Revalidation from Service Layer
   const loadData = useCallback(async () => {
-    setLoading(true);
-    setFetchError(null);
     try {
       const [prof, projs, skls, certs, exp, edu, soc] = await Promise.all([
         portfolioService.getProfile(),
@@ -39,18 +120,15 @@ export const App: React.FC = () => {
         portfolioService.getSocialLinks(),
       ]);
 
-      setProfile(prof);
-      setProjects(projs);
-      setSkills(skls);
-      setCertifications(certs);
-      setExperience(exp);
-      setEducation(edu);
-      setSocialLinks(soc);
+      if (prof) setProfile(prof);
+      if (projs && projs.length > 0) setProjects(projs);
+      if (skls && skls.length > 0) setSkills(skls);
+      if (certs && certs.length > 0) setCertifications(certs);
+      if (exp && exp.length > 0) setExperience(exp);
+      if (edu && edu.length > 0) setEducation(edu);
+      if (soc && soc.length > 0) setSocialLinks(soc);
     } catch (err: any) {
-      console.error('Failed to load portfolio data:', err);
-      setFetchError('Unable to load portfolio content. Please check your connection or retry.');
-    } finally {
-      setLoading(false);
+      console.warn('Background portfolio data sync note:', err);
     }
   }, []);
 
@@ -67,7 +145,12 @@ export const App: React.FC = () => {
       if (
         hash.startsWith('#/admin') ||
         pathname === '/admin' ||
-        pathname.startsWith('/admin/')
+        pathname.startsWith('/admin/') ||
+        hash.includes('type=recovery') ||
+        hash.includes('access_token=') ||
+        hash.includes('error_code=') ||
+        window.location.search.includes('type=recovery') ||
+        window.location.search.includes('code=')
       ) {
         setCurrentRoute('admin');
         setSelectedProjectSlug(null);
@@ -78,6 +161,20 @@ export const App: React.FC = () => {
       } else {
         setCurrentRoute('home');
         setSelectedProjectSlug(null);
+
+        // If hash points to an in-page section (e.g., #work, #about, #skills, #experience, #contact)
+        if (hash && hash.startsWith('#') && !hash.startsWith('#/')) {
+          const sectionId = hash.replace('#', '');
+          setTimeout(() => {
+            const el = document.getElementById(sectionId);
+            if (el) {
+              const headerOffset = sectionId === 'contact' ? 80 : 70;
+              const elementPosition = el.getBoundingClientRect().top;
+              const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+              window.scrollTo({ top: Math.max(0, offsetPosition), behavior: 'smooth' });
+            }
+          }, 100);
+        }
       }
     };
 
@@ -104,20 +201,38 @@ export const App: React.FC = () => {
 
   const handleNavigate = (route: string, sectionId?: string) => {
     if (route === 'home') {
+      const isSwitchingRoute = currentRoute !== 'home' || selectedProjectSlug !== null;
       setCurrentRoute('home');
       setSelectedProjectSlug(null);
-      window.history.pushState(null, '', '#/');
-      loadData();
 
-      if (sectionId) {
-        setTimeout(() => {
+      if (!sectionId || sectionId === 'hero') {
+        setHeroKey((k) => k + 1);
+      }
+
+      const hash = sectionId && sectionId !== 'hero' ? `#${sectionId}` : '#/';
+      window.history.pushState(null, '', hash);
+
+      const scrollToTarget = () => {
+        if (sectionId && sectionId !== 'hero') {
           const el = document.getElementById(sectionId);
           if (el) {
-            el.scrollIntoView({ behavior: 'smooth' });
+            const headerOffset = sectionId === 'contact' ? 80 : 70;
+            const elementPosition = el.getBoundingClientRect().top;
+            const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+            window.scrollTo({
+              top: Math.max(0, offsetPosition),
+              behavior: 'smooth',
+            });
           }
-        }, 100);
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      };
+
+      if (isSwitchingRoute) {
+        setTimeout(scrollToTarget, 80);
       } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        scrollToTarget();
       }
     } else if (route === 'admin') {
       setCurrentRoute('admin');
@@ -136,69 +251,51 @@ export const App: React.FC = () => {
   const handleBackToWork = () => {
     setCurrentRoute('home');
     setSelectedProjectSlug(null);
-    window.history.pushState(null, '', '#/');
+    window.history.pushState(null, '', '#work');
     setTimeout(() => {
       const el = document.getElementById('work');
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
+        const headerOffset = 70;
+        const elementPosition = el.getBoundingClientRect().top;
+        const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+        window.scrollTo({ top: Math.max(0, offsetPosition), behavior: 'smooth' });
       }
-    }, 50);
+    }, 80);
   };
 
   const handleBackToHome = () => {
     setCurrentRoute('home');
     setSelectedProjectSlug(null);
+    setHeroKey((k) => k + 1);
     window.history.pushState(null, '', '#/');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     loadData();
   };
 
   const handleScrollToTop = () => {
+    setHeroKey((k) => k + 1);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Dedicated Admin Portal View
+  // Dedicated Admin Portal View (Lazy Loaded)
   if (currentRoute === 'admin') {
     return (
       <ErrorBoundary fallbackTitle="Admin Portal Error" fallbackMessage="An error occurred inside the Admin Portal.">
-        <AdminApp onViewSite={handleBackToHome} />
+        <Suspense
+          fallback={
+            <div className="min-h-screen bg-background flex items-center justify-center">
+              <div className="flex flex-col items-center gap-3">
+                <div className="w-8 h-8 rounded-full border-2 border-accent border-t-transparent animate-spin" />
+                <span className="text-xs font-mono text-primary-dim uppercase tracking-widest">
+                  Loading Admin Dashboard...
+                </span>
+              </div>
+            </div>
+          }
+        >
+          <AdminApp onViewSite={handleBackToHome} />
+        </Suspense>
       </ErrorBoundary>
-    );
-  }
-
-  // Graceful Error State
-  if (fetchError && !profile) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-6">
-        <div className="bg-surface border border-red-800/60 rounded-2xl p-8 max-w-md w-full shadow-2xl text-center space-y-4">
-          <div className="w-12 h-12 rounded-xl bg-red-950/60 border border-red-800/60 flex items-center justify-center mx-auto text-red-400">
-            <AlertCircle className="w-6 h-6" />
-          </div>
-          <h2 className="text-lg font-bold text-white uppercase">Content Loading Error</h2>
-          <p className="text-xs text-primary-muted font-mono leading-relaxed">{fetchError}</p>
-          <button
-            onClick={() => loadData()}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-mono font-semibold uppercase transition-colors"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            <span>Retry Connection</span>
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  // Subtle Loading State (No blank screen)
-  if (loading || !profile) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 rounded-full border-2 border-accent border-t-transparent animate-spin" />
-          <span className="text-xs font-mono text-primary-dim uppercase tracking-widest">
-            Loading System Architecture...
-          </span>
-        </div>
-      </div>
     );
   }
 
@@ -226,6 +323,7 @@ export const App: React.FC = () => {
               experience={experience}
               education={education}
               socialLinks={socialLinks}
+              heroKey={heroKey}
               onSelectProject={handleSelectProject}
               onNavigate={handleNavigate}
             />

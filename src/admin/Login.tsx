@@ -5,9 +5,10 @@ import { authService, isSupabaseConfigured } from '../services/supabase';
 interface LoginProps {
   onSuccess: (user: any) => void;
   onBackToSite: () => void;
+  onForgotPassword?: () => void;
 }
 
-export const Login: React.FC<LoginProps> = ({ onSuccess, onBackToSite }) => {
+export const Login: React.FC<LoginProps> = ({ onSuccess, onBackToSite, onForgotPassword }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -128,12 +129,23 @@ export const Login: React.FC<LoginProps> = ({ onSuccess, onBackToSite }) => {
             </div>
 
             <div>
-              <label
-                htmlFor="admin-password"
-                className="block text-xs font-mono font-medium text-primary-muted mb-2 uppercase tracking-wider"
-              >
-                Password
-              </label>
+              <div className="flex items-center justify-between mb-2">
+                <label
+                  htmlFor="admin-password"
+                  className="block text-xs font-mono font-medium text-primary-muted uppercase tracking-wider"
+                >
+                  Password
+                </label>
+                {onForgotPassword && (
+                  <button
+                    type="button"
+                    onClick={onForgotPassword}
+                    className="text-xs font-mono text-accent-light hover:text-white transition-colors focus:outline-none focus:ring-1 focus:ring-accent rounded px-1"
+                  >
+                    Forgot password?
+                  </button>
+                )}
+              </div>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-primary-dim">
                   <Lock className="w-4 h-4" />

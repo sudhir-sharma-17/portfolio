@@ -1,46 +1,55 @@
 import { Experience } from '../types/portfolio';
 import { experienceData } from '../data/experience';
 import { supabase } from './supabase';
+import { withTimeout } from './serviceUtils';
+
+const getCachedOrFallbackExperience = (): Experience[] => {
+  const local = localStorage.getItem('portfolio_local_experience');
+  if (local) {
+    try {
+      return JSON.parse(local);
+    } catch {}
+  }
+  return experienceData;
+};
 
 export const experienceService = {
   getExperience: async (): Promise<Experience[]> => {
-    if (!supabase) {
-      const local = localStorage.getItem('portfolio_local_experience');
-      if (local) {
-        try {
-          return JSON.parse(local);
-        } catch {}
-      }
-      return experienceData;
+    const fallback = getCachedOrFallbackExperience();
+    const client = supabase;
+    if (!client) {
+      return fallback;
     }
 
-    try {
-      const { data, error } = await supabase
-        .from('experiences')
-        .select('*')
-        .order('display_order', { ascending: true });
+    const fetchFromSupabase = async (): Promise<Experience[]> => {
+      try {
+        const { data, error } = await client
+          .from('experiences')
+          .select('*')
+          .order('display_order', { ascending: true });
 
-      if (error || !data || data.length === 0) {
-        console.warn('Supabase experiences empty/error, fallback to local data.', error);
-        return experienceData;
+        if (error || !data || data.length === 0) {
+          return fallback;
+        }
+
+        return data.map((item: any) => ({
+          id: item.id,
+          organization: item.organization,
+          role: item.role,
+          period: item.period,
+          startDate: item.start_date || undefined,
+          endDate: item.end_date || undefined,
+          description: item.description,
+          achievements: Array.isArray(item.achievements) ? item.achievements : [],
+          technologies: Array.isArray(item.technologies) ? item.technologies : [],
+          displayOrder: item.display_order ?? 0,
+        }));
+      } catch (err) {
+        return fallback;
       }
+    };
 
-      return data.map((item: any) => ({
-        id: item.id,
-        organization: item.organization,
-        role: item.role,
-        period: item.period,
-        startDate: item.start_date || undefined,
-        endDate: item.end_date || undefined,
-        description: item.description,
-        achievements: Array.isArray(item.achievements) ? item.achievements : [],
-        technologies: Array.isArray(item.technologies) ? item.technologies : [],
-        displayOrder: item.display_order ?? 0,
-      }));
-    } catch (err) {
-      console.error('Failed to fetch experiences from Supabase:', err);
-      return experienceData;
-    }
+    return withTimeout(fetchFromSupabase(), 2500, fallback);
   },
 
   saveExperience: async (exp: Experience): Promise<{ success: boolean; error?: string }> => {

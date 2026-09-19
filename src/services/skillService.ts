@@ -1,60 +1,69 @@
 import { SkillCategory, SkillItem } from '../types/portfolio';
 import { skillsData } from '../data/skills';
 import { supabase } from './supabase';
+import { withTimeout } from './serviceUtils';
+
+const getCachedOrFallbackSkills = (): SkillCategory[] => {
+  const local = localStorage.getItem('portfolio_local_skills');
+  if (local) {
+    try {
+      return JSON.parse(local);
+    } catch {}
+  }
+  return skillsData;
+};
 
 export const skillService = {
   getSkills: async (): Promise<SkillCategory[]> => {
-    if (!supabase) {
-      const local = localStorage.getItem('portfolio_local_skills');
-      if (local) {
-        try {
-          return JSON.parse(local);
-        } catch {}
-      }
-      return skillsData;
+    const fallback = getCachedOrFallbackSkills();
+    const client = supabase;
+    if (!client) {
+      return fallback;
     }
 
-    try {
-      const { data, error } = await supabase
-        .from('skills')
-        .select('*')
-        .order('display_order', { ascending: true });
+    const fetchFromSupabase = async (): Promise<SkillCategory[]> => {
+      try {
+        const { data, error } = await client
+          .from('skills')
+          .select('*')
+          .order('display_order', { ascending: true });
 
-      if (error || !data || data.length === 0) {
-        console.warn('Supabase skills returned empty/error, using fallback.', error);
-        return skillsData;
-      }
-
-      // Group flat skills into categories
-      const categoryMap = new Map<string, string[]>();
-      const categoryDescMap = new Map<string, string>();
-
-      data.forEach((item: any) => {
-        const cat = item.category || 'General';
-        if (!categoryMap.has(cat)) {
-          categoryMap.set(cat, []);
-          if (item.description) {
-            categoryDescMap.set(cat, item.description);
-          }
+        if (error || !data || data.length === 0) {
+          return fallback;
         }
-        categoryMap.get(cat)!.push(item.name);
-      });
 
-      const result: SkillCategory[] = [];
-      categoryMap.forEach((skills, categoryName) => {
-        result.push({
-          id: categoryName.toLowerCase().replace(/[^a-z0-9]/g, '-'),
-          category: categoryName,
-          description: categoryDescMap.get(categoryName),
-          skills,
+        // Group flat skills into categories
+        const categoryMap = new Map<string, string[]>();
+        const categoryDescMap = new Map<string, string>();
+
+        data.forEach((item: any) => {
+          const cat = item.category || 'General';
+          if (!categoryMap.has(cat)) {
+            categoryMap.set(cat, []);
+            if (item.description) {
+              categoryDescMap.set(cat, item.description);
+            }
+          }
+          categoryMap.get(cat)!.push(item.name);
         });
-      });
 
-      return result;
-    } catch (err) {
-      console.error('Failed to fetch skills from Supabase:', err);
-      return skillsData;
-    }
+        const result: SkillCategory[] = [];
+        categoryMap.forEach((skills, categoryName) => {
+          result.push({
+            id: categoryName.toLowerCase().replace(/[^a-z0-9]/g, '-'),
+            category: categoryName,
+            description: categoryDescMap.get(categoryName),
+            skills,
+          });
+        });
+
+        return result;
+      } catch (err) {
+        return fallback;
+      }
+    };
+
+    return withTimeout(fetchFromSupabase(), 2500, fallback);
   },
 
   getAllRawSkills: async (): Promise<SkillItem[]> => {
