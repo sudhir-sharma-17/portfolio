@@ -1,4 +1,4 @@
-import { Profile, Project, SkillCategory, Certification, Experience, Education, SocialLink } from '../types/portfolio';
+import { Profile, Project, SkillCategory, Certification, Experience, Education, SocialLink, HeroModule } from '../types/portfolio';
 import { profileService } from './profileService';
 import { projectService } from './projectService';
 import { skillService } from './skillService';
@@ -6,6 +6,7 @@ import { certificationService } from './certificationService';
 import { experienceService } from './experienceService';
 import { educationService } from './educationService';
 import { socialLinkService } from './socialLinkService';
+import { heroModuleService } from './heroModuleService';
 
 /**
  * Unified Portfolio Service Layer
@@ -43,4 +44,11 @@ export const portfolioService = {
   getSocialLinks: (): Promise<SocialLink[]> => {
     return socialLinkService.getSocialLinks();
   },
+
+  getHeroModules: (): Promise<HeroModule[]> => {
+    return heroModuleService.getHeroModules();
+  },
 };
+
+export { heroModuleService };
+

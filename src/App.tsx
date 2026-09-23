@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, Suspense } from 'react';
 import { portfolioService } from './services/portfolioService';
-import { Profile, Project, SkillCategory, Certification, Experience, Education, SocialLink } from './types/portfolio';
+import { Profile, Project, SkillCategory, Certification, Experience, Education, SocialLink, HeroModule } from './types/portfolio';
 import { Navbar } from './components/navigation/Navbar';
 import { Footer } from './components/layout/Footer';
 import { Home } from './pages/Home';
@@ -14,6 +14,7 @@ import { certificationsData } from './data/certifications';
 import { experienceData } from './data/experience';
 import { educationData } from './data/education';
 import { socialLinksData } from './data/socialLinks';
+import { defaultHeroModules } from './data/heroModules';
 
 // Code-split Admin CMS so visitors only download the lightweight portfolio bundle
 const AdminApp = React.lazy(() =>
@@ -94,6 +95,50 @@ const getInitialSocialLinks = (): SocialLink[] => {
   return socialLinksData;
 };
 
+const getInitialHeroModules = (): HeroModule[] => {
+  const cached = localStorage.getItem('portfolio_local_hero_modules');
+  if (cached) {
+    try {
+      const parsed = JSON.parse(cached);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    } catch {}
+  }
+  return defaultHeroModules;
+};
+
+const getInitialRoute = (): 'home' | 'project' | 'admin' => {
+  if (typeof window === 'undefined') return 'home';
+  const hash = window.location.hash;
+  const pathname = window.location.pathname;
+  const search = window.location.search;
+
+  if (
+    hash.startsWith('#/admin') ||
+    pathname === '/admin' ||
+    pathname.startsWith('/admin/') ||
+    hash.includes('type=recovery') ||
+    hash.includes('access_token=') ||
+    hash.includes('error_code=') ||
+    search.includes('type=recovery') ||
+    search.includes('code=')
+  ) {
+    return 'admin';
+  }
+  if (hash.startsWith('#/project/')) {
+    return 'project';
+  }
+  return 'home';
+};
+
+const getInitialProjectSlug = (): string | null => {
+  if (typeof window === 'undefined') return null;
+  const hash = window.location.hash;
+  if (hash.startsWith('#/project/')) {
+    return hash.replace('#/project/', '');
+  }
+  return null;
+};
+
 export const App: React.FC = () => {
   const [profile, setProfile] = useState<Profile>(getInitialProfile);
   const [projects, setProjects] = useState<Project[]>(getInitialProjects);
@@ -102,15 +147,16 @@ export const App: React.FC = () => {
   const [experience, setExperience] = useState<Experience[]>(getInitialExperience);
   const [education, setEducation] = useState<Education[]>(getInitialEducation);
   const [socialLinks, setSocialLinks] = useState<SocialLink[]>(getInitialSocialLinks);
+  const [heroModules, setHeroModules] = useState<HeroModule[]>(getInitialHeroModules);
   
   const [heroKey, setHeroKey] = useState(0);
-  const [currentRoute, setCurrentRoute] = useState<'home' | 'project' | 'admin'>('home');
-  const [selectedProjectSlug, setSelectedProjectSlug] = useState<string | null>(null);
+  const [currentRoute, setCurrentRoute] = useState<'home' | 'project' | 'admin'>(getInitialRoute);
+  const [selectedProjectSlug, setSelectedProjectSlug] = useState<string | null>(getInitialProjectSlug);
 
   // Background Data Revalidation from Service Layer
   const loadData = useCallback(async () => {
     try {
-      const [prof, projs, skls, certs, exp, edu, soc] = await Promise.all([
+      const [prof, projs, skls, certs, exp, edu, soc, hMods] = await Promise.all([
         portfolioService.getProfile(),
         portfolioService.getProjects(), // returns only published projects
         portfolioService.getSkills(),
@@ -118,6 +164,7 @@ export const App: React.FC = () => {
         portfolioService.getExperience(),
         portfolioService.getEducation(),
         portfolioService.getSocialLinks(),
+        portfolioService.getHeroModules(),
       ]);
 
       if (prof) setProfile(prof);
@@ -127,6 +174,7 @@ export const App: React.FC = () => {
       if (exp && exp.length > 0) setExperience(exp);
       if (edu && edu.length > 0) setEducation(edu);
       if (soc && soc.length > 0) setSocialLinks(soc);
+      if (hMods && hMods.length > 0) setHeroModules(hMods);
     } catch (err: any) {
       console.warn('Background portfolio data sync note:', err);
     }
@@ -323,6 +371,7 @@ export const App: React.FC = () => {
               experience={experience}
               education={education}
               socialLinks={socialLinks}
+              heroModules={heroModules}
               heroKey={heroKey}
               onSelectProject={handleSelectProject}
               onNavigate={handleNavigate}

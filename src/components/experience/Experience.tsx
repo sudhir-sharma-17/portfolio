@@ -14,7 +14,7 @@ export const Experience: React.FC<ExperienceProps> = ({ experienceList }) => {
   return (
     <section
       id="experience"
-      className="py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-border-subtle/80 relative"
+      className="py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative"
     >
       {/* Section Header */}
       <ScrollReveal className="mb-14 text-left">

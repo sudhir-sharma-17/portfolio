@@ -1,5 +1,5 @@
 import React from 'react';
-import { Profile, Project, SkillCategory, Certification, Experience as ExperienceType, Education as EducationType, SocialLink } from '../types/portfolio';
+import { Profile, Project, SkillCategory, Certification, Experience as ExperienceType, Education as EducationType, SocialLink, HeroModule } from '../types/portfolio';
 import { Hero } from '../components/hero/Hero';
 import { SelectedWork } from '../components/projects/SelectedWork';
 import { About } from '../components/about/About';
@@ -16,6 +16,7 @@ interface HomeProps {
   experience: ExperienceType[];
   education: EducationType[];
   socialLinks: SocialLink[];
+  heroModules?: HeroModule[];
   heroKey?: number;
   onSelectProject: (project: Project) => void;
   onNavigate: (route: string, sectionId?: string) => void;
@@ -29,13 +30,14 @@ export const Home: React.FC<HomeProps> = ({
   experience,
   education,
   socialLinks,
+  heroModules = [],
   heroKey = 0,
   onSelectProject,
   onNavigate,
 }) => {
   return (
     <main>
-      <Hero profile={profile} onNavigate={onNavigate} heroKey={heroKey} />
+      <Hero profile={profile} modules={heroModules} onNavigate={onNavigate} heroKey={heroKey} />
       <SelectedWork projects={projects} onSelectProject={onSelectProject} />
       <About profile={profile} />
       <Skills categories={skills} certifications={certifications} />

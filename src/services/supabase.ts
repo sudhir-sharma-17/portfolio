@@ -29,6 +29,16 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured()
   : null;
 
 /**
+ * Resolves the absolute URL for the admin password reset destination
+ */
+export const getPasswordRecoveryRedirectUrl = (): string => {
+  if (typeof window !== 'undefined' && window.location?.origin) {
+    return `${window.location.origin}/#/admin/reset-password`;
+  }
+  return 'http://localhost:5173/#/admin/reset-password';
+};
+
+/**
  * Authentication Service Layer
  * Interacts directly with Supabase Auth for session handling and credential verification.
  */
@@ -89,10 +99,7 @@ export const authService = {
       };
     }
 
-    // Clean origin URL without hash fragment so Supabase can cleanly attach PKCE code or recovery tokens
-    const cleanOrigin = window.location.origin;
-    const cleanPath = window.location.pathname.replace(/\/$/, '');
-    const defaultRedirectTo = `${cleanOrigin}${cleanPath}/`;
+    const defaultRedirectTo = getPasswordRecoveryRedirectUrl();
 
     const { data, error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
       redirectTo: redirectTo || defaultRedirectTo,

@@ -71,7 +71,7 @@ export const About: React.FC<AboutProps> = ({ profile }) => {
   return (
     <section
       id="about"
-      className="py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-border-subtle/80 relative"
+      className="py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative"
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
         {/* Left Column: Heading & Bio */}

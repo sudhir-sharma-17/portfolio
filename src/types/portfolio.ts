@@ -127,6 +127,17 @@ export interface SocialLink {
   displayOrder?: number;
 }
 
+export interface HeroModule {
+  id: string;
+  tag: string;
+  title: string;
+  subtitle: string;
+  accentColor: string;
+  icon: 'brain' | 'database' | 'layers' | 'cpu' | 'activity' | 'terminal' | 'code' | 'sparkles' | string;
+  displayOrder?: number;
+  positionId?: 'top-left' | 'top-right' | 'mid-right' | 'bottom-left' | 'bottom-right' | string;
+}
+
 export interface AdminUser {
   id: string;
   email: string;

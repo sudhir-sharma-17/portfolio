@@ -10,7 +10,8 @@ import {
   Plus,
   UserCheck,
   Database,
-  ExternalLink
+  ExternalLink,
+  Boxes
 } from 'lucide-react';
 import { AdminTab } from './AdminLayout';
 import { Project, Profile, SkillCategory, Certification, Experience, Education } from '../types/portfolio';
@@ -85,6 +86,14 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
       icon: <GraduationCap className="w-5 h-5 text-cyan-400" />,
       tab: 'education' as AdminTab,
       badgeColor: 'bg-cyan-950/60 border-cyan-800/40 text-cyan-300',
+    },
+    {
+      title: 'HERO MODULES',
+      value: 5,
+      subtitle: 'SYS.01 to SYS.05 boxes',
+      icon: <Boxes className="w-5 h-5 text-emerald-400" />,
+      tab: 'hero-modules' as AdminTab,
+      badgeColor: 'bg-emerald-950/60 border-emerald-800/40 text-emerald-300',
     },
   ];
 

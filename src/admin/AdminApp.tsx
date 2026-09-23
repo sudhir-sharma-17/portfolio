@@ -12,6 +12,7 @@ import { CertificationsManager } from './CertificationsManager';
 import { ExperienceManager } from './ExperienceManager';
 import { EducationManager } from './EducationManager';
 import { SocialLinksManager } from './SocialLinksManager';
+import { HeroModulesManager } from './HeroModulesManager';
 import { authService } from '../services/supabase';
 import { portfolioService } from '../services/portfolioService';
 import { projectService } from '../services/projectService';
@@ -407,6 +408,12 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onViewSite }) => {
               onProfileUpdated={(updated) => {
                 setProfile(updated);
               }}
+            />
+          )}
+
+          {activeTab === 'hero-modules' && (
+            <HeroModulesManager
+              onRefresh={loadPortfolioData}
             />
           )}
 

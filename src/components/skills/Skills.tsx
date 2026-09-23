@@ -212,7 +212,7 @@ export const Skills: React.FC<SkillsProps> = ({ categories, certifications = [] 
   const [lightboxCert, setLightboxCert] = useState<Certification | null>(null);
 
   return (
-    <section id="skills" className="py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-border-subtle/80 relative">
+    <section id="skills" className="py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative">
       {/* Section Header */}
       <ScrollReveal className="mb-14 text-left">
         <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold tracking-[0.18em] text-accent-light uppercase mb-2.5">

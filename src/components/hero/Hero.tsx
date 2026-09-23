@@ -9,16 +9,46 @@ import {
   Layers,
   Cpu,
   Activity,
+  Terminal,
+  Code,
+  Shield,
+  Zap,
+  Sparkles,
 } from 'lucide-react';
-import { Profile } from '../../types/portfolio';
+import { Profile, HeroModule } from '../../types/portfolio';
+import { defaultHeroModules } from '../../data/heroModules';
 
 interface HeroProps {
   profile: Profile;
+  modules?: HeroModule[];
   onNavigate: (route: string, sectionId?: string) => void;
   heroKey?: number;
 }
 
-export const Hero: React.FC<HeroProps> = ({ profile, onNavigate, heroKey = 0 }) => {
+const ICON_MAP: Record<string, React.ComponentType<{ className?: string; style?: React.CSSProperties }>> = {
+  brain: Brain,
+  database: Database,
+  layers: Layers,
+  cpu: Cpu,
+  activity: Activity,
+  terminal: Terminal,
+  code: Code,
+  shield: Shield,
+  zap: Zap,
+  sparkles: Sparkles,
+};
+
+const POSITION_CLASSES = [
+  'top-[14%] sm:top-[15%] left-[2%] sm:left-[3%] md:left-[4%] xl:left-[5%]',
+  'top-[14%] sm:top-[15%] right-[2%] sm:right-[3%] md:right-[4%] xl:right-[5%]',
+  'top-[44%] sm:top-[45%] right-[1.5%] sm:right-[2.5%] md:right-[3.5%] xl:right-[4.5%]',
+  'bottom-[8%] sm:bottom-[9%] left-[2%] sm:left-[3%] md:left-[4%] xl:left-[5%]',
+  'bottom-[8%] sm:bottom-[9%] right-[2%] sm:right-[3%] md:right-[4%] xl:right-[5%]',
+];
+
+const DELAYS = [0.20, 0.35, 0.50, 0.65, 0.80];
+
+export const Hero: React.FC<HeroProps> = ({ profile, modules, onNavigate, heroKey = 0 }) => {
   const shouldReduceMotion = useReducedMotion();
   const heroRef = useRef<HTMLElement>(null);
   const isInView = useInView(heroRef, { amount: 0.25, once: false });
@@ -36,7 +66,7 @@ export const Hero: React.FC<HeroProps> = ({ profile, onNavigate, heroKey = 0 }) 
 
   const activeAnimKey = `hero-cycle-${heroKey}-${scrollCycle}`;
 
-  // Sequential entrance stagger variants for central content (Phase 2: Hero Content lands after cards/circuits)
+  // Sequential entrance stagger variants for central content
   const createStaggerVariant = (delay: number) => ({
     hidden: {
       opacity: 0,
@@ -50,79 +80,26 @@ export const Hero: React.FC<HeroProps> = ({ profile, onNavigate, heroKey = 0 }) 
       transition: {
         duration: shouldReduceMotion ? 0.01 : 0.6,
         delay: shouldReduceMotion ? 0 : delay,
-        ease: [0.16, 1, 0.3, 1], // Smooth cinematic curve
+        ease: [0.16, 1, 0.3, 1],
       },
     },
   });
 
-  // Floating technical domain cards configuration (Phase 1: Power up first with the hero background & circuitry)
-  const techDomains = [
-    {
-      id: 'ml',
-      positionClass: 'top-[14%] sm:top-[15%] left-[2%] sm:left-[3%] md:left-[4%] xl:left-[5%]',
-      title: 'MACHINE LEARNING',
-      subtitle: 'MODELS • TRAINING • EVALUATION',
-      icon: Brain,
-      tag: '// SYS.01_ML',
-      accentColor: '#818CF8', // Indigo / Soft Violet
-      glowClass: 'from-indigo-500/10 to-indigo-500/0',
-      borderClass: 'border-indigo-500/30 hover:border-indigo-400/60',
-      textColor: 'text-indigo-300',
-      delay: 0.20,
-    },
-    {
-      id: 'data',
-      positionClass: 'top-[14%] sm:top-[15%] right-[2%] sm:right-[3%] md:right-[4%] xl:right-[5%]',
-      title: 'DATA & ANALYTICS',
-      subtitle: 'DATA • FEATURES • INSIGHTS',
-      icon: Database,
-      tag: '// SYS.02_DATA',
-      accentColor: '#38BDF8', // Cyan / Light Blue
-      glowClass: 'from-cyan-500/10 to-cyan-500/0',
-      borderClass: 'border-cyan-500/30 hover:border-cyan-400/60',
-      textColor: 'text-cyan-300',
-      delay: 0.35,
-    },
-    {
-      id: 'llm',
-      positionClass: 'top-[44%] sm:top-[45%] right-[1.5%] sm:right-[2.5%] md:right-[3.5%] xl:right-[4.5%]',
-      title: 'LLM & NLP',
-      subtitle: 'RAG • AGENTS • NLP',
-      icon: Layers,
-      tag: '// SYS.03_NLP',
-      accentColor: '#A78BFA', // Purple
-      glowClass: 'from-purple-500/10 to-purple-500/0',
-      borderClass: 'border-purple-500/30 hover:border-purple-400/60',
-      textColor: 'text-purple-300',
-      delay: 0.50,
-    },
-    {
-      id: 'embedded',
-      positionClass: 'bottom-[8%] sm:bottom-[9%] left-[2%] sm:left-[3%] md:left-[4%] xl:left-[5%]',
-      title: 'EMBEDDED AI',
-      subtitle: 'EDGE • DSP • MCU',
-      icon: Cpu,
-      tag: '// SYS.04_EDGE',
-      accentColor: '#34D399', // Emerald
-      glowClass: 'from-emerald-500/10 to-emerald-500/0',
-      borderClass: 'border-emerald-500/30 hover:border-emerald-400/60',
-      textColor: 'text-emerald-300',
-      delay: 0.65,
-    },
-    {
-      id: 'dsp',
-      positionClass: 'bottom-[8%] sm:bottom-[9%] right-[2%] sm:right-[3%] md:right-[4%] xl:right-[5%]',
-      title: 'AUDIO & SIGNAL PROCESSING',
-      subtitle: 'DSP • ANALYSIS • INFERENCE',
-      icon: Activity,
-      tag: '// SYS.05_DSP',
-      accentColor: '#5E6AD2', // Royal Blue
-      glowClass: 'from-blue-500/10 to-blue-500/0',
-      borderClass: 'border-blue-500/30 hover:border-blue-400/60',
-      textColor: 'text-blue-300',
-      delay: 0.80,
-    },
-  ];
+  // Dynamic hero domain modules configuration
+  const activeModules = (modules && modules.length > 0) ? modules : defaultHeroModules;
+  const techDomains = activeModules.slice(0, 5).map((mod, index) => {
+    const IconComponent = ICON_MAP[mod.icon?.toLowerCase()] || Brain;
+    return {
+      id: mod.id || `sys-${index + 1}`,
+      positionClass: POSITION_CLASSES[index] || POSITION_CLASSES[0],
+      title: mod.title,
+      subtitle: mod.subtitle,
+      icon: IconComponent,
+      tag: mod.tag,
+      accentColor: mod.accentColor || '#818CF8',
+      delay: DELAYS[index] || 0.20 + index * 0.15,
+    };
+  });
 
   const name = profile?.name || 'SUDHIR SHARMA';
   const headline = profile?.headline || 'AI & SOFTWARE DEVELOPER';
@@ -430,7 +407,7 @@ export const Hero: React.FC<HeroProps> = ({ profile, onNavigate, heroKey = 0 }) 
       {/* 3. DISTRIBUTED TECHNICAL DOMAIN CARDS (5 POSITIONED LABELS)                */}
       {/* ========================================================================= */}
       <div className="absolute inset-0 pointer-events-none z-10 hidden md:block select-none">
-        {techDomains.map((domain) => {
+        {techDomains.map((domain, index) => {
           const IconComponent = domain.icon;
           return (
             <motion.div
@@ -445,46 +422,52 @@ export const Hero: React.FC<HeroProps> = ({ profile, onNavigate, heroKey = 0 }) 
               className={`absolute ${domain.positionClass} max-w-[195px] lg:max-w-[220px] pointer-events-auto group`}
             >
               <div
-                className={`relative rounded-xl p-2.5 sm:p-3 bg-surface/85 backdrop-blur-md border ${domain.borderClass} transition-all duration-300 shadow-lg shadow-black/30 hover:shadow-xl hover:-translate-y-0.5`}
+                className="relative rounded-xl p-[1px] overflow-hidden transition-all duration-300 shadow-lg shadow-black/30 hover:shadow-xl hover:-translate-y-0.5"
+                style={{
+                  backgroundColor: `${domain.accentColor}30`,
+                }}
               >
-                {/* Subtle top edge gradient highlight */}
+                {/* Sleek rotating border light - 1px thin with smooth fade on both sides */}
                 <div
-                  className="absolute top-0 left-0 right-0 h-[1.5px] rounded-t-xl opacity-60 group-hover:opacity-100 transition-opacity"
+                  className="absolute top-1/2 left-1/2 w-[350%] h-[350%] pointer-events-none animate-border-beam"
                   style={{
-                    background: `linear-gradient(to right, transparent, ${domain.accentColor}, transparent)`,
+                    background: `conic-gradient(from 0deg at 50% 50%, transparent 0deg, transparent 65deg, ${domain.accentColor} 90deg, transparent 115deg, transparent 360deg)`,
+                    animationDelay: `${index * -2.4}s`,
                   }}
-                  aria-hidden="true"
                 />
 
-                {/* Header: Micro-tag + Icon */}
-                <div className="flex items-center justify-between gap-2 mb-1">
-                  <span className="text-[9px] font-mono text-primary-dim uppercase tracking-wider">
-                    {domain.tag}
-                  </span>
-                  <div className="p-1 rounded-md bg-surface-elevated/80 border border-border/80 text-white group-hover:scale-105 transition-transform">
-                    <IconComponent className="w-3 h-3" style={{ color: domain.accentColor }} />
+                {/* Inner Card content container */}
+                <div className="relative z-10 w-full h-full rounded-[11px] p-2.5 sm:p-3 bg-surface/90 backdrop-blur-md">
+                  {/* Header: Micro-tag + Icon */}
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <span className="text-[9px] font-mono text-primary-dim uppercase tracking-wider">
+                      {domain.tag}
+                    </span>
+                    <div className="p-1 rounded-md bg-surface-elevated/80 border border-border/80 text-white group-hover:scale-105 transition-transform">
+                      <IconComponent className="w-3 h-3" style={{ color: domain.accentColor }} />
+                    </div>
                   </div>
-                </div>
 
-                {/* Domain Title */}
-                <h3 className="text-[11.5px] sm:text-xs font-bold text-white tracking-wide uppercase leading-snug group-hover:text-white transition-colors">
-                  {domain.title}
-                </h3>
+                  {/* Domain Title */}
+                  <h3 className="text-[11.5px] sm:text-xs font-bold text-white tracking-wide uppercase leading-snug group-hover:text-white transition-colors">
+                    {domain.title}
+                  </h3>
 
-                {/* Subtitle / Capabilities */}
-                <p className="text-[9.5px] font-mono text-primary-muted tracking-wider uppercase mt-0.5 leading-relaxed">
-                  {domain.subtitle}
-                </p>
+                  {/* Subtitle / Capabilities */}
+                  <p className="text-[9.5px] font-mono text-primary-muted tracking-wider uppercase mt-0.5 leading-relaxed">
+                    {domain.subtitle}
+                  </p>
 
-                {/* Active pulsating beacon dot */}
-                <div className="mt-1.5 pt-1.5 border-t border-border/50 flex items-center gap-1.5">
-                  <span
-                    className="w-1.5 h-1.5 rounded-full animate-subtle-pulse"
-                    style={{ backgroundColor: domain.accentColor }}
-                  />
-                  <span className="text-[8.5px] font-mono text-primary-dim uppercase">
-                    ACTIVE MODULE
-                  </span>
+                  {/* Active pulsating beacon dot */}
+                  <div className="mt-1.5 pt-1.5 border-t border-border/50 flex items-center gap-1.5">
+                    <span
+                      className="w-1.5 h-1.5 rounded-full animate-subtle-pulse"
+                      style={{ backgroundColor: domain.accentColor }}
+                    />
+                    <span className="text-[8.5px] font-mono text-primary-dim uppercase">
+                      ACTIVE MODULE
+                    </span>
+                  </div>
                 </div>
               </div>
             </motion.div>

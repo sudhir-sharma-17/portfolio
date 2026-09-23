@@ -197,6 +197,15 @@
   animation: subtle-pulse 2.8s ease-in-out infinite;
 }
 
+@keyframes border-beam {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
 .animate-dash-flow {
   animation: dash-flow 3.5s linear infinite;
 }
@@ -207,6 +216,10 @@
 
 .animate-scanline-sweep {
   animation: scanline-sweep 7s ease-in-out infinite;
+}
+
+.animate-border-beam {
+  animation: border-beam 12s linear infinite;
 }
 
 /* Motion reduction support */
@@ -223,7 +236,8 @@
   .animate-subtle-pulse,
   .animate-dash-flow,
   .animate-dash-flow-slow,
-  .animate-scanline-sweep {
+  .animate-scanline-sweep,
+  .animate-border-beam {
     animation: none !important;
   }
 }

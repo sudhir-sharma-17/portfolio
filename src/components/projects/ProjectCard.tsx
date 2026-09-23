@@ -55,12 +55,16 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
       <div
         className={`bg-surface-subtle/40 border-border transition-colors group-hover:bg-surface-subtle/80 overflow-hidden ${
           isPrimaryFeatured
-            ? 'lg:col-span-7 p-4 sm:p-6 lg:p-8 border-b lg:border-b-0 lg:border-r flex items-center justify-center'
-            : 'p-4 sm:p-6 border-b'
+            ? 'lg:col-span-7 p-3 sm:p-4 lg:p-5 border-b lg:border-b-0 lg:border-r flex items-center justify-center'
+            : 'p-2 sm:p-2.5 border-b'
         }`}
       >
         {project.coverImageUrl ? (
-          <div className="w-full aspect-[16/10] rounded-lg overflow-hidden border border-border bg-black">
+          <div
+            className={`w-full rounded-lg overflow-hidden border border-border bg-black ${
+              isPrimaryFeatured ? 'aspect-[16/10]' : 'aspect-[2/1]'
+            }`}
+          >
             <img
               src={project.coverImageUrl}
               alt={`${project.title} Preview`}
@@ -77,57 +81,99 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
 
       {/* Content Area */}
       <div
-        className={`p-6 sm:p-8 flex flex-col justify-between ${
-          isPrimaryFeatured ? 'lg:col-span-5' : 'flex-1'
+        className={`flex flex-col justify-between ${
+          isPrimaryFeatured
+            ? 'lg:col-span-5 p-5 sm:p-6'
+            : 'flex-1 p-3.5 sm:p-4'
         }`}
       >
         <div>
           {/* Category & Meta */}
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div
+            className={`flex flex-wrap items-center justify-between gap-2 ${
+              isPrimaryFeatured ? 'mb-2' : 'mb-1.5'
+            }`}
+          >
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-mono font-medium tracking-wider text-accent-light uppercase">
-                <Sparkles className="w-3 h-3" />
+              <span
+                className={`inline-flex items-center gap-1.5 font-mono font-medium tracking-wider text-accent-light uppercase ${
+                  isPrimaryFeatured ? 'text-xs' : 'text-[11px]'
+                }`}
+              >
+                <Sparkles className={isPrimaryFeatured ? 'w-3 h-3' : 'w-2.5 h-2.5'} />
                 {project.category}
               </span>
               {project.featured && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-accent/15 text-accent-light border border-accent/30 uppercase">
-                  <Star className="w-2.5 h-2.5 fill-accent-light" />
+                <span
+                  className={`inline-flex items-center gap-1 font-mono font-semibold bg-accent/15 text-accent-light border border-accent/30 rounded uppercase ${
+                    isPrimaryFeatured
+                      ? 'px-2 py-0.5 text-[10px]'
+                      : 'px-1.5 py-0.5 text-[9px]'
+                  }`}
+                >
+                  <Star className={isPrimaryFeatured ? 'w-2.5 h-2.5 fill-accent-light' : 'w-2 h-2 fill-accent-light'} />
                   <span>Featured</span>
                 </span>
               )}
             </div>
 
-            <span className="text-[11px] font-mono text-primary-dim uppercase">
+            <span
+              className={`font-mono text-primary-dim uppercase ${
+                isPrimaryFeatured ? 'text-xs' : 'text-[10px]'
+              }`}
+            >
               0{index + 1}
             </span>
           </div>
 
           {/* Title */}
           <h3
-            className={`font-bold text-white group-hover:text-accent-light transition-colors mb-3 leading-snug ${
-              isPrimaryFeatured ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl'
+            className={`font-bold text-white group-hover:text-accent-light transition-colors leading-snug ${
+              isPrimaryFeatured
+                ? 'text-xl sm:text-2xl mb-2'
+                : 'text-base sm:text-lg mb-1.5'
             }`}
           >
             {project.title}
           </h3>
 
           {/* Short Description */}
-          <p className="text-sm sm:text-base text-primary-muted leading-relaxed mb-6 font-normal">
+          <p
+            className={`text-primary-muted leading-relaxed font-normal ${
+              isPrimaryFeatured
+                ? 'text-xs sm:text-sm mb-3.5'
+                : 'text-xs sm:text-[13px] mb-2.5'
+            }`}
+          >
             {project.shortDescription}
           </p>
 
           {/* Technology Badges */}
-          <div className="flex flex-wrap gap-1.5 mb-8">
+          <div
+            className={`flex flex-wrap ${
+              isPrimaryFeatured ? 'gap-1.5 mb-4' : 'gap-1 mb-3'
+            }`}
+          >
             {displayTech.map((tech) => (
               <span
                 key={tech}
-                className="px-2.5 py-1 text-xs font-mono bg-surface-elevated text-primary-muted hover:text-white rounded border border-border transition-colors"
+                className={`font-mono bg-surface-elevated text-primary-muted hover:text-white rounded border border-border transition-colors ${
+                  isPrimaryFeatured
+                    ? 'px-2 py-0.5 text-xs'
+                    : 'px-1.5 py-0.5 text-[10.5px]'
+                }`}
               >
                 {tech}
               </span>
             ))}
             {remainingCount > 0 && (
-              <span className="px-2 py-1 text-xs font-mono bg-surface-subtle text-primary-dim rounded border border-border">
+              <span
+                className={`font-mono bg-surface-subtle text-primary-dim rounded border border-border ${
+                  isPrimaryFeatured
+                    ? 'px-1.5 py-0.5 text-xs'
+                    : 'px-1.5 py-0.5 text-[10.5px]'
+                }`}
+              >
                 +{remainingCount}
               </span>
             )}
@@ -135,18 +181,32 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
         </div>
 
         {/* Action Button */}
-        <div className="pt-4 border-t border-border flex items-center justify-between">
+        <div
+          className={`border-t border-border flex items-center justify-between ${
+            isPrimaryFeatured ? 'pt-3' : 'pt-2.5'
+          }`}
+        >
           <button
             onClick={() => onSelect(project)}
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold font-mono tracking-wider text-white group-hover:text-accent-light transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm py-1"
+            className={`inline-flex items-center gap-1.5 font-semibold font-mono tracking-wider text-white group-hover:text-accent-light transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm py-0.5 ${
+              isPrimaryFeatured ? 'text-xs sm:text-sm' : 'text-[11px]'
+            }`}
             aria-label={`View Case Study for ${project.title}`}
           >
             <span>VIEW CASE STUDY</span>
-            <ArrowRight className="w-3.5 h-3.5 transform group-hover:translate-x-1.5 transition-transform duration-200 text-accent-light" />
+            <ArrowRight
+              className={`transform group-hover:translate-x-1.5 transition-transform duration-200 text-accent-light ${
+                isPrimaryFeatured ? 'w-3.5 h-3.5' : 'w-3 h-3'
+              }`}
+            />
           </button>
 
-          <span className="text-xs font-mono text-primary-dim hidden sm:inline-flex items-center gap-1">
-            <Layers className="w-3.5 h-3.5" /> Case Study
+          <span
+            className={`font-mono text-primary-dim hidden sm:inline-flex items-center gap-1 ${
+              isPrimaryFeatured ? 'text-xs' : 'text-[11px]'
+            }`}
+          >
+            <Layers className={isPrimaryFeatured ? 'w-3.5 h-3.5' : 'w-3 h-3'} /> Case Study
           </span>
         </div>
       </div>

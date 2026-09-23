@@ -22,7 +22,7 @@ export const SelectedWork: React.FC<SelectedWorkProps> = ({ projects, onSelectPr
     : sortedProjects;
 
   return (
-    <section id="work" className="py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-border-subtle/80 relative">
+    <section id="work" className="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative">
       {/* Subtle Restrained Ambient Transition Light */}
       <div
         className="absolute top-0 left-1/2 -translate-x-1/2 w-[650px] h-[280px] bg-accent/5 rounded-full blur-[140px] pointer-events-none"
@@ -70,7 +70,7 @@ export const SelectedWork: React.FC<SelectedWorkProps> = ({ projects, onSelectPr
 
           {/* Secondary / Supporting Grid */}
           {secondaryProjects.length > 0 && (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-7">
               {secondaryProjects.map((project, index) => (
                 <ProjectCard
                   key={project.id}

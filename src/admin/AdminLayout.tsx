@@ -14,13 +14,15 @@ import {
   X,
   Database,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
+  Boxes
 } from 'lucide-react';
 import { isSupabaseConfigured } from '../services/supabase';
 
 export type AdminTab =
   | 'dashboard'
   | 'profile'
+  | 'hero-modules'
   | 'projects'
   | 'skills'
   | 'certifications'
@@ -51,6 +53,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   const navItems: { id: AdminTab; label: string; icon: React.ReactNode }[] = [
     { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
     { id: 'profile', label: 'Profile', icon: <User className="w-4 h-4" /> },
+    { id: 'hero-modules', label: 'Hero Modules', icon: <Boxes className="w-4 h-4" /> },
     { id: 'projects', label: 'Projects & Case Studies', icon: <FolderGit2 className="w-4 h-4" /> },
     { id: 'skills', label: 'Skills', icon: <Cpu className="w-4 h-4" /> },
     { id: 'certifications', label: 'Certifications', icon: <Award className="w-4 h-4" /> },
@@ -89,22 +92,22 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
 
       {/* Sidebar for Desktop & Mobile Overlay */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 bg-surface border-r border-border flex flex-col justify-between transition-transform duration-300 ease-in-out md:translate-x-0 md:static ${
+        className={`fixed inset-y-0 left-0 z-50 w-60 bg-surface border-r border-border flex flex-col justify-between h-screen md:sticky md:top-0 transition-transform duration-300 ease-in-out md:translate-x-0 ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div>
+        <div className="flex flex-col min-h-0 flex-1 overflow-hidden">
           {/* Brand Header */}
-          <div className="p-6 border-b border-border flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-accent/20 border border-accent/40 flex items-center justify-center text-accent-light font-bold text-sm">
+          <div className="px-4 py-3.5 border-b border-border flex items-center justify-between shrink-0">
+            <div className="flex items-center gap-2.5">
+              <div className="w-7 h-7 rounded-md bg-accent/20 border border-accent/40 flex items-center justify-center text-accent-light font-bold text-xs">
                 SS
               </div>
               <div>
-                <h1 className="text-sm font-extrabold tracking-wider text-white uppercase">
+                <h1 className="text-xs font-extrabold tracking-wider text-white uppercase leading-tight">
                   SUDHIR CMS
                 </h1>
-                <span className="text-[10px] font-mono text-primary-dim uppercase tracking-widest">
+                <span className="text-[9px] font-mono text-primary-dim uppercase tracking-widest block">
                   PORTFOLIO ADMIN
                 </span>
               </div>
@@ -115,36 +118,36 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
               onClick={() => setMobileMenuOpen(false)}
               className="md:hidden text-primary-muted hover:text-white p-1"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
 
           {/* Connection Status Indicator */}
-          <div className="px-6 py-3 border-b border-border/50 bg-background/50 flex items-center justify-between text-xs font-mono">
+          <div className="px-4 py-2 border-b border-border/50 bg-background/50 flex items-center justify-between text-xs font-mono shrink-0">
             <div className="flex items-center gap-1.5">
-              <Database className="w-3.5 h-3.5 text-primary-dim" />
-              <span className="text-primary-dim text-[11px]">Backend:</span>
+              <Database className="w-3 h-3 text-primary-dim" />
+              <span className="text-primary-dim text-[10px]">Backend:</span>
             </div>
             {supabaseConnected ? (
-              <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400">
+              <span className="inline-flex items-center gap-1 text-[10px] text-emerald-400">
                 <CheckCircle2 className="w-3 h-3" /> Live DB
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 text-[11px] text-amber-400" title="Using local mock/storage mode. Configure .env with Supabase credentials for live sync.">
+              <span className="inline-flex items-center gap-1 text-[10px] text-amber-400" title="Using local mock/storage mode. Configure .env with Supabase credentials for live sync.">
                 <AlertCircle className="w-3 h-3" /> Fallback Mode
               </span>
             )}
           </div>
 
-          {/* Navigation Links */}
-          <nav className="p-4 space-y-1.5" aria-label="Admin Navigation">
+          {/* Navigation Links - compact spacing */}
+          <nav className="p-2.5 space-y-1 overflow-y-auto flex-1 custom-scrollbar" aria-label="Admin Navigation">
             {navItems.map((item) => {
               const active = activeTab === item.id;
               return (
                 <button
                   key={item.id}
                   onClick={() => handleNavClick(item.id)}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-xs font-semibold tracking-wider transition-all uppercase ${
+                  className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-md text-[11px] font-semibold tracking-wider transition-all uppercase text-left ${
                     active
                       ? 'bg-accent/20 text-white border border-accent/40 shadow-sm'
                       : 'text-primary-muted hover:text-white hover:bg-surface-elevated'
@@ -153,40 +156,40 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                   <span className={active ? 'text-accent-light' : 'text-primary-dim'}>
                     {item.icon}
                   </span>
-                  <span>{item.label}</span>
+                  <span className="truncate">{item.label}</span>
                 </button>
               );
             })}
           </nav>
         </div>
 
-        {/* User Footer & Actions */}
-        <div className="p-4 border-t border-border space-y-3 bg-surface-subtle">
+        {/* User Footer & Actions - pinned in view */}
+        <div className="p-3 border-t border-border space-y-2.5 bg-surface-subtle shrink-0">
           <button
             onClick={onViewSite}
-            className="w-full flex items-center justify-between px-3 py-2 rounded bg-surface border border-border text-xs font-mono text-primary-muted hover:text-white hover:border-primary-dim transition-colors"
+            className="w-full flex items-center justify-between px-2.5 py-1.5 rounded bg-surface border border-border text-[11px] font-mono text-primary-muted hover:text-white hover:border-primary-dim transition-colors"
           >
             <span className="flex items-center gap-1.5">
               <span>VIEW WEBSITE</span>
             </span>
-            <ExternalLink className="w-3.5 h-3.5 text-accent-light" />
+            <ExternalLink className="w-3 h-3 text-accent-light" />
           </button>
 
           <div className="pt-2 border-t border-border/40 flex items-center justify-between text-xs">
             <div className="truncate pr-2">
-              <span className="text-[10px] font-mono text-primary-dim block uppercase">Logged in as</span>
-              <span className="text-xs font-mono text-white truncate block max-w-[140px]">
+              <span className="text-[9px] font-mono text-primary-dim block uppercase leading-none">Logged in as</span>
+              <span className="text-[11px] font-mono text-white truncate block max-w-[130px] mt-0.5" title={userEmail}>
                 {userEmail || 'Admin'}
               </span>
             </div>
 
             <button
               onClick={onLogout}
-              className="p-2 rounded bg-red-950/40 border border-red-800/40 text-red-400 hover:bg-red-900/60 hover:text-red-200 transition-colors"
+              className="p-1.5 rounded bg-red-950/40 border border-red-800/40 text-red-400 hover:bg-red-900/60 hover:text-red-200 transition-colors"
               title="Log out"
               aria-label="Log out"
             >
-              <LogOut className="w-4 h-4" />
+              <LogOut className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>

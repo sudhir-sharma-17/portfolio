@@ -70,7 +70,7 @@ export const Contact: React.FC<ContactProps> = ({ profile, socialLinks }) => {
   return (
     <section
       id="contact"
-      className="pt-6 sm:pt-10 pb-16 sm:pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-border-subtle/80 relative scroll-mt-20"
+      className="pt-6 sm:pt-10 pb-16 sm:pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative scroll-mt-20"
     >
       <ScrollReveal>
         <div className="relative bg-surface hover:bg-surface-elevated/20 border border-border hover:border-accent/50 rounded-2xl p-6 sm:p-9 lg:p-11 overflow-hidden shadow-2xl transition-all duration-300">
