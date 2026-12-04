@@ -11,10 +11,11 @@ import {
   UserCheck,
   Database,
   ExternalLink,
-  Boxes
+  Boxes,
+  Layers
 } from 'lucide-react';
 import { AdminTab } from './AdminLayout';
-import { Project, Profile, SkillCategory, Certification, Experience, Education } from '../types/portfolio';
+import { Project, Profile, SkillCategory, Certification, Experience, Education, CustomSection } from '../types/portfolio';
 import { isSupabaseConfigured } from '../services/supabase';
 
 interface DashboardOverviewProps {
@@ -24,6 +25,7 @@ interface DashboardOverviewProps {
   certifications?: Certification[];
   experience: Experience[];
   education: Education[];
+  customSections?: CustomSection[];
   onNavigateTab: (tab: AdminTab) => void;
   onViewSite: () => void;
   onEditProject: (project: Project) => void;
@@ -37,6 +39,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   certifications = [],
   experience,
   education,
+  customSections = [],
   onNavigateTab,
   onViewSite,
   onEditProject,
@@ -192,6 +195,50 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             </div>
           </div>
         ))}
+
+        {customSections.map((sec) => (
+          <div
+            key={sec.id}
+            onClick={() => onNavigateTab('custom-sections')}
+            className="bg-surface border border-border hover:border-accent/40 rounded-xl p-5 transition-all cursor-pointer group flex flex-col justify-between"
+          >
+            <div className="flex items-start justify-between mb-4">
+              <span className="text-[11px] font-mono text-primary-dim tracking-wider uppercase pr-2">
+                {sec.title}
+              </span>
+              <div className="p-2 rounded-lg border bg-rose-950/60 border-rose-800/40 text-rose-300">
+                <Layers className="w-5 h-5 text-rose-400" />
+              </div>
+            </div>
+
+            <div>
+              <div className="text-3xl font-extrabold text-white tracking-tight group-hover:text-accent-light transition-colors">
+                {sec.items.length}
+              </div>
+              <div className="text-xs text-primary-muted mt-1 flex items-center justify-between">
+                <span>{sec.visible !== false ? 'Live on Home screen' : 'Hidden on Home'}</span>
+                <ArrowUpRight className="w-3.5 h-3.5 text-primary-dim group-hover:text-accent-light transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </div>
+            </div>
+          </div>
+        ))}
+
+        {/* Add New Home Screen Section Trigger */}
+        <button
+          type="button"
+          onClick={() => onNavigateTab('custom-sections')}
+          className="bg-surface/40 border border-dashed border-border hover:border-accent/60 hover:bg-surface rounded-xl p-5 transition-all cursor-pointer group flex flex-col items-center justify-center text-center min-h-[132px]"
+        >
+          <div className="w-9 h-9 rounded-lg bg-surface-elevated border border-border group-hover:border-accent/40 flex items-center justify-center text-primary-muted group-hover:text-accent-light transition-colors mb-2.5">
+            <Plus className="w-4 h-4" />
+          </div>
+          <span className="text-xs font-mono font-semibold tracking-wider text-primary group-hover:text-white uppercase">
+            Add Box / Section
+          </span>
+          <span className="text-[11px] text-primary-dim mt-1">
+            Add section to Home screen
+          </span>
+        </button>
       </div>
 
       {/* Recent Projects Table / Overview */}

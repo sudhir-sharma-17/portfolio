@@ -138,6 +138,30 @@ export interface HeroModule {
   positionId?: 'top-left' | 'top-right' | 'mid-right' | 'bottom-left' | 'bottom-right' | string;
 }
 
+export interface CustomSectionItem {
+  id: string;
+  title: string;
+  category?: string;
+  date?: string;
+  description: string;
+  imageUrl?: string;
+  linkUrl?: string;
+  linkLabel?: string;
+  openInNewTab?: boolean;
+  skills?: string[];
+  displayOrder?: number;
+}
+
+export interface CustomSection {
+  id: string;
+  eyebrow: string;
+  title: string;
+  subtitle?: string;
+  visible: boolean;
+  displayOrder?: number;
+  items: CustomSectionItem[];
+}
+
 export interface AdminUser {
   id: string;
   email: string;

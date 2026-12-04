@@ -13,10 +13,12 @@ import { ExperienceManager } from './ExperienceManager';
 import { EducationManager } from './EducationManager';
 import { SocialLinksManager } from './SocialLinksManager';
 import { HeroModulesManager } from './HeroModulesManager';
+import { CustomSectionsManager } from './CustomSectionsManager';
 import { authService } from '../services/supabase';
 import { portfolioService } from '../services/portfolioService';
 import { projectService } from '../services/projectService';
-import { Profile, Project, SkillCategory, Certification, Experience, Education, SocialLink } from '../types/portfolio';
+import { customSectionService } from '../services/customSectionService';
+import { Profile, Project, SkillCategory, Certification, Experience, Education, SocialLink, CustomSection } from '../types/portfolio';
 import { ToastProvider } from '../components/common/Toast';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 
@@ -81,6 +83,7 @@ const parseSubroute = (): ParsedSubroute => {
     certifications: 'certifications',
     experience: 'experience',
     education: 'education',
+    'custom-sections': 'custom-sections',
     profile: 'profile',
     resume: 'profile',
     'social-links': 'social-links',
@@ -109,6 +112,7 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onViewSite }) => {
   const [experience, setExperience] = useState<Experience[]>([]);
   const [education, setEducation] = useState<Education[]>([]);
   const [socialLinks, setSocialLinks] = useState<SocialLink[]>([]);
+  const [customSections, setCustomSections] = useState<CustomSection[]>([]);
   const [loadingData, setLoadingData] = useState(true);
 
   // Check auth state and enforce route protection on mount
@@ -214,7 +218,7 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onViewSite }) => {
   const loadPortfolioData = useCallback(async () => {
     setLoadingData(true);
     try {
-      const [prof, projs, skls, certs, exp, edu, soc] = await Promise.all([
+      const [prof, projs, skls, certs, exp, edu, soc, custSecs] = await Promise.all([
         portfolioService.getProfile(),
         projectService.getProjects(true), // Include draft projects in admin view
         portfolioService.getSkills(),
@@ -222,6 +226,7 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onViewSite }) => {
         portfolioService.getExperience(),
         portfolioService.getEducation(),
         portfolioService.getSocialLinks(),
+        customSectionService.getCustomSections(),
       ]);
 
       setProfile(prof);
@@ -231,6 +236,7 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onViewSite }) => {
       setExperience(exp);
       setEducation(edu);
       setSocialLinks(soc);
+      setCustomSections(custSecs);
     } catch (err) {
       console.error('Failed to load portfolio CMS state:', err);
     } finally {
@@ -395,6 +401,7 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onViewSite }) => {
               certifications={certifications}
               experience={experience}
               education={education}
+              customSections={customSections}
               onNavigateTab={handleSelectTab}
               onViewSite={onViewSite}
               onEditProject={handleEditProject}
@@ -464,6 +471,13 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onViewSite }) => {
             <EducationManager
               educationList={education}
               onRefresh={loadPortfolioData}
+            />
+          )}
+
+          {activeTab === 'custom-sections' && (
+            <CustomSectionsManager
+              initialSections={customSections}
+              onSectionsUpdated={(updated) => setCustomSections(updated)}
             />
           )}
 

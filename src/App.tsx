@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, Suspense } from 'react';
 import { portfolioService } from './services/portfolioService';
-import { Profile, Project, SkillCategory, Certification, Experience, Education, SocialLink, HeroModule } from './types/portfolio';
+import { customSectionService, getInitialCustomSections } from './services/customSectionService';
+import { Profile, Project, SkillCategory, Certification, Experience, Education, SocialLink, HeroModule, CustomSection } from './types/portfolio';
 import { Navbar } from './components/navigation/Navbar';
 import { Footer } from './components/layout/Footer';
 import { Home } from './pages/Home';
@@ -148,6 +149,7 @@ export const App: React.FC = () => {
   const [education, setEducation] = useState<Education[]>(getInitialEducation);
   const [socialLinks, setSocialLinks] = useState<SocialLink[]>(getInitialSocialLinks);
   const [heroModules, setHeroModules] = useState<HeroModule[]>(getInitialHeroModules);
+  const [customSections, setCustomSections] = useState<CustomSection[]>(getInitialCustomSections);
   
   const [heroKey, setHeroKey] = useState(0);
   const [currentRoute, setCurrentRoute] = useState<'home' | 'project' | 'admin'>(getInitialRoute);
@@ -156,7 +158,7 @@ export const App: React.FC = () => {
   // Background Data Revalidation from Service Layer
   const loadData = useCallback(async () => {
     try {
-      const [prof, projs, skls, certs, exp, edu, soc, hMods] = await Promise.all([
+      const [prof, projs, skls, certs, exp, edu, soc, hMods, custSecs] = await Promise.all([
         portfolioService.getProfile(),
         portfolioService.getProjects(), // returns only published projects
         portfolioService.getSkills(),
@@ -165,6 +167,7 @@ export const App: React.FC = () => {
         portfolioService.getEducation(),
         portfolioService.getSocialLinks(),
         portfolioService.getHeroModules(),
+        customSectionService.getCustomSections(),
       ]);
 
       if (prof) setProfile(prof);
@@ -175,6 +178,7 @@ export const App: React.FC = () => {
       if (edu && edu.length > 0) setEducation(edu);
       if (soc && soc.length > 0) setSocialLinks(soc);
       if (hMods && hMods.length > 0) setHeroModules(hMods);
+      if (custSecs) setCustomSections(custSecs);
     } catch (err: any) {
       console.warn('Background portfolio data sync note:', err);
     }
@@ -372,6 +376,7 @@ export const App: React.FC = () => {
               education={education}
               socialLinks={socialLinks}
               heroModules={heroModules}
+              customSections={customSections}
               heroKey={heroKey}
               onSelectProject={handleSelectProject}
               onNavigate={handleNavigate}

@@ -15,7 +15,8 @@ import {
   Database,
   CheckCircle2,
   AlertCircle,
-  Boxes
+  Boxes,
+  Layers
 } from 'lucide-react';
 import { isSupabaseConfigured } from '../services/supabase';
 
@@ -28,6 +29,7 @@ export type AdminTab =
   | 'certifications'
   | 'experience'
   | 'education'
+  | 'custom-sections'
   | 'social-links';
 
 interface AdminLayoutProps {
@@ -59,6 +61,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
     { id: 'certifications', label: 'Certifications', icon: <Award className="w-4 h-4" /> },
     { id: 'experience', label: 'Experience', icon: <Briefcase className="w-4 h-4" /> },
     { id: 'education', label: 'Education', icon: <GraduationCap className="w-4 h-4" /> },
+    { id: 'custom-sections', label: 'Custom Sections', icon: <Layers className="w-4 h-4" /> },
     { id: 'social-links', label: 'Social Links', icon: <Share2 className="w-4 h-4" /> },
   ];
 

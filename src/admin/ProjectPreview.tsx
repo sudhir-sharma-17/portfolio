@@ -1,8 +1,8 @@
 import React from 'react';
 import { ArrowLeft, Eye, CheckCircle2 } from 'lucide-react';
 import { Project } from '../types/portfolio';
-import { ProjectDetail } from '../pages/ProjectDetail';
 
+import { ProjectDetail } from '../pages/ProjectDetail';
 interface ProjectPreviewProps {
   project: Project;
   onBackToEditor: () => void;
