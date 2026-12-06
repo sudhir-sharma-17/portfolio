@@ -132,11 +132,11 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
               <span className="text-primary-dim text-[10px]">Backend:</span>
             </div>
             {supabaseConnected ? (
-              <span className="inline-flex items-center gap-1 text-[10px] text-emerald-600">
+              <span className="inline-flex items-center gap-1 text-[10px] text-emerald-400">
                 <CheckCircle2 className="w-3 h-3" /> Live DB
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 text-[10px] text-amber-600" title="Using local mock/storage mode. Configure .env with Supabase credentials for live sync.">
+              <span className="inline-flex items-center gap-1 text-[10px] text-amber-400" title="Using local mock/storage mode. Configure .env with Supabase credentials for live sync.">
                 <AlertCircle className="w-3 h-3" /> Fallback Mode
               </span>
             )}
@@ -188,7 +188,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
 
             <button
               onClick={onLogout}
-              className="p-1.5 rounded bg-red-50 border border-red-200 text-red-400 hover:bg-red-100 hover:text-red-200 transition-colors"
+              className="p-1.5 rounded bg-red-950/50 border border-red-800/50 text-red-400 hover:bg-red-900/50 hover:text-red-200 transition-colors"
               title="Log out"
               aria-label="Log out"
             >

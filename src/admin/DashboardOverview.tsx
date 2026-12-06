@@ -17,12 +17,19 @@ import {
   User,
   Mail,
   RotateCcw,
-  Save
+  Save,
+  Pencil,
+  Check
 } from 'lucide-react';
 import { AdminTab } from './AdminLayout';
 import { Project, Profile, SkillCategory, Certification, Experience, Education, CustomSection } from '../types/portfolio';
 import { isSupabaseConfigured } from '../services/supabase';
-import { DEFAULT_DASHBOARD_CARD_ORDER, sectionOrderService } from '../services/sectionOrderService';
+import {
+  DEFAULT_DASHBOARD_CARD_ORDER,
+  DEFAULT_NAV_LABELS,
+  SectionKey,
+  sectionOrderService,
+} from '../services/sectionOrderService';
 import { useToast } from '../components/common/Toast';
 
 interface DashboardOverviewProps {
@@ -63,15 +70,26 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   const [cardOrder, setCardOrder] = useState<string[]>(() =>
     sectionOrderService.getDashboardCardOrder()
   );
+  const [savedLabels, setSavedLabels] = useState<Record<SectionKey, string>>(() =>
+    sectionOrderService.getNavLabels()
+  );
+  const [navLabels, setNavLabels] = useState<Record<SectionKey, string>>(() =>
+    sectionOrderService.getNavLabels()
+  );
+  const [editingLabelKey, setEditingLabelKey] = useState<SectionKey | null>(null);
+  const [editingLabelValue, setEditingLabelValue] = useState<string>('');
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [dragOverId, setDragOverId] = useState<string | null>(null);
 
-  const hasUnsavedOrder = JSON.stringify(cardOrder) !== JSON.stringify(savedOrder);
+  const hasUnsavedChanges =
+    JSON.stringify(cardOrder) !== JSON.stringify(savedOrder) ||
+    JSON.stringify(navLabels) !== JSON.stringify(savedLabels);
 
   const cardMap: Record<
     string,
     {
       id: string;
+      navKey?: SectionKey;
       title: string;
       navLabel: string;
       value: number | string;
@@ -83,63 +101,68 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   > = {
     work: {
       id: 'work',
+      navKey: 'work',
       title: 'TOTAL PROJECTS',
-      navLabel: 'NAV: WORK',
+      navLabel: `NAV: ${navLabels.work}`,
       value: projects.length,
       subtitle: `${featuredCount} featured on homepage`,
-      icon: <FolderGit2 className="w-5 h-5 text-indigo-600" />,
+      icon: <FolderGit2 className="w-5 h-5 text-indigo-400" />,
       tab: 'projects',
-      badgeColor: 'bg-indigo-50 border-indigo-200 text-indigo-700',
+      badgeColor: 'bg-indigo-950/50 border-indigo-800/50 text-indigo-300',
     },
     about: {
       id: 'about',
+      navKey: 'about',
       title: 'ABOUT ME',
-      navLabel: 'NAV: ABOUT',
+      navLabel: `NAV: ${navLabels.about}`,
       value: profile.aboutHighlights?.length || 3,
       subtitle: 'Bio & highlight cards',
-      icon: <User className="w-5 h-5 text-slate-700" />,
+      icon: <User className="w-5 h-5 text-zinc-300" />,
       tab: 'profile',
-      badgeColor: 'bg-slate-100 border-slate-300 text-slate-700',
+      badgeColor: 'bg-zinc-800/70 border-zinc-700 text-zinc-300',
     },
     skills: {
       id: 'skills',
+      navKey: 'skills',
       title: 'ACTIVE SKILLS',
-      navLabel: 'NAV: SKILLS',
+      navLabel: `NAV: ${navLabels.skills}`,
       value: totalSkillsCount,
       subtitle: `Across ${skills.length} categories`,
-      icon: <Cpu className="w-5 h-5 text-purple-600" />,
+      icon: <Cpu className="w-5 h-5 text-purple-400" />,
       tab: 'skills',
-      badgeColor: 'bg-purple-50 border-purple-200 text-purple-700',
+      badgeColor: 'bg-purple-950/50 border-purple-800/50 text-purple-300',
     },
     certifications: {
       id: 'certifications',
       title: 'CERTIFICATIONS',
-      navLabel: 'IN: SKILLS',
+      navLabel: `IN: ${navLabels.skills}`,
       value: certifications.length,
       subtitle: 'Verified credentials',
-      icon: <Award className="w-5 h-5 text-amber-600" />,
+      icon: <Award className="w-5 h-5 text-amber-400" />,
       tab: 'certifications',
-      badgeColor: 'bg-amber-50 border-amber-200 text-amber-700',
+      badgeColor: 'bg-amber-950/50 border-amber-800/50 text-amber-300',
     },
     experience: {
       id: 'experience',
+      navKey: 'experience',
       title: 'WORK EXPERIENCE',
-      navLabel: 'NAV: EXPERIENCE',
+      navLabel: `NAV: ${navLabels.experience}`,
       value: experience.length,
       subtitle: 'Career milestones',
-      icon: <Briefcase className="w-5 h-5 text-emerald-600" />,
+      icon: <Briefcase className="w-5 h-5 text-emerald-400" />,
       tab: 'experience',
-      badgeColor: 'bg-emerald-50 border-emerald-200 text-emerald-700',
+      badgeColor: 'bg-emerald-950/50 border-emerald-800/50 text-emerald-300',
     },
     education: {
       id: 'education',
+      navKey: 'education',
       title: 'EDUCATION',
-      navLabel: 'NAV: EDUCATION',
+      navLabel: `NAV: ${navLabels.education}`,
       value: education.length,
       subtitle: 'Academic qualifications',
-      icon: <GraduationCap className="w-5 h-5 text-cyan-600" />,
+      icon: <GraduationCap className="w-5 h-5 text-cyan-400" />,
       tab: 'education',
-      badgeColor: 'bg-cyan-50 border-cyan-200 text-cyan-700',
+      badgeColor: 'bg-cyan-950/50 border-cyan-800/50 text-cyan-300',
     },
     'hero-modules': {
       id: 'hero-modules',
@@ -147,19 +170,20 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
       navLabel: 'HOME HERO',
       value: 5,
       subtitle: 'SYS.01 to SYS.05 boxes',
-      icon: <Boxes className="w-5 h-5 text-emerald-600" />,
+      icon: <Boxes className="w-5 h-5 text-emerald-400" />,
       tab: 'hero-modules',
-      badgeColor: 'bg-emerald-50 border-emerald-200 text-emerald-700',
+      badgeColor: 'bg-emerald-950/50 border-emerald-800/50 text-emerald-300',
     },
     contact: {
       id: 'contact',
+      navKey: 'contact',
       title: 'CONTACT',
-      navLabel: 'NAV: CONTACT',
+      navLabel: `NAV: ${navLabels.contact}`,
       value: profile.email ? '1' : '0',
       subtitle: 'Email & social links',
-      icon: <Mail className="w-5 h-5 text-teal-600" />,
+      icon: <Mail className="w-5 h-5 text-teal-400" />,
       tab: 'social-links',
-      badgeColor: 'bg-teal-50 border-teal-200 text-teal-700',
+      badgeColor: 'bg-teal-950/50 border-teal-800/50 text-teal-300',
     },
   };
 
@@ -186,18 +210,30 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
 
   const handleResetOrder = () => {
     setCardOrder(DEFAULT_DASHBOARD_CARD_ORDER);
+    setNavLabels({ ...DEFAULT_NAV_LABELS });
+    setEditingLabelKey(null);
   };
 
   const handleSaveOrder = () => {
     sectionOrderService.saveDashboardCardOrder(cardOrder);
+    sectionOrderService.saveNavLabels(navLabels);
     setSavedOrder(cardOrder);
-    toast.success('Section & Navbar sequence saved!');
+    setSavedLabels({ ...navLabels });
+    toast.success('Section order & navbar labels saved!');
+  };
+
+  const commitLabelEdit = (key: SectionKey) => {
+    const trimmed = editingLabelValue.trim();
+    if (trimmed) {
+      setNavLabels((prev) => ({ ...prev, [key]: trimmed.toUpperCase() }));
+    }
+    setEditingLabelKey(null);
   };
 
   return (
     <div className="space-y-8">
       {/* Top Banner / Welcome */}
-      <div className="bg-surface border border-border rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden">
+      <div className="card-silver-beam bg-surface border border-border rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden">
         <div className="relative z-10 space-y-2">
           <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold tracking-widest text-accent-light uppercase">
             <Sparkles className="w-3.5 h-3.5" />
@@ -241,20 +277,20 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
 
       {/* Database Status Alert */}
       {!isConnected && (
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-amber-950/50 border border-amber-800/50 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <Database className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+            <Database className="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
             <div className="space-y-1">
-              <h3 className="text-sm font-bold text-amber-700">
+              <h3 className="text-sm font-bold text-amber-300">
                 Operating in Local Storage Fallback Mode
               </h3>
-              <p className="text-xs text-amber-700/70 leading-relaxed">
+              <p className="text-xs text-amber-300/70 leading-relaxed">
                 Supabase credentials not yet supplied in `.env`. Your edits in this dashboard will persist locally in your browser. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to connect to your live PostgreSQL database.
               </p>
             </div>
           </div>
           <div className="flex-shrink-0">
-            <span className="text-[11px] font-mono px-2.5 py-1 rounded bg-amber-100 border border-amber-200 text-amber-700 uppercase">
+            <span className="text-[11px] font-mono px-2.5 py-1 rounded bg-amber-900/50 border border-amber-800/50 text-amber-300 uppercase">
               LOCAL MOCK ENGINE
             </span>
           </div>
@@ -280,15 +316,15 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             <button
               type="button"
               onClick={handleSaveOrder}
-              disabled={!hasUnsavedOrder}
+              disabled={!hasUnsavedChanges}
               className={`inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold uppercase tracking-wider px-3.5 py-1.5 rounded transition-colors ${
-                hasUnsavedOrder
+                hasUnsavedChanges
                   ? 'bg-accent hover:bg-accent-hover text-white shadow-sm'
                   : 'bg-surface-elevated text-primary-dim border border-border cursor-not-allowed'
               }`}
             >
               <Save className="w-3 h-3" />
-              <span>{hasUnsavedOrder ? 'Save Order' : 'Saved'}</span>
+              <span>{hasUnsavedChanges ? 'Save Changes' : 'Saved'}</span>
             </button>
           </div>
         </div>
@@ -309,7 +345,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
                 setDragOverId(null);
               }}
               onClick={() => onNavigateTab(card.tab)}
-              className={`bg-surface border rounded-xl p-5 transition-all cursor-grab active:cursor-grabbing group flex flex-col justify-between ${
+              className={`card-silver-beam bg-surface border rounded-xl p-5 transition-all cursor-grab active:cursor-grabbing group flex flex-col justify-between ${
                 dragOverId === card.id && draggedId !== card.id
                   ? 'border-accent ring-2 ring-accent/25 scale-[1.02]'
                   : draggedId === card.id
@@ -325,9 +361,57 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
                       {card.title}
                     </span>
                   </div>
-                  <span className="inline-block px-2 py-0.5 text-[9px] font-mono font-semibold tracking-wider uppercase rounded bg-surface-elevated border border-border text-primary-muted">
-                    {card.navLabel}
-                  </span>
+                  {card.navKey && editingLabelKey === card.navKey ? (
+                    <div
+                      onClick={(e) => e.stopPropagation()}
+                      className="inline-flex items-center gap-1"
+                    >
+                      <span className="text-[9px] font-mono text-primary-dim uppercase">NAV:</span>
+                      <input
+                        type="text"
+                        autoFocus
+                        value={editingLabelValue}
+                        maxLength={18}
+                        onChange={(e) => setEditingLabelValue(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            commitLabelEdit(card.navKey!);
+                          } else if (e.key === 'Escape') {
+                            setEditingLabelKey(null);
+                          }
+                        }}
+                        onBlur={() => commitLabelEdit(card.navKey!)}
+                        className="w-24 px-1.5 py-0.5 text-[10px] font-mono font-semibold uppercase rounded bg-[#0A0A0A] border border-accent text-primary outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => commitLabelEdit(card.navKey!)}
+                        className="p-0.5 rounded bg-accent/20 text-accent-light hover:text-white"
+                        title="Apply label"
+                      >
+                        <Check className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ) : card.navKey ? (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setEditingLabelKey(card.navKey!);
+                        setEditingLabelValue(navLabels[card.navKey!]);
+                      }}
+                      title="Click to rename Navbar label"
+                      className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[9px] font-mono font-semibold tracking-wider uppercase rounded bg-surface-elevated border border-border hover:border-accent/60 text-primary-muted hover:text-primary transition-colors"
+                    >
+                      <span>{card.navLabel}</span>
+                      <Pencil className="w-2.5 h-2.5 opacity-70" />
+                    </button>
+                  ) : (
+                    <span className="inline-block px-2 py-0.5 text-[9px] font-mono font-semibold tracking-wider uppercase rounded bg-surface-elevated border border-border text-primary-muted">
+                      {card.navLabel}
+                    </span>
+                  )}
                 </div>
                 <div className={`p-2 rounded-lg border ${card.badgeColor}`}>
                   {card.icon}
@@ -350,14 +434,14 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           <div
             key={sec.id}
             onClick={() => onNavigateTab('custom-sections')}
-            className="bg-surface border border-border hover:border-accent/40 rounded-xl p-5 transition-all cursor-pointer group flex flex-col justify-between"
+            className="card-silver-beam bg-surface border border-border rounded-xl p-5 transition-all cursor-pointer group flex flex-col justify-between"
           >
             <div className="flex items-start justify-between mb-4">
               <span className="text-[11px] font-mono text-primary-dim tracking-wider uppercase pr-2">
                 {sec.title}
               </span>
-              <div className="p-2 rounded-lg border bg-rose-50 border-rose-200 text-rose-700">
-                <Layers className="w-5 h-5 text-rose-600" />
+              <div className="p-2 rounded-lg border bg-rose-950/50 border-rose-800/50 text-rose-300">
+                <Layers className="w-5 h-5 text-rose-400" />
               </div>
             </div>
 
@@ -377,7 +461,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         <button
           type="button"
           onClick={() => onNavigateTab('custom-sections')}
-          className="bg-surface/40 border border-dashed border-border hover:border-accent/60 hover:bg-surface rounded-xl p-5 transition-all cursor-pointer group flex flex-col items-center justify-center text-center min-h-[132px]"
+          className="card-silver-beam bg-[#121214]/40 border border-dashed border-border rounded-xl p-5 transition-all cursor-pointer group flex flex-col items-center justify-center text-center min-h-[132px]"
         >
           <div className="w-9 h-9 rounded-lg bg-surface-elevated border border-border group-hover:border-accent/40 flex items-center justify-center text-primary-muted group-hover:text-accent-light transition-colors mb-2.5">
             <Plus className="w-4 h-4" />
@@ -393,7 +477,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
       </div>
 
       {/* Recent Projects Table / Overview */}
-      <div className="bg-surface border border-border rounded-xl p-6">
+      <div className="card-silver-beam bg-surface border border-border rounded-xl p-6">
         <div className="flex items-center justify-between mb-6">
           <div>
             <h3 className="text-base font-bold text-primary uppercase tracking-wider">

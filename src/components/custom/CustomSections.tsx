@@ -37,7 +37,7 @@ export const CustomSections: React.FC<CustomSectionsProps> = ({ sections }) => {
           >
             {/* Subtle Ambient Light */}
             <div
-              className="absolute top-0 left-1/2 -translate-x-1/2 w-[550px] h-[220px] bg-accent/5 rounded-full blur-[130px] pointer-events-none"
+              className="absolute top-0 left-1/2 -translate-x-1/2 w-[550px] h-[220px] bg-white/[0.025] rounded-full blur-[130px] pointer-events-none"
               aria-hidden="true"
             />
 
@@ -47,7 +47,7 @@ export const CustomSections: React.FC<CustomSectionsProps> = ({ sections }) => {
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{section.eyebrow || `SECTION ${String(sIdx + 1).padStart(2, '0')}`}</span>
               </div>
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-primary tracking-tightest uppercase">
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tightest uppercase text-gradient-mono">
                 {section.title}
               </h2>
               {section.subtitle && (
@@ -144,7 +144,7 @@ export const CustomSections: React.FC<CustomSectionsProps> = ({ sections }) => {
                       href={href}
                       target={openInNewTab ? '_blank' : undefined}
                       rel={openInNewTab ? 'noopener noreferrer' : undefined}
-                      className="bg-surface border border-border hover:border-accent/40 rounded-xl overflow-hidden flex flex-col justify-between transition-all duration-300 group cursor-pointer"
+                      className="card-silver-beam bg-surface border border-border rounded-xl overflow-hidden flex flex-col justify-between transition-all duration-300 group cursor-pointer"
                     >
                       {cardContent}
                     </a>
@@ -154,7 +154,7 @@ export const CustomSections: React.FC<CustomSectionsProps> = ({ sections }) => {
                 return (
                   <div
                     key={item.id}
-                    className="bg-surface border border-border hover:border-accent/40 rounded-xl overflow-hidden flex flex-col justify-between transition-all duration-300 group"
+                    className="card-silver-beam bg-surface border border-border rounded-xl overflow-hidden flex flex-col justify-between transition-all duration-300 group"
                   >
                     {cardContent}
                   </div>

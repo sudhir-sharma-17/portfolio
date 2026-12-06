@@ -1,8 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, ArrowUpRight, FileText } from 'lucide-react';
 import { Profile } from '../../types/portfolio';
-import { DEFAULT_SECTION_ORDER, SectionKey } from '../../services/sectionOrderService';
+import {
+  DEFAULT_NAV_LABELS,
+  DEFAULT_SECTION_ORDER,
+  SectionKey,
+  sectionOrderService,
+} from '../../services/sectionOrderService';
 import { ProfileModal } from '../profile/ProfileModal';
 
 interface NavbarProps {
@@ -11,15 +16,6 @@ interface NavbarProps {
   sectionOrder?: SectionKey[];
   onNavigate: (route: string, sectionId?: string) => void;
 }
-
-const NAV_LABELS: Record<SectionKey, string> = {
-  work: 'WORK',
-  about: 'ABOUT',
-  skills: 'SKILLS',
-  experience: 'EXPERIENCE',
-  education: 'EDUCATION',
-  contact: 'CONTACT',
-};
 
 export const Navbar: React.FC<NavbarProps> = ({
   profile,
@@ -31,6 +27,21 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('hero');
+  const [navLabels, setNavLabels] = useState<Record<SectionKey, string>>(() =>
+    sectionOrderService.getNavLabels()
+  );
+  const navRef = useRef<HTMLElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const syncLabels = () => setNavLabels(sectionOrderService.getNavLabels());
+    window.addEventListener('portfolio-nav-labels-changed', syncLabels);
+    window.addEventListener('storage', syncLabels);
+    return () => {
+      window.removeEventListener('portfolio-nav-labels-changed', syncLabels);
+      window.removeEventListener('storage', syncLabels);
+    };
+  }, []);
 
   const getInitials = (name: string) => {
     const parts = name.trim().split(' ');
@@ -41,7 +52,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   const navItems = sectionOrder.map((key) => ({
-    label: NAV_LABELS[key],
+    label: navLabels[key] || DEFAULT_NAV_LABELS[key],
     href: key,
   }));
 
@@ -98,6 +109,116 @@ export const Navbar: React.FC<NavbarProps> = ({
     };
   }, [mobileMenuOpen]);
 
+  // Intro slide-out from divider + dock-style hover magnification
+  useEffect(() => {
+    const nav = navRef.current;
+    const wrap = wrapRef.current;
+    if (!nav || !wrap) return;
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const canHover = window.matchMedia('(hover: hover)').matches;
+    const links = Array.from(wrap.querySelectorAll<HTMLAnchorElement>('a.nv-l'));
+    const introLines = Array.from(wrap.querySelectorAll<HTMLSpanElement>('a.nv-l span.nv-intro-line'));
+    const labels = Array.from(wrap.querySelectorAll<HTMLSpanElement>('a.nv-l span.nv-txt'));
+
+    // 1. Intro: line slides out first, text appears on the line, then line vanishes
+    const animations: Animation[] = [];
+    if (!reduceMotion && wrap.getBoundingClientRect().width > 0 && links.length > 0) {
+      const DURATION = 2600;
+      const STAGGER = 150;
+      wrap.style.overflow = 'hidden';
+      wrap.classList.add('nv-intro-active');
+      const edge = wrap.getBoundingClientRect().right;
+      let finished = 0;
+
+      links.forEach((a, i) => {
+        const delay = (links.length - 1 - i) * STAGGER;
+        const dx = edge - a.getBoundingClientRect().left;
+        const timing: KeyframeAnimationOptions = {
+          duration: DURATION,
+          delay,
+          easing: 'cubic-bezier(.25,.8,.25,1)',
+          fill: 'backwards',
+        };
+
+        const linkAnim = a.animate(
+          [
+            { transform: `translateX(${dx}px)`, opacity: 0, offset: 0 },
+            { opacity: 1, offset: 0.1 },
+            { transform: 'translateX(0)', opacity: 1, offset: 0.45 },
+            { transform: 'translateX(0)', opacity: 1, offset: 1 },
+          ],
+          timing
+        );
+
+        const line = introLines[i];
+        if (line) {
+          animations.push(
+            line.animate(
+              [
+                { transform: 'scaleX(0.6)', opacity: 0, offset: 0 },
+                { transform: 'scaleX(1)', opacity: 1, offset: 0.1 },
+                { transform: 'scaleX(1)', opacity: 1, offset: 0.72 },
+                { transform: 'scaleX(0)', opacity: 0, offset: 1 },
+              ],
+              timing
+            )
+          );
+        }
+
+        const label = labels[i];
+        if (label) {
+          animations.push(
+            label.animate(
+              [
+                { transform: 'translateY(6px)', opacity: 0, offset: 0 },
+                { transform: 'translateY(6px)', opacity: 0, offset: 0.45 },
+                { transform: 'translateY(0)', opacity: 1, offset: 0.75 },
+                { transform: 'translateY(0)', opacity: 1, offset: 1 },
+              ],
+              timing
+            )
+          );
+        }
+
+        linkAnim.onfinish = () => {
+          if (++finished === links.length) {
+            wrap.style.overflow = 'visible';
+            wrap.classList.remove('nv-intro-active');
+          }
+        };
+        animations.push(linkAnim);
+      });
+    }
+
+    // 2. Dock-style magnification on hover (desktop only)
+    const handleMouseMove = (e: MouseEvent) => {
+      labels.forEach((el) => {
+        const r = el.getBoundingClientRect();
+        const dist = Math.abs(e.clientX - (r.left + r.width / 2));
+        const scale = 1 + 0.45 * Math.max(0, 1 - dist / 100);
+        el.style.transform = `scale(${scale.toFixed(2)})`;
+      });
+    };
+
+    const handleMouseLeave = () => {
+      labels.forEach((el) => {
+        el.style.transform = 'scale(1)';
+      });
+    };
+
+    if (canHover && !reduceMotion) {
+      nav.addEventListener('mousemove', handleMouseMove);
+      nav.addEventListener('mouseleave', handleMouseLeave);
+    }
+
+    return () => {
+      animations.forEach((anim) => anim.cancel());
+      nav.removeEventListener('mousemove', handleMouseMove);
+      nav.removeEventListener('mouseleave', handleMouseLeave);
+    };
+  }, [sectionOrder]);
+
   const handleNavClick = (sectionId: string) => {
     setMobileMenuOpen(false);
     onNavigate('home', sectionId);
@@ -111,11 +232,11 @@ export const Navbar: React.FC<NavbarProps> = ({
         transition={{ duration: 0.42, delay: 0.72, ease: [0.16, 1, 0.3, 1] }}
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           scrolled
-            ? 'bg-background/90 backdrop-blur-md border-b border-border py-4 shadow-sm'
+            ? 'bg-[#0A0A0A]/90 backdrop-blur-md border-b border-border py-4 shadow-sm'
             : 'bg-transparent py-6 border-b border-transparent'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+        <div className="w-full px-5 sm:px-8 lg:px-12 flex items-center justify-between">
           {/* Logo / Avatar & Name */}
           <div className="flex items-center gap-3 sm:gap-3.5">
             {/* Avatar Button with enlarged popover trigger */}
@@ -151,58 +272,67 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="group flex flex-col items-start text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
               aria-label="Home"
             >
-              <span className="font-bold tracking-widest text-sm sm:text-base text-primary group-hover:text-primary transition-colors">
+              <span className="font-bold tracking-widest text-sm sm:text-base text-white group-hover:text-white transition-colors">
                 {profile.name}
               </span>
-              <span className="text-[10px] sm:text-xs text-slate-700 font-semibold tracking-wider group-hover:text-primary transition-colors font-mono uppercase">
+              <span className="text-[10px] sm:text-xs text-zinc-400 font-semibold tracking-wider group-hover:text-white transition-colors font-mono uppercase">
                 {profile.navSubtitle || (profile.headline ? `${profile.headline.split('&')[0].trim()} DEV` : 'AI DEV')}
               </span>
             </button>
           </div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-2 lg:space-x-3" aria-label="Main Navigation">
-            {navItems.map((item) => {
-              const isActive = currentRoute === 'home' && activeSection === item.href;
-              return (
-                <button
-                  key={item.label}
-                  onClick={() => handleNavClick(item.href)}
-                  className={`group relative text-xs font-mono tracking-widest uppercase px-3 py-1.5 rounded-full transition-all duration-200 hover:bg-surface/90 hover:shadow-sm hover:-translate-y-0.5 ${
-                    isActive
-                      ? 'text-primary font-bold bg-surface/80 shadow-sm'
-                      : 'text-slate-800 font-semibold hover:text-primary'
-                  }`}
-                >
-                  <span>{item.label}</span>
-                  {isActive ? (
-                    <motion.span
-                      layoutId="activeNavIndicator"
-                      className="absolute bottom-0.5 left-3 right-3 h-[2px] bg-accent rounded-full"
-                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                    />
-                  ) : (
-                    <span className="absolute bottom-0.5 left-3 right-3 h-[2px] bg-accent/60 rounded-full scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-center" />
-                  )}
-                </button>
-              );
-            })}
+          <nav
+            ref={navRef}
+            className="hidden md:flex items-center justify-center"
+            aria-label="Main Navigation"
+          >
+            <div ref={wrapRef} className="nv-lw">
+              {navItems.map((item) => {
+                const isActive = currentRoute === 'home' && activeSection === item.href;
+                return (
+                  <a
+                    key={item.label}
+                    href={`#${item.href}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setActiveSection(item.href);
+                      handleNavClick(item.href);
+                    }}
+                    className={`nv-l ${isActive ? 'active' : ''}`}
+                  >
+                    <span className="nv-txt">{item.label}</span>
+                    <span className="nv-intro-line" aria-hidden="true" />
+                  </a>
+                );
+              })}
+            </div>
+            <div className="nv-dv" aria-hidden="true" />
             <a
               href={profile.resumeUrl || '#about'}
-              {...(profile.resumeUrl ? { target: '_blank', rel: 'noopener noreferrer' } : { onClick: (e) => { e.preventDefault(); handleNavClick('about'); } })}
-              className="inline-flex items-center gap-1.5 text-xs font-bold font-mono tracking-wider text-primary bg-surface-elevated/90 hover:bg-surface hover:border-accent hover:shadow-md hover:-translate-y-0.5 border border-border px-3.5 py-1.5 rounded-full transition-all duration-200 active:scale-95"
+              {...(profile.resumeUrl
+                ? { target: '_blank', rel: 'noopener noreferrer' }
+                : {
+                    onClick: (e) => {
+                      e.preventDefault();
+                      handleNavClick('about');
+                    },
+                  })}
+              className="nv-bt nv-rs"
             >
-              <FileText className="w-3.5 h-3.5 text-accent" />
-              <span>RESUME</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-slate-600" />
+              Resume ↗
             </a>
 
             <a
-              href={`mailto:${profile.email}`}
-              className="inline-flex items-center gap-1 text-xs font-bold font-mono tracking-wider text-primary bg-surface-elevated/90 hover:bg-accent hover:text-white hover:border-accent hover:shadow-md hover:-translate-y-0.5 border border-border px-3.5 py-1.5 rounded-full transition-all duration-200 active:scale-95"
+              href="#contact"
+              onClick={(e) => {
+                e.preventDefault();
+                setActiveSection('contact');
+                handleNavClick('contact');
+              }}
+              className="nv-bt nv-hm"
             >
-              <span>CONNECT</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
+              Hire me
             </a>
           </nav>
 
@@ -235,7 +365,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-x-0 top-[69px] z-40 bg-surface/98 backdrop-blur-2xl border-b border-border shadow-2xl md:hidden px-6 py-8"
+            className="fixed inset-x-0 top-[69px] z-40 bg-[#121214]/95 backdrop-blur-2xl border-b border-border shadow-2xl md:hidden px-6 py-8"
           >
             <nav className="flex flex-col space-y-4" aria-label="Mobile Navigation">
               {navItems.map((item) => (

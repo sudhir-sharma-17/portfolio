@@ -60,8 +60,8 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
             <div
               className={`w-10 h-10 rounded-xl flex items-center justify-center ${
                 variant === 'danger'
-                  ? 'bg-red-50 border border-red-200 text-red-400'
-                  : 'bg-amber-50 border border-amber-200 text-amber-600'
+                  ? 'bg-red-950/50 border border-red-800/50 text-red-400'
+                  : 'bg-amber-950/50 border border-amber-800/50 text-amber-400'
               }`}
             >
               {variant === 'danger' ? (

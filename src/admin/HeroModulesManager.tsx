@@ -183,10 +183,10 @@ export const HeroModulesManager: React.FC<HeroModulesManagerProps> = ({ onRefres
               key={m.id}
               type="button"
               onClick={() => setActiveTabId(m.id)}
-              className={`p-3 rounded-xl border text-left transition-all relative overflow-hidden ${
+              className={`card-silver-beam p-3 rounded-xl border text-left transition-all relative overflow-hidden ${
                 isActive
                   ? 'bg-surface-elevated border-accent shadow-md shadow-accent/10 ring-1 ring-accent'
-                  : 'bg-surface border-border hover:border-border-hover hover:bg-surface-elevated/40'
+                  : 'bg-surface border-border'
               }`}
             >
               <div
@@ -213,7 +213,7 @@ export const HeroModulesManager: React.FC<HeroModulesManagerProps> = ({ onRefres
       {activeModule && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Form Editor Column */}
-          <div className="lg:col-span-7 bg-surface border border-border rounded-xl p-6 space-y-6">
+          <div className="lg:col-span-7 card-silver-beam bg-surface border border-border rounded-xl p-6 space-y-6">
             <div className="flex items-center justify-between border-b border-border pb-4">
               <div>
                 <span className="text-[11px] font-mono text-accent-light uppercase">
@@ -350,7 +350,7 @@ export const HeroModulesManager: React.FC<HeroModulesManagerProps> = ({ onRefres
             </div>
 
             {/* Simulated Hero Card with 1px border beam and exact styling */}
-            <div className="p-8 rounded-2xl bg-background border border-border relative flex flex-col items-center justify-center min-h-[260px] bg-tech-grid">
+            <div className="card-silver-beam p-8 rounded-2xl bg-[#0A0A0A] border border-border relative flex flex-col items-center justify-center min-h-[260px] bg-tech-grid">
               <div
                 className="w-full max-w-[240px] relative rounded-xl p-[1px] overflow-hidden shadow-2xl shadow-black/80 transition-all"
                 style={{
@@ -366,12 +366,12 @@ export const HeroModulesManager: React.FC<HeroModulesManagerProps> = ({ onRefres
                 />
 
                 {/* Inner Card content */}
-                <div className="relative z-10 w-full h-full rounded-[11px] p-3 bg-surface/90 backdrop-blur-md">
+                <div className="relative z-10 w-full h-full rounded-[11px] p-3 bg-[#121214]/95 backdrop-blur-md">
                   <div className="flex items-center justify-between gap-2 mb-1">
                     <span className="text-[9px] font-mono text-primary-dim uppercase tracking-wider">
                       {activeModule.tag || '// SYS.TAG'}
                     </span>
-                    <div className="p-1 rounded-md bg-surface-elevated/80 border border-border/80 text-primary">
+                    <div className="p-1 rounded-md bg-[#1E1E22] border border-border text-primary">
                       <ActiveIcon className="w-3 h-3" style={{ color: activeModule.accentColor }} />
                     </div>
                   </div>

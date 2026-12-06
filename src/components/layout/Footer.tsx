@@ -13,7 +13,7 @@ export const Footer: React.FC<FooterProps> = ({ profile, socialLinks, onScrollTo
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-background/75 backdrop-blur-sm border-t border-border py-4 sm:py-5 px-4 sm:px-6 lg:px-8 relative z-10">
+    <footer className="bg-[#0A0A0A]/85 backdrop-blur-sm border-t border-border py-4 sm:py-5 px-4 sm:px-6 lg:px-8 relative z-10">
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
         {/* Left: Branding */}
         <div className="text-center md:text-left">

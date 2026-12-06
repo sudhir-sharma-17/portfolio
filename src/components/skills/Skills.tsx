@@ -44,12 +44,12 @@ export const SkillGroup: React.FC<{ category: SkillCategory; index: number }> = 
       case 'ai-ml':
         return <Sparkles className="w-4 h-4 text-accent-light group-hover:rotate-12 transition-transform duration-300" />;
       case 'development':
-        return <Code className="w-4 h-4 text-cyan-600 group-hover:-rotate-6 transition-transform duration-300" />;
+        return <Code className="w-4 h-4 text-cyan-400 group-hover:-rotate-6 transition-transform duration-300" />;
       case 'embedded':
-        return <Cpu className="w-4 h-4 text-purple-600 group-hover:scale-110 transition-transform duration-300" />;
+        return <Cpu className="w-4 h-4 text-purple-400 group-hover:scale-110 transition-transform duration-300" />;
       case 'tools':
       default:
-        return <Wrench className="w-4 h-4 text-amber-600 group-hover:rotate-12 transition-transform duration-300" />;
+        return <Wrench className="w-4 h-4 text-amber-400 group-hover:rotate-12 transition-transform duration-300" />;
     }
   };
 
@@ -60,7 +60,7 @@ export const SkillGroup: React.FC<{ category: SkillCategory; index: number }> = 
       viewport={{ once: true, margin: '-40px' }}
       transition={{ duration: shouldReduceMotion ? 0.01 : 0.45, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
       whileHover={shouldReduceMotion ? {} : { y: -4, transition: { duration: 0.2, ease: 'easeOut' } }}
-      className="group bg-surface hover:bg-surface-elevated/40 border border-border hover:border-accent/40 rounded-xl p-6 sm:p-8 flex flex-col justify-between transition-all duration-300 shadow-md hover:shadow-xl shadow-black/10 relative overflow-hidden"
+      className="group card-silver-beam bg-surface border border-border rounded-xl p-6 sm:p-8 flex flex-col justify-between transition-all duration-300 shadow-md hover:shadow-xl shadow-black/10 relative overflow-hidden"
     >
       {/* Subtle top edge glow */}
       <div
@@ -113,7 +113,7 @@ export const CertificationCard: React.FC<{
       viewport={{ once: true, margin: '-30px' }}
       transition={{ duration: shouldReduceMotion ? 0.01 : 0.45, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
       whileHover={shouldReduceMotion ? {} : { y: -4, transition: { duration: 0.2, ease: 'easeOut' } }}
-      className="bg-surface hover:bg-surface-elevated/40 border border-border hover:border-emerald-500/40 rounded-xl p-6 flex flex-col justify-between transition-all duration-300 shadow-md hover:shadow-xl shadow-black/10 group relative overflow-hidden"
+      className="card-silver-beam bg-surface border border-border rounded-xl p-6 flex flex-col justify-between transition-all duration-300 shadow-md hover:shadow-xl shadow-black/10 group relative overflow-hidden"
     >
       {/* Subtle top edge glow */}
       <div
@@ -219,7 +219,7 @@ export const Skills: React.FC<SkillsProps> = ({ categories, certifications = [] 
           <Layers className="w-3.5 h-3.5" />
           <span>03 / CAPABILITIES</span>
         </div>
-        <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-primary tracking-tightest uppercase">
+        <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tightest uppercase text-gradient-mono">
           SKILLS &amp; EXPERTISE
         </h2>
         <p className="mt-3 text-sm sm:text-base text-primary-muted max-w-xl font-normal leading-relaxed">
@@ -243,7 +243,7 @@ export const Skills: React.FC<SkillsProps> = ({ categories, certifications = [] 
         <div className="mt-20 pt-16 border-t border-border">
           {/* Subsection Header */}
           <ScrollReveal className="mb-10 text-left">
-            <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold tracking-[0.18em] text-emerald-600 uppercase mb-2.5">
+            <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold tracking-[0.18em] text-emerald-400 uppercase mb-2.5">
               <Award className="w-3.5 h-3.5" />
               <span>VERIFIED CREDENTIALS</span>
             </div>

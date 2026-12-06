@@ -17,24 +17,24 @@ export const ArchitectureFlow: React.FC<ArchitectureFlowProps> = ({ steps }) => 
   const getStepIcon = (iconType: string) => {
     switch (iconType) {
       case 'user':
-        return <User className="w-4 h-4 text-indigo-600" />;
+        return <User className="w-4 h-4 text-indigo-400" />;
       case 'language':
-        return <Globe className="w-4 h-4 text-cyan-600" />;
+        return <Globe className="w-4 h-4 text-cyan-400" />;
       case 'nlp':
-        return <Cpu className="w-4 h-4 text-blue-600" />;
+        return <Cpu className="w-4 h-4 text-blue-400" />;
       case 'ai':
-        return <Bot className="w-4 h-4 text-purple-600" />;
+        return <Bot className="w-4 h-4 text-purple-400" />;
       case 'database':
-        return <Database className="w-4 h-4 text-emerald-600" />;
+        return <Database className="w-4 h-4 text-emerald-400" />;
       case 'sensor':
-        return <Radio className="w-4 h-4 text-amber-600" />;
+        return <Radio className="w-4 h-4 text-amber-400" />;
       case 'hardware':
         return <Cpu className="w-4 h-4 text-orange-400" />;
       case 'led':
         return <Lightbulb className="w-4 h-4 text-yellow-400" />;
       case 'response':
       default:
-        return <CheckCircle className="w-4 h-4 text-emerald-600" />;
+        return <CheckCircle className="w-4 h-4 text-emerald-400" />;
     }
   };
 

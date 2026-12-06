@@ -163,7 +163,7 @@ export const ExperienceManager: React.FC<ExperienceManagerProps> = ({
 
       {/* Editor Modal / Card */}
       {editingItem && (
-        <form onSubmit={handleSave} className="bg-surface border border-accent/40 rounded-xl p-6 space-y-6 animate-in fade-in duration-150">
+        <form onSubmit={handleSave} className="card-silver-beam bg-surface border border-accent/40 rounded-xl p-6 space-y-6 animate-in fade-in duration-150">
           <div className="flex items-center justify-between border-b border-border pb-4">
             <h3 className="text-sm font-extrabold text-primary uppercase tracking-wider">
               {isCreating ? 'Add Experience Entry' : `Edit: ${editingItem.role} at ${editingItem.organization}`}
@@ -397,11 +397,11 @@ export const ExperienceManager: React.FC<ExperienceManagerProps> = ({
           experienceList.map((exp) => (
             <div
               key={exp.id}
-              className="bg-surface border border-border rounded-xl p-6 flex flex-col md:flex-row md:items-start justify-between gap-6 hover:border-border-strong transition-colors"
+              className="card-silver-beam bg-surface border border-border rounded-xl p-6 flex flex-col md:flex-row md:items-start justify-between gap-6 transition-colors"
             >
               <div className="space-y-3 flex-1">
                 <div className="flex flex-wrap items-center gap-3">
-                  <div className="p-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-600">
+                  <div className="p-2 rounded-lg bg-emerald-950/50 border border-emerald-800/50 text-emerald-400">
                     <Briefcase className="w-4 h-4" />
                   </div>
                   <div>
@@ -455,7 +455,7 @@ export const ExperienceManager: React.FC<ExperienceManagerProps> = ({
                 </button>
                 <button
                   onClick={() => setDeletingId(exp.id)}
-                  className="p-2 rounded bg-red-50 hover:bg-red-50 text-red-400 border border-red-200"
+                  className="p-2 rounded bg-red-950/50 hover:bg-red-950/50 text-red-400 border border-red-800/50"
                   title="Delete entry"
                   aria-label={`Delete ${exp.role}`}
                 >

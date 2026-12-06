@@ -179,7 +179,7 @@ export const ProjectsManager: React.FC<ProjectsManagerProps> = ({
       </div>
 
       {/* Projects List / Table */}
-      <div className="bg-surface border border-border rounded-xl overflow-hidden shadow-xl">
+      <div className="card-silver-beam bg-surface border border-border rounded-xl overflow-hidden shadow-xl">
         {filteredProjects.length === 0 ? (
           <div className="p-12 text-center space-y-3">
             <FolderGit2 className="w-8 h-8 text-primary-dim mx-auto" />
@@ -272,8 +272,8 @@ export const ProjectsManager: React.FC<ProjectsManagerProps> = ({
                           onClick={() => handleToggleStatus(project)}
                           className={`px-2 py-0.5 text-[10px] font-mono font-semibold rounded uppercase flex items-center gap-1 transition-all ${
                             isDraft
-                              ? 'bg-amber-50 border border-amber-200 text-amber-700 hover:bg-amber-100'
-                              : 'bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100'
+                              ? 'bg-amber-950/50 border border-amber-800/50 text-amber-300 hover:bg-amber-900/50'
+                              : 'bg-emerald-950/50 border border-emerald-800/50 text-emerald-300 hover:bg-emerald-900/50'
                           }`}
                           title={isDraft ? 'Click to Publish' : 'Click to unpublish to Draft'}
                         >
@@ -289,7 +289,7 @@ export const ProjectsManager: React.FC<ProjectsManagerProps> = ({
                         </button>
 
                         {project.featured && (
-                          <span className="px-2 py-0.5 text-[10px] font-mono text-amber-700 bg-amber-50 border border-amber-200 rounded flex items-center gap-1 uppercase">
+                          <span className="px-2 py-0.5 text-[10px] font-mono text-amber-300 bg-amber-950/50 border border-amber-800/50 rounded flex items-center gap-1 uppercase">
                             <Star className="w-2.5 h-2.5 fill-amber-300" /> Featured
                           </span>
                         )}
@@ -318,7 +318,7 @@ export const ProjectsManager: React.FC<ProjectsManagerProps> = ({
                       onClick={() => handleToggleFeatured(project)}
                       className={`p-2 rounded border text-xs font-mono transition-colors ${
                         project.featured
-                          ? 'bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100'
+                          ? 'bg-amber-950/50 border-amber-800/50 text-amber-300 hover:bg-amber-900/50'
                           : 'bg-surface border-border text-primary-dim hover:text-primary'
                       }`}
                       title={project.featured ? 'Unmark featured' : 'Mark featured'}
@@ -350,7 +350,7 @@ export const ProjectsManager: React.FC<ProjectsManagerProps> = ({
 
                     <button
                       onClick={() => setDeletingProject(project)}
-                      className="p-2 rounded bg-red-50 hover:bg-red-50 border border-red-200 text-red-400 hover:text-red-200 transition-colors"
+                      className="p-2 rounded bg-red-950/50 hover:bg-red-950/50 border border-red-800/50 text-red-400 hover:text-red-200 transition-colors"
                       title="Delete project"
                       aria-label={`Delete ${project.title}`}
                     >

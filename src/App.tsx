@@ -391,7 +391,7 @@ export const App: React.FC = () => {
     <ErrorBoundary fallbackTitle="Portfolio Layout Error" fallbackMessage="An error occurred rendering this section.">
       <div className="min-h-screen bg-background text-primary flex flex-col justify-between selection:bg-accent/30 selection:text-white relative">
         {/* Multi-Layered Technical Background Atmosphere */}
-        <AmbientBackground />
+        <AmbientBackground showWebAnimation={profile.showWebAnimation !== false} />
 
         <Navbar
           profile={profile}

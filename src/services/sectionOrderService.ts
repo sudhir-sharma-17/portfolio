@@ -20,8 +20,18 @@ export const DEFAULT_DASHBOARD_CARD_ORDER: string[] = [
   'contact',
 ];
 
+export const DEFAULT_NAV_LABELS: Record<SectionKey, string> = {
+  work: 'WORK',
+  about: 'ABOUT',
+  skills: 'SKILLS',
+  experience: 'EXPERIENCE',
+  education: 'EDUCATION',
+  contact: 'CONTACT',
+};
+
 const SECTION_ORDER_KEY = 'portfolio_section_order';
 const DASHBOARD_ORDER_KEY = 'portfolio_dashboard_card_order';
+const NAV_LABELS_KEY = 'portfolio_nav_labels';
 
 export const sectionOrderService = {
   getSectionOrder: (): SectionKey[] => {
@@ -83,6 +93,42 @@ export const sectionOrderService = {
         if (!sectionOrder.includes(key)) sectionOrder.push(key);
       }
       sectionOrderService.saveSectionOrder(sectionOrder);
+    } catch {}
+  },
+
+  getNavLabels: (): Record<SectionKey, string> => {
+    if (typeof window === 'undefined') return { ...DEFAULT_NAV_LABELS };
+    try {
+      const raw = localStorage.getItem(NAV_LABELS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          const merged = { ...DEFAULT_NAV_LABELS };
+          for (const key of DEFAULT_SECTION_ORDER) {
+            const val = parsed[key];
+            if (typeof val === 'string' && val.trim()) {
+              merged[key] = val.trim();
+            }
+          }
+          return merged;
+        }
+      }
+    } catch {}
+    return { ...DEFAULT_NAV_LABELS };
+  },
+
+  saveNavLabels: (labels: Record<SectionKey, string>) => {
+    if (typeof window === 'undefined') return;
+    try {
+      const clean = { ...DEFAULT_NAV_LABELS };
+      for (const key of DEFAULT_SECTION_ORDER) {
+        const val = labels[key];
+        if (typeof val === 'string' && val.trim()) {
+          clean[key] = val.trim();
+        }
+      }
+      localStorage.setItem(NAV_LABELS_KEY, JSON.stringify(clean));
+      window.dispatchEvent(new CustomEvent('portfolio-nav-labels-changed', { detail: clean }));
     } catch {}
   },
 };

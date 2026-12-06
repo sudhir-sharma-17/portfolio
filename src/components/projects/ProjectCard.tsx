@@ -39,9 +39,9 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
           : { y: -5, transition: { duration: 0.25, ease: 'easeOut' } }
       }
       whileTap={shouldReduceMotion ? {} : { scale: 0.985 }}
-      className={`group relative bg-surface hover:bg-surface-elevated/40 border border-border hover:border-accent/60 rounded-xl overflow-hidden transition-all duration-300 shadow-md hover:shadow-2xl hover:shadow-[0_12px_28px_-8px_rgba(94,106,210,0.14)] ${
+      className={`group relative card-silver-beam bg-surface border border-border rounded-xl overflow-hidden transition-all duration-300 shadow-md hover:shadow-2xl ${
         isPrimaryFeatured
-          ? 'grid grid-cols-1 lg:grid-cols-12 gap-0 border-accent/40 hover:border-accent/80'
+          ? 'grid grid-cols-1 lg:grid-cols-12 gap-0'
           : 'flex flex-col justify-between'
       }`}
     >
@@ -53,7 +53,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
 
       {/* Top Visual Area / Left Visual for Primary Featured */}
       <div
-        className={`bg-surface-subtle/40 border-border transition-colors group-hover:bg-surface-subtle/80 overflow-hidden ${
+        className={`bg-[#0D0D0D] border-border overflow-hidden ${
           isPrimaryFeatured
             ? 'lg:col-span-7 p-3 sm:p-4 lg:p-5 border-b lg:border-b-0 lg:border-r flex items-center justify-center'
             : 'p-2 sm:p-2.5 border-b'

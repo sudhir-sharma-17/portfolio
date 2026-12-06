@@ -124,7 +124,7 @@ export const SocialLinksManager: React.FC<SocialLinksManagerProps> = ({
 
       {/* Editor */}
       {editingItem && (
-        <form onSubmit={handleSave} className="bg-surface border border-accent/40 rounded-xl p-6 space-y-6 animate-in fade-in duration-150">
+        <form onSubmit={handleSave} className="card-silver-beam bg-surface border border-accent/40 rounded-xl p-6 space-y-6 animate-in fade-in duration-150">
           <div className="flex items-center justify-between border-b border-border pb-4">
             <h3 className="text-sm font-extrabold text-primary uppercase tracking-wider">
               {isCreating ? 'Add Social Link' : `Edit: ${editingItem.name}`}
@@ -248,7 +248,7 @@ export const SocialLinksManager: React.FC<SocialLinksManagerProps> = ({
         {links.map((link) => (
           <div
             key={link.id}
-            className="bg-surface border border-border rounded-xl p-5 flex flex-col justify-between hover:border-accent/40 transition-colors"
+            className="card-silver-beam bg-surface border border-border rounded-xl p-5 flex flex-col justify-between transition-colors"
           >
             <div className="space-y-2">
               <div className="flex items-center justify-between">
@@ -296,7 +296,7 @@ export const SocialLinksManager: React.FC<SocialLinksManagerProps> = ({
                 </button>
                 <button
                   onClick={() => setDeletingId(link.id)}
-                  className="p-1.5 rounded bg-red-50 hover:bg-red-50 text-red-400"
+                  className="p-1.5 rounded bg-red-950/50 hover:bg-red-950/50 text-red-400"
                   title="Delete link"
                   aria-label={`Delete ${link.name}`}
                 >

@@ -69,7 +69,7 @@ export const ProjectVisualMockup: React.FC<ProjectVisualMockupProps> = ({ projec
             <div className="w-5 h-5 rounded-full bg-surface-elevated border border-border flex items-center justify-center text-[9px] text-primary-dim flex-shrink-0 font-sans font-bold">
               U
             </div>
-            <div className="flex-1 bg-surface/80 border border-border-subtle rounded-md p-2 text-primary">
+            <div className="flex-1 bg-[#121214] border border-border-subtle rounded-md p-2 text-primary">
               <div className="text-[9.5px] text-accent-light mb-0.5 flex items-center gap-1">
                 <Sparkles className="w-2.5 h-2.5" />
                 <span>{dialogs[selectedLang].langTag}</span>
@@ -82,12 +82,12 @@ export const ProjectVisualMockup: React.FC<ProjectVisualMockupProps> = ({ projec
             <div className="w-5 h-5 rounded-full bg-accent/20 border border-accent/40 flex items-center justify-center text-[9px] text-accent-light flex-shrink-0">
               <Bot className="w-3 h-3" />
             </div>
-            <div className="flex-1 bg-surface-elevated/90 border border-border rounded-md p-2 text-primary">
+            <div className="flex-1 bg-[#17171A] border border-border rounded-md p-2 text-primary">
               <p className="font-sans text-xs text-primary-muted leading-relaxed">
                 {dialogs[selectedLang].response}
               </p>
               <div className="mt-1.5 pt-1.5 border-t border-border-subtle flex flex-wrap items-center justify-between text-[9px] text-primary-dim">
-                <span className="flex items-center gap-1 text-emerald-600">
+                <span className="flex items-center gap-1 text-emerald-400">
                   <CheckCircle2 className="w-2.5 h-2.5 animate-subtle-pulse" /> Grounded in Civic DB
                 </span>
                 <span className="text-primary-dim font-mono">142ms</span>
@@ -105,12 +105,12 @@ export const ProjectVisualMockup: React.FC<ProjectVisualMockupProps> = ({ projec
         {/* Header */}
         <div className="flex items-center justify-between px-3 py-1.5 bg-surface border-b border-border text-primary-dim">
           <div className="flex items-center gap-1.5">
-            <Shield className="w-3 h-3 text-blue-600" />
+            <Shield className="w-3 h-3 text-blue-400" />
             <span className="text-[10.5px] text-primary-muted font-sans font-medium">
               Intelligence Knowledge Graph Engine
             </span>
           </div>
-          <span className="text-[9px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-600 border border-blue-200 flex items-center gap-1">
+          <span className="text-[9px] px-1.5 py-0.5 rounded bg-blue-950/50 text-blue-400 border border-blue-800/50 flex items-center gap-1">
             <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-subtle-pulse" />
             SECURE
           </span>
@@ -119,8 +119,8 @@ export const ProjectVisualMockup: React.FC<ProjectVisualMockupProps> = ({ projec
         {/* Content */}
         <div className="p-3 sm:p-3.5 space-y-2.5">
           {/* Query input simulation */}
-          <div className="bg-surface/90 border border-border p-2 rounded-md flex items-start gap-1.5 text-xs">
-            <span className="text-blue-600 select-none font-bold">&gt;</span>
+          <div className="bg-[#121214] border border-border p-2 rounded-md flex items-start gap-1.5 text-xs">
+            <span className="text-blue-400 select-none font-bold">&gt;</span>
             <div className="font-sans text-[11px] text-primary">
               <span className="text-primary-muted">NL Query:</span> "Correlate suspect vehicles in Sector 4 &amp; 9 (22:00-04:00)"
               <span className="inline-block w-1.5 h-3 bg-blue-400 ml-1 animate-subtle-pulse align-middle" />
@@ -135,21 +135,21 @@ export const ProjectVisualMockup: React.FC<ProjectVisualMockupProps> = ({ projec
             </div>
             <div className="bg-surface border border-border-subtle p-2 rounded text-center">
               <div className="text-[9.5px] text-primary-dim uppercase">Match</div>
-              <div className="text-xs sm:text-sm font-bold text-blue-600 font-sans">98.2% MO</div>
+              <div className="text-xs sm:text-sm font-bold text-blue-400 font-sans">98.2% MO</div>
             </div>
             <div className="bg-surface border border-border-subtle p-2 rounded text-center">
               <div className="text-[9.5px] text-primary-dim uppercase">Join</div>
-              <div className="text-xs sm:text-sm font-bold text-emerald-600 font-sans">8ms</div>
+              <div className="text-xs sm:text-sm font-bold text-emerald-400 font-sans">8ms</div>
             </div>
           </div>
 
           {/* Entity Visual preview */}
           <div className="bg-surface-subtle border border-border-subtle p-2 rounded flex items-center justify-between text-[10px] text-primary-muted">
             <div className="flex items-center gap-1.5">
-              <Database className="w-3 h-3 text-blue-600" />
+              <Database className="w-3 h-3 text-blue-400" />
               <span>Auto-generated SQL mapped</span>
             </div>
-            <span className="text-emerald-600 text-[9px] font-semibold flex items-center gap-1">
+            <span className="text-emerald-400 text-[9px] font-semibold flex items-center gap-1">
               <Check className="w-2.5 h-2.5" /> EXECUTED
             </span>
           </div>
@@ -185,7 +185,7 @@ export const ProjectVisualMockup: React.FC<ProjectVisualMockupProps> = ({ projec
               <span>ACOUSTIC SPECTRUM (32Hz — 16kHz)</span>
               <span>128-POINT FFT</span>
             </div>
-            <div className="flex items-end justify-between gap-1 h-10 bg-surface/80 p-1.5 rounded border border-border-subtle">
+            <div className="flex items-end justify-between gap-1 h-10 bg-[#121214] p-1.5 rounded border border-border-subtle">
               {defaultHeights.map((height, i) => (
                 <div
                   key={i}
@@ -231,12 +231,12 @@ export const ProjectVisualMockup: React.FC<ProjectVisualMockupProps> = ({ projec
       {/* Header */}
       <div className="flex items-center justify-between px-3 py-1.5 bg-surface border-b border-border text-primary-dim">
         <div className="flex items-center gap-1.5">
-          <Database className="w-3 h-3 text-emerald-600" />
+          <Database className="w-3 h-3 text-emerald-400" />
           <span className="text-[10.5px] text-primary-muted font-sans font-medium">
             Batch Pipeline &amp; Data Sync Engine
           </span>
         </div>
-        <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center gap-1">
+        <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-950/50 text-emerald-400 border border-emerald-800/50 flex items-center gap-1">
           <Activity className="w-2.5 h-2.5 animate-subtle-pulse" />
           VERIFIED
         </span>
@@ -251,7 +251,7 @@ export const ProjectVisualMockup: React.FC<ProjectVisualMockupProps> = ({ projec
           </div>
           <div className="bg-surface border border-border-subtle p-2 rounded text-center">
             <div className="text-[9.5px] text-primary-dim uppercase">Validation</div>
-            <div className="text-xs sm:text-sm font-bold text-emerald-600 font-sans">100% Match</div>
+            <div className="text-xs sm:text-sm font-bold text-emerald-400 font-sans">100% Match</div>
           </div>
           <div className="bg-surface border border-border-subtle p-2 rounded text-center">
             <div className="text-[9.5px] text-primary-dim uppercase">REST Sync</div>
@@ -262,10 +262,10 @@ export const ProjectVisualMockup: React.FC<ProjectVisualMockupProps> = ({ projec
         {/* Pipeline Steps */}
         <div className="bg-surface-subtle border border-border-subtle p-2 rounded flex items-center justify-between text-[10px] text-primary-muted">
           <div className="flex items-center gap-1.5">
-            <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+            <CheckCircle2 className="w-3 h-3 text-emerald-400" />
             <span>Audit Log Created · Human Approval Active</span>
           </div>
-          <span className="text-emerald-600 text-[9px] font-semibold">STAGE COMPLETE</span>
+          <span className="text-emerald-400 text-[9px] font-semibold">STAGE COMPLETE</span>
         </div>
       </div>
     </div>

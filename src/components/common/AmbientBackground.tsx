@@ -1,24 +1,37 @@
 import React, { useEffect, useRef } from 'react';
 
 interface MeshNode {
+  baseX: number;
+  baseY: number;
   x: number;
   y: number;
-  vx: number;
-  vy: number;
+  ampX: number;
+  ampY: number;
+  freqX: number;
+  freqY: number;
+  phaseX: number;
+  phaseY: number;
   r: number;
 }
 
 /**
  * AmbientBackground
- * Light slate-mist background with:
- * - Animated connected neural/constellation node-graph mesh
+ * Matte carbon-black background with:
+ * - Animated randomized neural/constellation node-graph mesh
  * - Subtle dot-matrix texture and soft radial depth
  * - Faint mathematical/AI annotations
  */
-export const AmbientBackground: React.FC = () => {
+interface AmbientBackgroundProps {
+  showWebAnimation?: boolean;
+}
+
+export const AmbientBackground: React.FC<AmbientBackgroundProps> = ({
+  showWebAnimation = true,
+}) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
+    if (!showWebAnimation) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -43,33 +56,42 @@ export const AmbientBackground: React.FC = () => {
     resize();
     window.addEventListener('resize', resize);
 
-    const nodeCount = width < 768 ? 34 : 64;
-    const maxDist = width < 768 ? 130 : 175;
+    const nodeCount = width < 768 ? 20 : 36;
+    const maxDist = width < 768 ? 120 : 155;
 
-    const nodes: MeshNode[] = Array.from({ length: nodeCount }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.35,
-      vy: (Math.random() - 0.5) * 0.35,
-      r: 1.4 + Math.random() * 1.4,
-    }));
+    const nodes: MeshNode[] = Array.from({ length: nodeCount }, () => {
+      const baseX = Math.random() * width;
+      const baseY = Math.random() * height;
+      return {
+        baseX,
+        baseY,
+        x: baseX,
+        y: baseY,
+        ampX: 35 + Math.random() * 85,
+        ampY: 25 + Math.random() * 65,
+        freqX: 0.12 + Math.random() * 0.18,
+        freqY: 0.12 + Math.random() * 0.18,
+        phaseX: Math.random() * Math.PI * 2,
+        phaseY: Math.random() * Math.PI * 2,
+        r: 1.5 + Math.random() * 1.3,
+      };
+    });
 
-    const drawFrame = () => {
+    const startTime = performance.now();
+
+    const drawFrame = (now: number) => {
       ctx.clearRect(0, 0, width, height);
+      const elapsed = (now - startTime) * 0.001;
 
-      // Move nodes
+      // Each node drifts independently in random organic 2D paths
       if (!prefersReducedMotion) {
         for (const n of nodes) {
-          n.x += n.vx;
-          n.y += n.vy;
-          if (n.x < -20) n.x = width + 20;
-          if (n.x > width + 20) n.x = -20;
-          if (n.y < -20) n.y = height + 20;
-          if (n.y > height + 20) n.y = -20;
+          n.x = n.baseX + Math.sin(elapsed * n.freqX + n.phaseX) * n.ampX;
+          n.y = n.baseY + Math.cos(elapsed * n.freqY + n.phaseY) * n.ampY;
         }
       }
 
-      // Draw connecting lines
+      // Draw crisp silver connecting lines on black background
       ctx.lineWidth = 0.85;
       for (let i = 0; i < nodes.length; i++) {
         for (let j = i + 1; j < nodes.length; j++) {
@@ -78,7 +100,7 @@ export const AmbientBackground: React.FC = () => {
           const dist = Math.hypot(dx, dy);
           if (dist < maxDist) {
             const alpha = (1 - dist / maxDist) * 0.22;
-            ctx.strokeStyle = `rgba(71, 85, 105, ${alpha.toFixed(3)})`;
+            ctx.strokeStyle = `rgba(228, 228, 231, ${alpha.toFixed(3)})`;
             ctx.beginPath();
             ctx.moveTo(nodes[i].x, nodes[i].y);
             ctx.lineTo(nodes[j].x, nodes[j].y);
@@ -89,7 +111,7 @@ export const AmbientBackground: React.FC = () => {
 
       // Draw nodes
       for (const n of nodes) {
-        ctx.fillStyle = 'rgba(51, 65, 85, 0.34)';
+        ctx.fillStyle = 'rgba(244, 244, 245, 0.36)';
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
         ctx.fill();
@@ -100,13 +122,13 @@ export const AmbientBackground: React.FC = () => {
       }
     };
 
-    drawFrame();
+    drawFrame(performance.now());
 
     return () => {
       window.removeEventListener('resize', resize);
       if (animationId) cancelAnimationFrame(animationId);
     };
-  }, []);
+  }, [showWebAnimation]);
 
   return (
     <div
@@ -114,47 +136,29 @@ export const AmbientBackground: React.FC = () => {
       aria-hidden="true"
       style={{
         background:
-          'radial-gradient(circle at 6% 6%, rgba(243, 229, 196, 0.72) 0%, rgba(244, 240, 230, 0.25) 18%, transparent 36%), radial-gradient(circle at 92% 92%, rgba(182, 224, 214, 0.68) 0%, rgba(188, 216, 238, 0.42) 18%, transparent 38%), linear-gradient(135deg, #F3EFE5 0%, #ECEFF2 38%, #ECEFF2 68%, #E0ECF0 100%)',
+          'radial-gradient(circle at 0% 0%, rgba(244, 244, 245, 0.16) 0%, rgba(161, 161, 170, 0.08) 18%, rgba(63, 63, 70, 0.04) 32%, transparent 48%), #08080A',
       }}
     >
       {/* Subtle Dot-Matrix Texture */}
-      <div className="absolute inset-0 bg-tech-dots opacity-45" />
+      <div className="absolute inset-0 bg-tech-dots opacity-55" />
 
-      {/* Fine Paper Grain */}
-      <div className="absolute inset-0 bg-grain opacity-35" />
+      {/* Fine Analog Grain */}
+      <div className="absolute inset-0 bg-grain opacity-50" />
 
-      {/* Top-Left Warm Yellowish-Cream Ambient Glow (compact corner spread) */}
-      <div
-        className="absolute -top-[10%] -left-[6%] w-[360px] sm:w-[460px] h-[320px] rounded-full blur-[90px] pointer-events-none"
-        style={{
-          background:
-            'radial-gradient(circle, rgba(240, 217, 170, 0.45) 0%, rgba(245, 231, 200, 0.16) 45%, transparent 72%)',
-        }}
-      />
-
-      {/* Bottom-Right Soft Light Blue & Green Mix Ambient Glow (compact corner spread) */}
-      <div
-        className="absolute -bottom-[10%] -right-[6%] w-[380px] sm:w-[480px] h-[340px] rounded-full blur-[90px] pointer-events-none"
-        style={{
-          background:
-            'radial-gradient(circle at 60% 60%, rgba(176, 220, 205, 0.45) 0%, rgba(182, 214, 238, 0.35) 45%, transparent 72%)',
-        }}
-      />
-
-      {/* Soft Center Radial Highlight for Readability (behind mesh) */}
+      {/* Soft Center Neutral Depth */}
       <div
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] sm:w-[950px] h-[520px] rounded-full blur-[120px]"
         style={{
           background:
-            'radial-gradient(circle, rgba(255, 255, 255, 0.45) 0%, rgba(244, 247, 249, 0.18) 55%, transparent 80%)',
+            'radial-gradient(circle, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0.01) 55%, transparent 80%)',
         }}
       />
 
       {/* Animated Neural / Constellation Mesh Canvas */}
-      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
+      {showWebAnimation && <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />}
 
       {/* Faint Floating Mathematical Annotations */}
-      <div className="hidden md:block absolute inset-0 font-mono text-[11px] text-primary-dim/30 select-none">
+      <div className="hidden md:block absolute inset-0 font-mono text-[11px] text-primary-dim/25 select-none">
         <span className="absolute top-[30%] left-[7%] animate-ambient-1">f(x) = Σ wᵢxᵢ</span>
         <span className="absolute bottom-[12%] left-[8%] animate-ambient-2">∑ f(x)</span>
         <span className="absolute top-[28%] right-[6%] animate-ambient-3">f(x)</span>

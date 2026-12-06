@@ -172,7 +172,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               {/* Status Badge */}
               {profile.status && (
                 <div className="p-3 rounded-xl bg-surface-elevated/70 border border-border/80 flex items-center gap-2.5 text-xs font-mono text-primary-muted">
-                  <Sparkles className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                  <Sparkles className="w-4 h-4 text-emerald-400 flex-shrink-0" />
                   <span className="leading-snug">{profile.status}</span>
                 </div>
               )}
@@ -205,7 +205,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     title="Copy email"
                   >
                     {copied ? (
-                      <Check className="w-3.5 h-3.5 text-emerald-600" />
+                      <Check className="w-3.5 h-3.5 text-emerald-400" />
                     ) : (
                       <Copy className="w-3.5 h-3.5" />
                     )}
@@ -217,9 +217,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   <div className="flex items-center p-2.5 rounded-lg bg-surface-elevated border border-border text-xs font-mono">
                     <div className="flex items-center gap-2 min-w-0">
                       {profile.whatsapp ? (
-                        <MessageCircle className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
+                        <MessageCircle className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
                       ) : (
-                        <Phone className="w-3.5 h-3.5 text-cyan-600 flex-shrink-0" />
+                        <Phone className="w-3.5 h-3.5 text-cyan-400 flex-shrink-0" />
                       )}
                       <span className="text-primary truncate">
                         {profile.whatsapp || profile.phone}

@@ -85,7 +85,7 @@ export const ForgotPassword: React.FC<ForgotPasswordProps> = ({
         </div>
 
         {/* Card Box */}
-        <div className="bg-surface border border-border rounded-2xl p-6 sm:p-8 shadow-2xl backdrop-blur-md">
+        <div className="card-silver-beam bg-surface border border-border rounded-2xl p-6 sm:p-8 shadow-2xl backdrop-blur-md">
           {/* Header */}
           <div className="text-center mb-8">
             <div className="w-12 h-12 rounded-xl bg-accent/15 border border-accent/30 flex items-center justify-center mx-auto mb-3 text-accent-light shadow-inner">
@@ -101,12 +101,12 @@ export const ForgotPassword: React.FC<ForgotPasswordProps> = ({
 
           {/* Supabase connection warning */}
           {!supabaseActive && (
-            <div className="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs">
+            <div className="mb-6 p-4 rounded-xl bg-amber-950/50 border border-amber-800/50 text-xs">
               <div className="flex items-start gap-2.5">
-                <ShieldAlert className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+                <ShieldAlert className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
                 <div className="space-y-1">
-                  <p className="font-semibold text-amber-700">Supabase Not Connected</p>
-                  <p className="text-amber-700/80 leading-relaxed font-mono text-[11px]">
+                  <p className="font-semibold text-amber-300">Supabase Not Connected</p>
+                  <p className="text-amber-300/80 leading-relaxed font-mono text-[11px]">
                     Missing Supabase configuration in `.env`. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
                   </p>
                 </div>
@@ -118,7 +118,7 @@ export const ForgotPassword: React.FC<ForgotPasswordProps> = ({
           {errorMsg && (
             <div
               role="alert"
-              className="mb-6 p-3.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-200 leading-relaxed font-mono flex items-start gap-2.5"
+              className="mb-6 p-3.5 rounded-lg bg-red-950/50 border border-red-800/50 text-xs text-red-200 leading-relaxed font-mono flex items-start gap-2.5"
             >
               <ShieldAlert className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
               <span>{errorMsg}</span>
@@ -128,12 +128,12 @@ export const ForgotPassword: React.FC<ForgotPasswordProps> = ({
           {/* Success state */}
           {submitted ? (
             <div className="space-y-6">
-              <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-700 space-y-2">
-                <div className="flex items-center gap-2 font-semibold text-emerald-700">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+              <div className="p-4 rounded-xl bg-emerald-950/50 border border-emerald-800/50 text-xs text-emerald-300 space-y-2">
+                <div className="flex items-center gap-2 font-semibold text-emerald-300">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
                   <span>Recovery Instructions Dispatched</span>
                 </div>
-                <p className="leading-relaxed text-emerald-700/90 font-mono text-[11px]">
+                <p className="leading-relaxed text-emerald-300/90 font-mono text-[11px]">
                   If an account is associated with <span className="text-primary font-semibold">{email}</span>, a secure password reset link has been sent. Please check your inbox and spam folder.
                 </p>
               </div>

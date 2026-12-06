@@ -62,7 +62,7 @@ export const Login: React.FC<LoginProps> = ({ onSuccess, onBackToSite, onForgotP
         </div>
 
         {/* Login Box */}
-        <div className="bg-surface border border-border rounded-2xl p-6 sm:p-8 shadow-2xl backdrop-blur-md">
+        <div className="card-silver-beam bg-surface border border-border rounded-2xl p-6 sm:p-8 shadow-2xl backdrop-blur-md">
           {/* Header */}
           <div className="text-center mb-8">
             <div className="w-12 h-12 rounded-xl bg-accent/15 border border-accent/30 flex items-center justify-center mx-auto mb-3 text-accent-light shadow-inner">
@@ -78,12 +78,12 @@ export const Login: React.FC<LoginProps> = ({ onSuccess, onBackToSite, onForgotP
 
           {/* Supabase connection warning if not configured */}
           {!supabaseActive && (
-            <div className="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs">
+            <div className="mb-6 p-4 rounded-xl bg-amber-950/50 border border-amber-800/50 text-xs">
               <div className="flex items-start gap-2.5">
-                <ShieldAlert className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+                <ShieldAlert className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
                 <div className="space-y-1">
-                  <p className="font-semibold text-amber-700">Supabase Not Connected</p>
-                  <p className="text-amber-700/80 leading-relaxed font-mono text-[11px]">
+                  <p className="font-semibold text-amber-300">Supabase Not Connected</p>
+                  <p className="text-amber-300/80 leading-relaxed font-mono text-[11px]">
                     Missing Supabase configuration in `.env`. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
                   </p>
                 </div>
@@ -95,7 +95,7 @@ export const Login: React.FC<LoginProps> = ({ onSuccess, onBackToSite, onForgotP
           {errorMsg && (
             <div
               role="alert"
-              className="mb-6 p-3.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-200 leading-relaxed font-mono flex items-start gap-2.5"
+              className="mb-6 p-3.5 rounded-lg bg-red-950/50 border border-red-800/50 text-xs text-red-200 leading-relaxed font-mono flex items-start gap-2.5"
             >
               <ShieldAlert className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
               <span>{errorMsg}</span>

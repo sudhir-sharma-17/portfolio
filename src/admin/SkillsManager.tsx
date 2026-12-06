@@ -148,7 +148,7 @@ export const SkillsManager: React.FC<SkillsManagerProps> = ({
         {categories.map((cat) => (
           <div
             key={cat.id}
-            className="bg-surface border border-border rounded-xl p-6 flex flex-col justify-between space-y-4"
+            className="card-silver-beam bg-surface border border-border rounded-xl p-6 flex flex-col justify-between space-y-4"
           >
             <div>
               <div className="flex items-start justify-between gap-2 mb-2">
@@ -231,7 +231,7 @@ export const SkillsManager: React.FC<SkillsManagerProps> = ({
       </div>
 
       {/* Add New Category Box */}
-      <div className="bg-surface-subtle border border-dashed border-border rounded-xl p-6 space-y-4 max-w-xl">
+      <div className="card-silver-beam bg-surface-subtle border border-dashed border-border rounded-xl p-6 space-y-4 max-w-xl">
         <h3 className="text-xs font-mono font-semibold text-primary-muted uppercase flex items-center gap-2">
           <Layers className="w-4 h-4 text-accent-light" />
           <span>Add New Skill Category</span>

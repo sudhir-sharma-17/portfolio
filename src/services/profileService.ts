@@ -58,10 +58,18 @@ export const profileService = {
           heroContentOffsetX: cachedProfile?.heroContentOffsetX ?? 0,
           heroContentOffsetY: cachedProfile?.heroContentOffsetY ?? 0,
           heroContentScale: cachedProfile?.heroContentScale ?? 100,
+          heroLinesColor: cachedProfile?.heroLinesColor || '',
+          heroLineColors: cachedProfile?.heroLineColors,
+          showWebAnimation: cachedProfile?.showWebAnimation ?? true,
           resumeUrl: data.resume_url || '',
           github: data.github_url || profileData.github || '',
           linkedin: data.linkedin_url || profileData.linkedin || '',
           status: data.status || profileData.status || '',
+          isAvailable: cachedProfile?.isAvailable ?? true,
+          availabilityNote:
+            cachedProfile?.availabilityNote ??
+            "I'm currently available for freelance work and full-time positions. If you need help with a project, feel free to reach out!",
+          availabilityBadge: cachedProfile?.availabilityBadge,
           aboutEyebrow: cachedProfile?.aboutEyebrow,
           aboutHeading: cachedProfile?.aboutHeading,
           aboutDescription: cachedProfile?.aboutDescription,

@@ -52,10 +52,10 @@ export const Contact: React.FC<ContactProps> = ({ profile, socialLinks }) => {
   const getSocialIcon = (icon: string) => {
     switch (icon.toLowerCase()) {
       case 'whatsapp':
-        return <WhatsAppIcon className="w-4 h-4 text-emerald-600" />;
+        return <WhatsAppIcon className="w-4 h-4 text-emerald-400" />;
       case 'phone':
       case 'call':
-        return <Phone className="w-4 h-4 text-cyan-600" />;
+        return <Phone className="w-4 h-4 text-cyan-400" />;
       case 'github':
         return <Github className="w-4 h-4" />;
       case 'linkedin':
@@ -73,7 +73,7 @@ export const Contact: React.FC<ContactProps> = ({ profile, socialLinks }) => {
       className="pt-6 sm:pt-10 pb-16 sm:pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative scroll-mt-20"
     >
       <ScrollReveal>
-        <div className="relative bg-surface hover:bg-surface-elevated/20 border border-border hover:border-accent/50 rounded-2xl p-6 sm:p-9 lg:p-11 overflow-hidden shadow-2xl transition-all duration-300">
+        <div className="relative card-silver-beam bg-surface border border-border rounded-2xl p-6 sm:p-9 lg:p-11 overflow-hidden shadow-2xl transition-all duration-300">
           {/* Inner technical grid */}
           <div
             className="absolute inset-0 bg-tech-grid mask-radial-faded pointer-events-none opacity-70"
@@ -102,13 +102,14 @@ export const Contact: React.FC<ContactProps> = ({ profile, socialLinks }) => {
             aria-hidden="true"
           />
 
-          <div className="relative max-w-3xl z-10">
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+            <div className="lg:col-span-8 max-w-3xl">
             <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold tracking-[0.18em] text-accent-light uppercase mb-2">
               <MessageSquare className="w-3.5 h-3.5" />
               <span>06 / GET IN TOUCH</span>
             </div>
 
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-primary tracking-tightest uppercase mb-3">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tightest uppercase mb-3 text-gradient-mono">
               LET'S BUILD SOMETHING.
             </h2>
 
@@ -123,40 +124,40 @@ export const Contact: React.FC<ContactProps> = ({ profile, socialLinks }) => {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group relative flex items-center justify-between p-3.5 sm:p-4 rounded-xl bg-emerald-50 hover:bg-emerald-50 border border-emerald-200 hover:border-emerald-500/60 shadow-md shadow-emerald-950/20 transition-all duration-200 active:scale-[0.98]"
+                className="group relative flex items-center justify-between p-3.5 sm:p-4 rounded-xl bg-emerald-950/50 hover:bg-emerald-950/50 border border-emerald-800/50 hover:border-emerald-500/60 shadow-md shadow-emerald-950/20 transition-all duration-200 active:scale-[0.98]"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-600 group-hover:bg-emerald-500/20 group-hover:text-emerald-700 transition-colors flex-shrink-0">
+                  <div className="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 group-hover:bg-emerald-500/20 group-hover:text-emerald-300 transition-colors flex-shrink-0">
                     <WhatsAppIcon className="w-4 h-4" />
                   </div>
                   <div>
-                    <div className="text-[11px] font-mono text-emerald-600 font-semibold uppercase tracking-wider flex items-center gap-1.5">
+                    <div className="text-[11px] font-mono text-emerald-400 font-semibold uppercase tracking-wider flex items-center gap-1.5">
                       <span>WhatsApp Direct</span>
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                     </div>
-                    <div className="text-xs sm:text-sm font-bold text-primary group-hover:text-emerald-700 transition-colors mt-0.5">
+                    <div className="text-xs sm:text-sm font-bold text-primary group-hover:text-emerald-300 transition-colors mt-0.5">
                       Chat on WhatsApp
                     </div>
                   </div>
                 </div>
-                <div className="flex items-center gap-1 text-[11px] font-mono text-emerald-600 group-hover:text-primary transition-colors">
+                <div className="flex items-center gap-1 text-[11px] font-mono text-emerald-400 group-hover:text-primary transition-colors">
                   <span className="hidden sm:inline">Message</span>
                   <ArrowUpRight className="w-3.5 h-3.5 transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                 </div>
               </a>
 
               {/* Phone Direct Call & Copy Card */}
-              <div className="group relative flex items-center justify-between p-3.5 sm:p-4 rounded-xl bg-surface-elevated/80 hover:bg-surface-elevated border border-border hover:border-accent/40 shadow-md transition-all duration-200">
+              <div className="group relative flex items-center justify-between p-3.5 sm:p-4 rounded-xl bg-surface border border-border hover:border-accent/40 shadow-md transition-all duration-200 overflow-hidden">
                 <a
                   href={phoneTelUrl}
                   className="flex items-center gap-3 flex-1 min-w-0"
                   title="Click to Call"
                 >
-                  <div className="w-9 h-9 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-600 group-hover:bg-cyan-500/20 group-hover:text-cyan-700 transition-colors flex-shrink-0">
+                  <div className="w-9 h-9 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 group-hover:bg-cyan-500/20 group-hover:text-cyan-300 transition-colors flex-shrink-0">
                     <PhoneCall className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-[11px] font-mono text-cyan-600 font-semibold uppercase tracking-wider">
+                    <div className="text-[11px] font-mono text-cyan-400 font-semibold uppercase tracking-wider">
                       Direct Phone
                     </div>
                     <div className="text-xs sm:text-sm font-bold text-primary truncate group-hover:text-accent-light transition-colors mt-0.5 font-mono">
@@ -172,7 +173,7 @@ export const Contact: React.FC<ContactProps> = ({ profile, socialLinks }) => {
                   className="p-1.5 rounded-md bg-surface border border-border hover:border-accent/40 text-primary-dim hover:text-primary transition-colors active:scale-95 ml-2 flex-shrink-0"
                 >
                   {copiedPhone ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    <Check className="w-3.5 h-3.5 text-emerald-400" />
                   ) : (
                     <Copy className="w-3.5 h-3.5" />
                   )}
@@ -198,8 +199,8 @@ export const Contact: React.FC<ContactProps> = ({ profile, socialLinks }) => {
               >
                 {copiedEmail ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
-                    <span className="text-emerald-600 font-mono">EMAIL COPIED!</span>
+                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    <span className="text-emerald-400 font-mono">EMAIL COPIED!</span>
                   </>
                 ) : (
                   <>
@@ -222,7 +223,7 @@ export const Contact: React.FC<ContactProps> = ({ profile, socialLinks }) => {
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between p-3 rounded-xl bg-surface-elevated/70 hover:bg-surface-elevated border border-border hover:border-accent/40 transition-all duration-150 group shadow-sm hover:shadow-md"
+                    className="flex items-center justify-between p-3 rounded-xl bg-surface border border-border hover:border-accent/40 transition-all duration-150 group shadow-sm hover:shadow-md overflow-hidden"
                   >
                     <div className="flex items-center gap-2.5">
                       <div className="text-primary-dim group-hover:text-accent-light transition-colors">
@@ -242,6 +243,35 @@ export const Contact: React.FC<ContactProps> = ({ profile, socialLinks }) => {
                     <ArrowUpRight className="w-3.5 h-3.5 text-primary-dim group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
                   </a>
                 ))}
+              </div>
+            </div>
+            </div>
+
+            {/* Right Column: Availability Box */}
+            <div className="lg:col-span-4">
+              <div className="rounded-xl bg-[#0D0D0F] border border-border p-5 sm:p-6 space-y-4">
+                <h3 className="text-base sm:text-lg font-bold text-primary tracking-tight">
+                  Availability
+                </h3>
+                <p className="text-xs sm:text-sm text-primary-muted leading-relaxed">
+                  {profile.availabilityNote ||
+                    "I'm currently available for freelance work and full-time positions. If you need help with a project, feel free to reach out!"}
+                </p>
+                <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-lg bg-[#1A1A1E] border border-border text-xs font-semibold text-primary">
+                  <span
+                    className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${
+                      (profile.isAvailable ?? true)
+                        ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.65)]'
+                        : 'bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.55)]'
+                    }`}
+                  />
+                  <span>
+                    {profile.availabilityBadge?.trim() ||
+                      ((profile.isAvailable ?? true)
+                        ? 'Open to opportunities'
+                        : 'Currently unavailable')}
+                  </span>
+                </div>
               </div>
             </div>
           </div>

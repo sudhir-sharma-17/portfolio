@@ -46,21 +46,21 @@ export const About: React.FC<AboutProps> = ({ profile }) => {
     },
     {
       icon: (
-        <Code2 className="w-4 h-4 text-cyan-600 group-hover:-rotate-12 group-hover:scale-110 transition-transform duration-300" />
+        <Code2 className="w-4 h-4 text-cyan-400 group-hover:-rotate-12 group-hover:scale-110 transition-transform duration-300" />
       ),
-      badgeColor: 'border-cyan-200 bg-cyan-50 text-cyan-600',
-      pillClass: 'text-cyan-600 bg-cyan-50 group-hover:bg-cyan-50 border-cyan-200',
+      badgeColor: 'border-cyan-800/50 bg-cyan-950/50 text-cyan-400',
+      pillClass: 'text-cyan-400 bg-cyan-950/50 group-hover:bg-cyan-950/50 border-cyan-800/50',
       dotClass: 'bg-cyan-400',
-      arrowClass: 'text-cyan-600/80',
+      arrowClass: 'text-cyan-400/80',
     },
     {
       icon: (
-        <Cpu className="w-4 h-4 text-purple-600 group-hover:rotate-6 group-hover:scale-110 transition-transform duration-300" />
+        <Cpu className="w-4 h-4 text-purple-400 group-hover:rotate-6 group-hover:scale-110 transition-transform duration-300" />
       ),
-      badgeColor: 'border-purple-200 bg-purple-50 text-purple-600',
-      pillClass: 'text-purple-600 bg-purple-50 group-hover:bg-purple-50 border-purple-200',
+      badgeColor: 'border-purple-800/50 bg-purple-950/50 text-purple-400',
+      pillClass: 'text-purple-400 bg-purple-950/50 group-hover:bg-purple-950/50 border-purple-800/50',
       dotClass: 'bg-purple-400',
-      arrowClass: 'text-purple-600/80',
+      arrowClass: 'text-purple-400/80',
     },
   ];
 
@@ -98,7 +98,7 @@ export const About: React.FC<AboutProps> = ({ profile }) => {
             <span>{profile.aboutEyebrow || '02 / ABOUT ME'}</span>
           </div>
 
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-primary tracking-tightest uppercase">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tightest uppercase text-gradient-mono">
             {profile.aboutHeading || 'A LITTLE ABOUT ME'}
           </h2>
 
@@ -118,7 +118,7 @@ export const About: React.FC<AboutProps> = ({ profile }) => {
               <span>Location: <span className="text-primary">{profile.location}</span></span>
             </div>
             <div className="flex items-center gap-1.5">
-              <Zap className="w-3.5 h-3.5 text-emerald-600" />
+              <Zap className="w-3.5 h-3.5 text-emerald-400" />
               <span>Open for: <span className="text-primary">{profile.aboutOpenFor || 'Full-Time & High-Impact Roles'}</span></span>
             </div>
           </div>
@@ -157,7 +157,7 @@ export const About: React.FC<AboutProps> = ({ profile }) => {
                   ? {}
                   : { y: -4, transition: { duration: 0.2, ease: 'easeOut' } }
               }
-              className="bg-surface hover:bg-surface-elevated/40 border border-border hover:border-accent/50 rounded-xl p-6 transition-all duration-300 group shadow-md hover:shadow-xl shadow-black/10 relative overflow-hidden"
+              className="card-silver-beam bg-surface border border-border rounded-xl p-6 transition-all duration-300 group shadow-md hover:shadow-xl shadow-black/10 relative overflow-hidden"
             >
               {/* Subtle top edge glow */}
               <div

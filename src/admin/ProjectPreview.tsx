@@ -38,8 +38,8 @@ export const ProjectPreview: React.FC<ProjectPreviewProps> = ({
           <span
             className={`px-2.5 py-0.5 rounded text-[10px] font-mono font-semibold uppercase ${
               isDraft
-                ? 'bg-amber-50 border border-amber-200 text-amber-700'
-                : 'bg-emerald-50 border border-emerald-200 text-emerald-700'
+                ? 'bg-amber-950/50 border border-amber-800/50 text-amber-300'
+                : 'bg-emerald-950/50 border border-emerald-800/50 text-emerald-300'
             }`}
           >
             {isDraft ? '○ Draft Project' : '● Published Project'}

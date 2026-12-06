@@ -49,7 +49,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
     setIsDirty(JSON.stringify(profile) !== initialSnapshot);
   }, [profile, initialSnapshot]);
 
-  const handleChange = (field: keyof Profile, value: string | number) => {
+  const handleChange = (field: keyof Profile, value: string | number | boolean) => {
     setProfile((prev) => ({ ...prev, [field]: value }));
     if (fieldErrors[field]) {
       setFieldErrors((prev) => ({ ...prev, [field]: '' }));
@@ -318,7 +318,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Core Identity Grid */}
-        <div className="bg-surface border border-border rounded-xl p-6 space-y-6">
+        <div className="card-silver-beam bg-surface border border-border rounded-xl p-6 space-y-6">
           <h3 className="text-xs font-mono font-semibold tracking-widest text-accent-light uppercase">
             01 / PERSONAL IDENTITY &amp; HERO
           </h3>
@@ -405,7 +405,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                       }}
                       disabled={arr.length <= 1}
                       title="Remove sentence"
-                      className="p-2 rounded-lg bg-surface border border-border text-primary-dim hover:text-rose-600 disabled:opacity-30 transition-colors"
+                      className="p-2 rounded-lg bg-surface border border-border text-primary-dim hover:text-rose-400 disabled:opacity-30 transition-colors"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -550,11 +550,74 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                 className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-primary text-sm font-sans"
               />
             </div>
+
+            <div className="md:col-span-2 p-4 rounded-xl bg-[#0D0D0F] border border-border space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div className="text-xs font-mono font-semibold text-primary uppercase tracking-wider">
+                    Contact Section Availability Box
+                  </div>
+                  <div className="text-[11px] text-primary-dim mt-0.5">
+                    Toggle your live availability status and customize the note shown in the Contact section.
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleChange('isAvailable', !(profile.isAvailable ?? true))}
+                  className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-mono font-semibold transition-colors ${
+                    (profile.isAvailable ?? true)
+                      ? 'bg-emerald-950/50 border-emerald-700/60 text-emerald-300'
+                      : 'bg-zinc-900 border-border text-zinc-400'
+                  }`}
+                >
+                  <span
+                    className={`w-2 h-2 rounded-full ${
+                      (profile.isAvailable ?? true) ? 'bg-emerald-400' : 'bg-amber-400'
+                    }`}
+                  />
+                  <span>{(profile.isAvailable ?? true) ? 'AVAILABLE (ON)' : 'UNAVAILABLE (OFF)'}</span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[11px] font-mono text-primary-muted mb-1.5 uppercase">
+                    Status Pill Text
+                  </label>
+                  <input
+                    type="text"
+                    value={profile.availabilityBadge ?? ''}
+                    onChange={(e) => handleChange('availabilityBadge', e.target.value)}
+                    placeholder={
+                      (profile.isAvailable ?? true)
+                        ? 'Open to opportunities'
+                        : 'Currently unavailable'
+                    }
+                    className="w-full px-3 py-2 rounded-lg bg-surface-elevated border border-border focus:border-accent text-primary text-xs font-sans"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-mono text-primary-muted mb-1.5 uppercase">
+                    Availability Note
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={
+                      profile.availabilityNote ??
+                      "I'm currently available for freelance work and full-time positions. If you need help with a project, feel free to reach out!"
+                    }
+                    onChange={(e) => handleChange('availabilityNote', e.target.value)}
+                    placeholder="I'm currently available for freelance work and full-time positions..."
+                    className="w-full px-3 py-2 rounded-lg bg-surface-elevated border border-border focus:border-accent text-primary text-xs font-sans resize-none"
+                  />
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
         {/* Media & Documents (Supabase Storage) */}
-        <div className="bg-surface border border-border rounded-xl p-6 space-y-6">
+        <div className="card-silver-beam bg-surface border border-border rounded-xl p-6 space-y-6">
           <h3 className="text-xs font-mono font-semibold tracking-widest text-accent-light uppercase">
             02 / MEDIA ASSETS &amp; RESUME (SUPABASE STORAGE)
           </h3>
@@ -596,7 +659,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                       <button
                         type="button"
                         onClick={handleRemoveAvatar}
-                        className="px-2.5 py-1.5 rounded bg-red-50 hover:bg-red-50 border border-red-200 text-red-400 text-xs font-mono transition-colors"
+                        className="px-2.5 py-1.5 rounded bg-red-950/50 hover:bg-red-950/50 border border-red-800/50 text-red-400 text-xs font-mono transition-colors"
                       >
                         Remove
                       </button>
@@ -665,7 +728,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                         <button
                           type="button"
                           onClick={handleRemoveHeroImage}
-                          className="px-2.5 py-1.5 rounded bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 text-xs font-mono transition-colors"
+                          className="px-2.5 py-1.5 rounded bg-red-950/50 hover:bg-red-900/50 border border-red-800/50 text-red-600 text-xs font-mono transition-colors"
                         >
                           Remove
                         </button>
@@ -896,7 +959,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                       <button
                         type="button"
                         onClick={handleRemoveResume}
-                        className="px-2.5 py-1.5 rounded bg-red-50 hover:bg-red-50 border border-red-200 text-red-400 text-xs font-mono transition-colors"
+                        className="px-2.5 py-1.5 rounded bg-red-950/50 hover:bg-red-950/50 border border-red-800/50 text-red-400 text-xs font-mono transition-colors"
                       >
                         Remove
                       </button>
@@ -917,7 +980,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
         </div>
 
         {/* Contact & Social Handles */}
-        <div className="bg-surface border border-border rounded-xl p-6 space-y-6">
+        <div className="card-silver-beam bg-surface border border-border rounded-xl p-6 space-y-6">
           <h3 className="text-xs font-mono font-semibold tracking-widest text-accent-light uppercase">
             03 / CONTACT &amp; ONLINE PROFILES
           </h3>
@@ -971,7 +1034,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                 WhatsApp Number / Link
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-emerald-600">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-emerald-400">
                   <MessageCircle className="w-4 h-4" />
                 </div>
                 <input
@@ -1037,7 +1100,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
         </div>
 
         {/* 04 / About Me Section Editor */}
-        <div className="bg-surface border border-border rounded-xl p-6 space-y-6">
+        <div className="card-silver-beam bg-surface border border-border rounded-xl p-6 space-y-6">
           <h3 className="text-xs font-mono font-semibold tracking-widest text-accent-light uppercase">
             04 / ABOUT ME SECTION
           </h3>

@@ -25,7 +25,7 @@ export const SelectedWork: React.FC<SelectedWorkProps> = ({ projects, onSelectPr
     <section id="work" className="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative">
       {/* Subtle Restrained Ambient Transition Light */}
       <div
-        className="absolute top-0 left-1/2 -translate-x-1/2 w-[650px] h-[280px] bg-accent/5 rounded-full blur-[140px] pointer-events-none"
+        className="absolute top-0 left-1/2 -translate-x-1/2 w-[650px] h-[280px] bg-white/[0.025] rounded-full blur-[140px] pointer-events-none"
         aria-hidden="true"
       />
 
@@ -35,7 +35,7 @@ export const SelectedWork: React.FC<SelectedWorkProps> = ({ projects, onSelectPr
           <Sparkles className="w-3.5 h-3.5" />
           <span>01 / SELECTED WORK</span>
         </div>
-        <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-primary tracking-tightest uppercase">
+        <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tightest uppercase text-gradient-mono">
           SELECTED WORK
         </h2>
         <p className="mt-3 text-sm sm:text-base text-primary-muted max-w-xl font-normal leading-relaxed">

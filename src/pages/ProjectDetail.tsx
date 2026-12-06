@@ -210,7 +210,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
           {project.approach && (
             <section className="bg-surface border border-border rounded-xl p-6 sm:p-8 flex flex-col justify-between shadow-sm">
               <div>
-                <div className="text-xs font-mono font-semibold tracking-[0.18em] text-emerald-600 uppercase mb-2">
+                <div className="text-xs font-mono font-semibold tracking-[0.18em] text-emerald-400 uppercase mb-2">
                   03 / METHODOLOGY
                 </div>
                 <h2 className="text-xl sm:text-2xl font-bold text-primary mb-4">The Approach</h2>
@@ -259,7 +259,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
       {/* 7. Key Results & Outcomes (Only shown if populated) */}
       {keyOutcomes.length > 0 && (
         <ScrollReveal className="mb-16">
-          <div className="flex items-center gap-2 text-xs font-mono font-semibold tracking-[0.18em] text-emerald-600 uppercase mb-2.5">
+          <div className="flex items-center gap-2 text-xs font-mono font-semibold tracking-[0.18em] text-emerald-400 uppercase mb-2.5">
             <CheckCircle2 className="w-3.5 h-3.5" />
             <span>05 / IMPACT</span>
           </div>
@@ -270,7 +270,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
                 key={i}
                 className="bg-surface border border-border hover:border-emerald-500/40 p-6 rounded-xl transition-colors"
               >
-                <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 mb-4">
+                <div className="w-8 h-8 rounded-lg bg-emerald-950/50 border border-emerald-800/50 flex items-center justify-center text-emerald-400 mb-4">
                   <CheckCircle2 className="w-4 h-4" />
                 </div>
                 <p className="text-sm text-primary-muted leading-relaxed">

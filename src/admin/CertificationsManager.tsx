@@ -172,7 +172,7 @@ export const CertificationsManager: React.FC<CertificationsManagerProps> = ({
 
       {/* Editor Card / Form */}
       {editingItem && (
-        <form onSubmit={handleSave} className="bg-surface border border-accent/40 rounded-xl p-6 space-y-6 animate-in fade-in duration-150">
+        <form onSubmit={handleSave} className="card-silver-beam bg-surface border border-accent/40 rounded-xl p-6 space-y-6 animate-in fade-in duration-150">
           <div className="flex items-center justify-between border-b border-border pb-4">
             <h3 className="text-sm font-extrabold text-primary uppercase tracking-wider">
               {isCreating ? 'Add Certification' : `Edit: ${editingItem.name}`}
@@ -438,11 +438,11 @@ export const CertificationsManager: React.FC<CertificationsManagerProps> = ({
           certifications.map((cert) => (
             <div
               key={cert.id}
-              className="bg-surface border border-border rounded-xl p-6 flex flex-col justify-between hover:border-accent/40 transition-colors space-y-4"
+              className="card-silver-beam bg-surface border border-border rounded-xl p-6 flex flex-col justify-between transition-colors space-y-4"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-emerald-600 uppercase">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-emerald-400 uppercase">
                     <ShieldCheck className="w-3.5 h-3.5" />
                     <span>{cert.issuer}</span>
                   </span>
@@ -499,7 +499,7 @@ export const CertificationsManager: React.FC<CertificationsManagerProps> = ({
                     </a>
                   )}
                   {cert.featured && (
-                    <span className="p-1 rounded text-amber-700" title="Featured on website">
+                    <span className="p-1 rounded text-amber-300" title="Featured on website">
                       <Star className="w-3.5 h-3.5 fill-amber-300" />
                     </span>
                   )}
@@ -520,7 +520,7 @@ export const CertificationsManager: React.FC<CertificationsManagerProps> = ({
                   </button>
                   <button
                     onClick={() => setDeletingId(cert.id)}
-                    className="p-1.5 rounded bg-red-50 hover:bg-red-50 text-red-400 transition-colors"
+                    className="p-1.5 rounded bg-red-950/50 hover:bg-red-950/50 text-red-400 transition-colors"
                     title="Delete Certification"
                     aria-label={`Delete ${cert.name}`}
                   >

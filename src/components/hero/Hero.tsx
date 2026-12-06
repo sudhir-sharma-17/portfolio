@@ -53,6 +53,36 @@ const POSITION_CLASSES = [
 
 const DELAYS = [0.10, 0.18, 0.26, 0.34, 0.42];
 
+const toHexColor = (color: string): string => {
+  const trimmed = color.trim();
+  if (/^#[0-9a-fA-F]{6}$/.test(trimmed)) return trimmed;
+  const match = trimmed.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+  if (match) {
+    const r = Math.min(255, Math.max(0, Number(match[1]))).toString(16).padStart(2, '0');
+    const g = Math.min(255, Math.max(0, Number(match[2]))).toString(16).padStart(2, '0');
+    const b = Math.min(255, Math.max(0, Number(match[3]))).toString(16).padStart(2, '0');
+    return `#${r}${g}${b}`;
+  }
+  return '#6366F1';
+};
+
+const getAlphaFromColor = (color: string): number => {
+  const match = color.trim().match(/rgba\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*([0-9.]+)\s*\)/i);
+  if (match) {
+    const a = Number(match[1]);
+    return Number.isFinite(a) ? Math.min(1, Math.max(0, a)) : 1;
+  }
+  return 1;
+};
+
+const hexAndAlphaToRgba = (hex: string, alpha: number): string => {
+  const clean = toHexColor(hex);
+  const r = parseInt(clean.slice(1, 3), 16);
+  const g = parseInt(clean.slice(3, 5), 16);
+  const b = parseInt(clean.slice(5, 7), 16);
+  return `rgba(${r}, ${g}, ${b}, ${Number(alpha.toFixed(2))})`;
+};
+
 export const Hero: React.FC<HeroProps> = ({
   profile,
   modules,
@@ -67,9 +97,17 @@ export const Hero: React.FC<HeroProps> = ({
   const [savingLayout, setSavingLayout] = React.useState(false);
   const [isEditorCollapsed, setIsEditorCollapsed] = React.useState(false);
   const [activeControl, setActiveControl] = React.useState<
-    null | 'heroImageSize' | 'heroImageFade' | 'heroImageOffsetX' | 'heroImageOffsetY' | 'heroContentOffsetX' | 'heroContentOffsetY' | 'heroContentScale'
+    null | 'heroImageSize' | 'heroImageFade' | 'heroImageOffsetX' | 'heroImageOffsetY' | 'heroContentOffsetX' | 'heroContentOffsetY' | 'heroContentScale' | 'heroLinesColor'
   >(null);
   const activeAnimKey = `hero-cycle-${heroKey}`;
+  const lc = profile?.heroLinesColor?.trim() || '';
+  const lineColors = {
+    leftPrimary: profile?.heroLineColors?.leftPrimary || lc || '#6366F1',
+    leftSecondary: profile?.heroLineColors?.leftSecondary || lc || '#10B981',
+    rightPrimary: profile?.heroLineColors?.rightPrimary || lc || '#0EA5E9',
+    rightSecondary: profile?.heroLineColors?.rightSecondary || lc || '#8B5CF6',
+    bridges: profile?.heroLineColors?.bridges || lc || '#10B981',
+  };
 
   // Typewriter + backspace cycling effect for Hero headline
   const primaryHeadline = profile?.headline || 'AI & Software Developer';
@@ -140,6 +178,9 @@ export const Hero: React.FC<HeroProps> = ({
       heroContentOffsetX: 0,
       heroContentOffsetY: 0,
       heroContentScale: 100,
+      heroLinesColor: '',
+      heroLineColors: undefined,
+      showWebAnimation: true,
     });
   };
 
@@ -201,15 +242,6 @@ export const Hero: React.FC<HeroProps> = ({
       {/* 1. FULL-WIDTH TECHNICAL BACKGROUND & AMBIENT ATMOSPHERE                   */}
       {/* ========================================================================= */}
 
-      {/* Technical Grid Overlay across the Full Viewport */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 0.8 }}
-        transition={{ duration: 0.8, ease: 'easeOut' }}
-        className="absolute inset-0 bg-tech-grid pointer-events-none"
-        aria-hidden="true"
-      />
-
       {/* Central Ambient Radial Glow (Clean backdrop contrast for hero text) */}
       <motion.div
         initial={{ opacity: 0, scale: 0.94 }}
@@ -218,27 +250,27 @@ export const Hero: React.FC<HeroProps> = ({
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] sm:w-[900px] h-[500px] rounded-full blur-[140px] pointer-events-none animate-ambient-1"
         style={{
           background:
-            'radial-gradient(ellipse at center, rgba(255, 255, 255, 0.55) 0%, rgba(226, 232, 240, 0.2) 45%, transparent 75%)',
+            'radial-gradient(ellipse at center, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.01) 45%, transparent 75%)',
         }}
         aria-hidden="true"
       />
 
-      {/* Left Flank Ambient Mist Depth */}
+      {/* Left Flank Ambient Subtle Depth */}
       <div
         className="absolute top-1/3 -left-[10%] w-[550px] h-[550px] rounded-full blur-[150px] pointer-events-none animate-ambient-2"
         style={{
           background:
-            'radial-gradient(circle, rgba(148, 163, 184, 0.14) 0%, rgba(203, 213, 225, 0.04) 50%, transparent 75%)',
+            'radial-gradient(circle, rgba(255, 255, 255, 0.025) 0%, transparent 70%)',
         }}
         aria-hidden="true"
       />
 
-      {/* Right Flank Ambient Mist Depth */}
+      {/* Right Flank Ambient Subtle Depth */}
       <div
         className="absolute top-1/3 -right-[10%] w-[550px] h-[550px] rounded-full blur-[150px] pointer-events-none animate-ambient-3"
         style={{
           background:
-            'radial-gradient(circle, rgba(42, 140, 130, 0.08) 0%, rgba(148, 163, 184, 0.04) 50%, transparent 75%)',
+            'radial-gradient(circle, rgba(255, 255, 255, 0.025) 0%, transparent 70%)',
         }}
         aria-hidden="true"
       />
@@ -267,27 +299,27 @@ export const Hero: React.FC<HeroProps> = ({
           {/* ===================================================================== */}
           <defs>
             <linearGradient id="grad-indigo-blue" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#6366F1" stopOpacity="0.85" />
-              <stop offset="100%" stopColor="#4F46E5" stopOpacity="0.6" />
+              <stop offset="0%" stopColor={lineColors.leftPrimary} stopOpacity="0.9" />
+              <stop offset="100%" stopColor={lineColors.leftPrimary} stopOpacity="0.55" />
             </linearGradient>
             <linearGradient id="grad-cyan-teal" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#0EA5E9" stopOpacity="0.85" />
-              <stop offset="100%" stopColor="#10B981" stopOpacity="0.6" />
+              <stop offset="0%" stopColor={lineColors.rightPrimary} stopOpacity="0.9" />
+              <stop offset="100%" stopColor={lineColors.rightPrimary} stopOpacity="0.55" />
             </linearGradient>
             <linearGradient id="grad-purple-cyan" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#8B5CF6" stopOpacity="0.8" />
-              <stop offset="100%" stopColor="#0EA5E9" stopOpacity="0.55" />
+              <stop offset="0%" stopColor={lineColors.rightSecondary} stopOpacity="0.85" />
+              <stop offset="100%" stopColor={lineColors.rightPrimary} stopOpacity="0.55" />
             </linearGradient>
             <linearGradient id="grad-top-fade-center" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#6366F1" stopOpacity="0.7" />
-              <stop offset="10%" stopColor="#6366F1" stopOpacity="0.5" />
-              <stop offset="25%" stopColor="#818CF8" stopOpacity="0.25" />
-              <stop offset="40%" stopColor="#5E6AD2" stopOpacity="0.08" />
-              <stop offset="50%" stopColor="#5E6AD2" stopOpacity="0.05" />
-              <stop offset="60%" stopColor="#0EA5E9" stopOpacity="0.08" />
-              <stop offset="75%" stopColor="#0EA5E9" stopOpacity="0.25" />
-              <stop offset="90%" stopColor="#0EA5E9" stopOpacity="0.5" />
-              <stop offset="100%" stopColor="#0EA5E9" stopOpacity="0.7" />
+              <stop offset="0%" stopColor={lineColors.bridges} stopOpacity="0.75" />
+              <stop offset="10%" stopColor={lineColors.bridges} stopOpacity="0.5" />
+              <stop offset="25%" stopColor={lineColors.bridges} stopOpacity="0.25" />
+              <stop offset="40%" stopColor={lineColors.bridges} stopOpacity="0.08" />
+              <stop offset="50%" stopColor={lineColors.bridges} stopOpacity="0.05" />
+              <stop offset="60%" stopColor={lineColors.bridges} stopOpacity="0.08" />
+              <stop offset="75%" stopColor={lineColors.bridges} stopOpacity="0.25" />
+              <stop offset="90%" stopColor={lineColors.bridges} stopOpacity="0.5" />
+              <stop offset="100%" stopColor={lineColors.bridges} stopOpacity="0.75" />
             </linearGradient>
             <filter id="glow-light" x="-20%" y="-20%" width="140%" height="140%">
               <feGaussianBlur stdDeviation="3" result="blur" />
@@ -332,7 +364,8 @@ export const Hero: React.FC<HeroProps> = ({
             {/* Left Secondary Bus (Parallel High-Throughput Track) */}
             <path
               d="M 230,240 L 230,360 L 170,420 L 170,560 L 230,620 L 230,680"
-              stroke="rgba(16, 185, 129, 0.5)"
+              stroke={lineColors.leftSecondary}
+              strokeOpacity="0.6"
               strokeWidth="1.2"
               strokeDasharray="5 5"
               className="animate-dash-flow-slow"
@@ -342,7 +375,8 @@ export const Hero: React.FC<HeroProps> = ({
             {/* Inward Branch toward central core badge */}
             <path
               d="M 170,420 L 280,420 L 330,370 L 480,370"
-              stroke="rgba(99, 102, 241, 0.45)"
+              stroke={lineColors.leftSecondary}
+              strokeOpacity="0.55"
               strokeWidth="1.2"
               strokeDasharray="6 6"
               className="animate-dash-flow"
@@ -350,22 +384,22 @@ export const Hero: React.FC<HeroProps> = ({
             />
 
             {/* Left Circuit Hardware Via Pins & Logic Nodes */}
-            <circle cx="180" cy="240" r="3.5" fill="#6366F1" />
-            <circle cx="180" cy="240" r="6.5" fill="none" stroke="#6366F1" strokeWidth="1" opacity="0.65" />
+            <circle cx="180" cy="240" r="3.5" fill={lineColors.leftPrimary} />
+            <circle cx="180" cy="240" r="6.5" fill="none" stroke={lineColors.leftPrimary} strokeWidth="1" opacity="0.65" />
             
-            <circle cx="120" cy="440" r="3" fill="#6366F1" />
-            <circle cx="120" cy="540" r="3" fill="#10B981" />
+            <circle cx="120" cy="440" r="3" fill={lineColors.leftPrimary} />
+            <circle cx="120" cy="540" r="3" fill={lineColors.leftSecondary} />
             
-            <circle cx="180" cy="680" r="3.5" fill="#10B981" />
-            <circle cx="180" cy="680" r="6.5" fill="none" stroke="#10B981" strokeWidth="1" opacity="0.65" />
+            <circle cx="180" cy="680" r="3.5" fill={lineColors.leftSecondary} />
+            <circle cx="180" cy="680" r="6.5" fill="none" stroke={lineColors.leftSecondary} strokeWidth="1" opacity="0.65" />
 
-            <circle cx="480" cy="370" r="2.5" fill="#6366F1" />
+            <circle cx="480" cy="370" r="2.5" fill={lineColors.leftSecondary} />
 
             {/* Left Telemetry Labels */}
-            <text x="65" y="444" fill="rgba(79, 70, 229, 0.75)" fontSize="9" fontFamily="monospace">
+            <text x="65" y="444" fill={lineColors.leftPrimary} opacity="0.85" fontSize="9" fontFamily="monospace">
               [BUS.01_ML]
             </text>
-            <text x="65" y="544" fill="rgba(5, 150, 105, 0.75)" fontSize="9" fontFamily="monospace">
+            <text x="65" y="544" fill={lineColors.leftSecondary} opacity="0.85" fontSize="9" fontFamily="monospace">
               [BUS.04_MCU]
             </text>
           </g>
@@ -387,7 +421,8 @@ export const Hero: React.FC<HeroProps> = ({
             {/* Right Inner Bus Interconnecting NLP & Core */}
             <path
               d="M 1200,240 L 1200,360 L 1260,420 L 1260,550 L 1200,610 L 1200,680"
-              stroke="rgba(139, 92, 246, 0.5)"
+              stroke={lineColors.rightSecondary}
+              strokeOpacity="0.6"
               strokeWidth="1.3"
               strokeDasharray="6 6"
               className="animate-dash-flow"
@@ -397,7 +432,8 @@ export const Hero: React.FC<HeroProps> = ({
             {/* Inward Branch connecting right bus toward central buttons */}
             <path
               d="M 1260,420 L 1150,420 L 1100,470 L 960,470"
-              stroke="rgba(14, 165, 233, 0.45)"
+              stroke={lineColors.rightSecondary}
+              strokeOpacity="0.55"
               strokeWidth="1.2"
               strokeDasharray="6 6"
               className="animate-dash-flow"
@@ -405,23 +441,23 @@ export const Hero: React.FC<HeroProps> = ({
             />
 
             {/* Right Via Pins & Data Points */}
-            <circle cx="1260" cy="240" r="3.5" fill="#0EA5E9" />
-            <circle cx="1260" cy="240" r="6.5" fill="none" stroke="#0EA5E9" strokeWidth="1" opacity="0.65" />
+            <circle cx="1260" cy="240" r="3.5" fill={lineColors.rightPrimary} />
+            <circle cx="1260" cy="240" r="6.5" fill="none" stroke={lineColors.rightPrimary} strokeWidth="1" opacity="0.65" />
 
-            <circle cx="1320" cy="400" r="3" fill="#0EA5E9" />
-            <circle cx="1260" cy="420" r="3.5" fill="#8B5CF6" />
-            <circle cx="1320" cy="520" r="3" fill="#6366F1" />
+            <circle cx="1320" cy="400" r="3" fill={lineColors.rightPrimary} />
+            <circle cx="1260" cy="420" r="3.5" fill={lineColors.rightSecondary} />
+            <circle cx="1320" cy="520" r="3" fill={lineColors.rightPrimary} />
 
-            <circle cx="1260" cy="680" r="3.5" fill="#6366F1" />
-            <circle cx="1260" cy="680" r="6.5" fill="none" stroke="#6366F1" strokeWidth="1" opacity="0.65" />
+            <circle cx="1260" cy="680" r="3.5" fill={lineColors.rightPrimary} />
+            <circle cx="1260" cy="680" r="6.5" fill="none" stroke={lineColors.rightPrimary} strokeWidth="1" opacity="0.65" />
 
-            <circle cx="960" cy="470" r="2.5" fill="#0EA5E9" />
+            <circle cx="960" cy="470" r="2.5" fill={lineColors.rightSecondary} />
 
             {/* Right Telemetry Labels */}
-            <text x="1335" y="404" fill="rgba(2, 132, 199, 0.75)" fontSize="9" fontFamily="monospace">
+            <text x="1335" y="404" fill={lineColors.rightPrimary} opacity="0.85" fontSize="9" fontFamily="monospace">
               [BUS.02_DATA]
             </text>
-            <text x="1335" y="524" fill="rgba(79, 70, 229, 0.75)" fontSize="9" fontFamily="monospace">
+            <text x="1335" y="524" fill={lineColors.rightSecondary} opacity="0.85" fontSize="9" fontFamily="monospace">
               [BUS.05_DSP]
             </text>
           </g>
@@ -440,10 +476,11 @@ export const Hero: React.FC<HeroProps> = ({
               fill="none"
             />
 
-            {/* Bottom Clean Bridge (Green emerald runner behind scroll indicator) */}
+            {/* Bottom Clean Bridge (runner behind scroll indicator) */}
             <path
               d="M 230,680 L 350,760 L 1090,760 L 1200,680"
-              stroke="rgba(16, 185, 129, 0.5)"
+              stroke={lineColors.bridges}
+              strokeOpacity="0.55"
               strokeWidth="1.3"
               strokeDasharray="6 6"
               className="animate-dash-flow-slow"
@@ -454,22 +491,22 @@ export const Hero: React.FC<HeroProps> = ({
           {/* ===================================================================== */}
           {/* 5. FLOWING DATA PACKETS & ENERGY PULSES                               */}
           {/* ===================================================================== */}
-          <circle cx="180" cy="240" r="3" fill="#6366F1">
+          <circle cx="180" cy="240" r="3" fill={lineColors.leftPrimary}>
             <animate attributeName="opacity" values="0.3;1;0.3" dur="2s" repeatCount="indefinite" />
           </circle>
-          <circle cx="120" cy="440" r="2.5" fill="#0EA5E9">
+          <circle cx="120" cy="440" r="2.5" fill={lineColors.leftSecondary}>
             <animate attributeName="opacity" values="1;0.4;1" dur="1.7s" repeatCount="indefinite" />
           </circle>
-          <circle cx="1260" cy="240" r="3" fill="#0EA5E9">
+          <circle cx="1260" cy="240" r="3" fill={lineColors.rightPrimary}>
             <animate attributeName="opacity" values="0.3;1;0.3" dur="2.1s" repeatCount="indefinite" />
           </circle>
-          <circle cx="1320" cy="520" r="2.5" fill="#8B5CF6">
+          <circle cx="1320" cy="520" r="2.5" fill={lineColors.rightSecondary}>
             <animate attributeName="opacity" values="1;0.4;1" dur="1.9s" repeatCount="indefinite" />
           </circle>
-          <circle cx="180" cy="680" r="3" fill="#10B981">
+          <circle cx="180" cy="680" r="3" fill={lineColors.bridges}>
             <animate attributeName="opacity" values="0.4;1;0.4" dur="2.3s" repeatCount="indefinite" />
           </circle>
-          <circle cx="1260" cy="680" r="3" fill="#6366F1">
+          <circle cx="1260" cy="680" r="3" fill={lineColors.rightPrimary}>
             <animate attributeName="opacity" values="1;0.3;1" dur="2s" repeatCount="indefinite" />
           </circle>
         </svg>
@@ -494,51 +531,54 @@ export const Hero: React.FC<HeroProps> = ({
               className={`absolute ${domain.positionClass} max-w-[195px] lg:max-w-[220px] pointer-events-auto group`}
             >
               <div
-                className="relative rounded-xl p-[1px] overflow-hidden transition-all duration-300 shadow-md shadow-black/10 hover:shadow-lg hover:-translate-y-0.5"
+                className="relative rounded-xl p-[1px] overflow-hidden transition-all duration-300 shadow-lg shadow-black/50 hover:shadow-xl hover:-translate-y-0.5"
                 style={{
-                  backgroundColor: `${domain.accentColor}40`,
-                  boxShadow: `0 0 12px ${domain.accentColor}22`,
+                  backgroundColor: `${domain.accentColor}28`,
+                  boxShadow: `0 0 8px ${domain.accentColor}12`,
                 }}
               >
-                {/* Sleek rotating border light - 1px thin, sharp, and bright */}
+                {/* Sleek rotating border light - 1px thin, sharp, and glowing */}
                 <div
-                  className="absolute top-1/2 left-1/2 w-[350%] h-[350%] pointer-events-none animate-border-beam"
+                  className="absolute top-1/2 left-1/2 w-[350%] h-[350%] pointer-events-none animate-border-beam opacity-95"
                   style={{
-                    background: `conic-gradient(from 0deg at 50% 50%, transparent 0deg, transparent 72deg, ${domain.accentColor} 84deg, #FFFFFF 90deg, ${domain.accentColor} 96deg, transparent 108deg, transparent 360deg)`,
-                    filter: 'brightness(1.25) saturate(1.35)',
+                    background: `conic-gradient(from 0deg at 50% 50%, transparent 0deg, transparent 55deg, ${domain.accentColor} 80deg, #FFFFFF 90deg, ${domain.accentColor} 100deg, transparent 125deg, transparent 360deg)`,
+                    filter: 'brightness(1.35) saturate(1.4)',
                     animationDelay: `${index * -2.4}s`,
                   }}
                 />
 
                 {/* Inner Card content container */}
-                <div className="relative z-10 w-full h-full rounded-[11px] p-2.5 sm:p-3 bg-surface/90 backdrop-blur-md">
+                <div className="relative z-10 w-full h-full rounded-[11px] p-2.5 sm:p-3 bg-[#111114]/95 backdrop-blur-md">
                   {/* Header: Micro-tag + Icon */}
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    <span className="text-[9px] font-mono text-primary-dim uppercase tracking-wider">
+                    <span className="text-[9px] font-mono text-zinc-400 uppercase tracking-wider">
                       {domain.tag}
                     </span>
-                    <div className="p-1 rounded-md bg-surface-elevated/80 border border-border/80 text-primary group-hover:scale-105 transition-transform">
+                    <div className="p-1 rounded-md bg-[#1A1A1F] border border-zinc-800 text-zinc-100 group-hover:scale-105 transition-transform">
                       <IconComponent className="w-3 h-3" style={{ color: domain.accentColor }} />
                     </div>
                   </div>
 
                   {/* Domain Title */}
-                  <h3 className="text-[11.5px] sm:text-xs font-bold text-primary tracking-wide uppercase leading-snug group-hover:text-primary transition-colors">
+                  <h3 className="text-[11.5px] sm:text-xs font-bold text-white tracking-wide uppercase leading-snug group-hover:text-white transition-colors">
                     {domain.title}
                   </h3>
 
                   {/* Subtitle / Capabilities */}
-                  <p className="text-[9.5px] font-mono text-primary-muted tracking-wider uppercase mt-0.5 leading-relaxed">
+                  <p className="text-[9.5px] font-mono text-zinc-400 tracking-wider uppercase mt-0.5 leading-relaxed">
                     {domain.subtitle}
                   </p>
 
                   {/* Active pulsating beacon dot */}
-                  <div className="mt-1.5 pt-1.5 border-t border-border/50 flex items-center gap-1.5">
+                  <div className="mt-1.5 pt-1.5 border-t border-zinc-800/80 flex items-center gap-1.5">
                     <span
                       className="w-1.5 h-1.5 rounded-full animate-subtle-pulse"
-                      style={{ backgroundColor: domain.accentColor }}
+                      style={{
+                        backgroundColor: domain.accentColor,
+                        boxShadow: `0 0 6px ${domain.accentColor}`,
+                      }}
                     />
-                    <span className="text-[8.5px] font-mono text-primary-dim uppercase">
+                    <span className="text-[8.5px] font-mono text-zinc-400 uppercase">
                       ACTIVE MODULE
                     </span>
                   </div>
@@ -601,18 +641,22 @@ export const Hero: React.FC<HeroProps> = ({
             animate="visible"
             className="mb-3 sm:mb-4"
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-elevated/90 border border-border text-[10.5px] sm:text-[11px] font-mono font-medium tracking-[0.2em] text-primary uppercase backdrop-blur-md shadow-sm hover:border-accent/50 transition-all">
-              <span className="w-2 h-2 rounded-full bg-teal-600 animate-subtle-pulse" />
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-900/90 border border-zinc-700/80 text-[10.5px] sm:text-[11px] font-mono font-medium tracking-[0.2em] text-zinc-100 uppercase backdrop-blur-md shadow-sm hover:border-zinc-500 transition-all">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-subtle-pulse" />
               <span>AI • SOFTWARE • EMBEDDED</span>
             </div>
           </motion.div>
 
-          {/* Step 2: 1.08s - Dominant Name (Primary Visual Focal Point) */}
+          {/* Step 2: 1.08s - Dominant Name (White-to-Black-Grey Fade) */}
           <motion.h1
             variants={createStaggerVariant(0.46)}
             initial="hidden"
             animate="visible"
-            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-tightest text-primary uppercase mb-2.5 leading-none select-none"
+            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-tightest uppercase mb-2.5 leading-none select-none bg-clip-text text-transparent"
+            style={{
+              backgroundImage:
+                'linear-gradient(90deg, #FFFFFF 0%, #D4D4D8 35%, #71717A 72%, #27272A 100%)',
+            }}
           >
             {name}
           </motion.h1>
@@ -624,8 +668,16 @@ export const Hero: React.FC<HeroProps> = ({
             animate="visible"
             className="mb-3 sm:mb-3.5 min-h-[1.5rem] flex items-center justify-center"
           >
-            <h2 className="text-xs sm:text-sm md:text-base font-bold tracking-[0.22em] text-accent-light uppercase font-mono inline-flex items-center">
-              <span>{typedText || '\u00A0'}</span>
+            <h2 className="text-xs sm:text-sm md:text-base font-bold tracking-[0.22em] uppercase font-mono inline-flex items-center">
+              <span
+                className="bg-clip-text text-transparent"
+                style={{
+                  backgroundImage:
+                    'linear-gradient(90deg, #FFFFFF 0%, #D4D4D8 45%, #71717A 82%, #3F3F46 100%)',
+                }}
+              >
+                {typedText || '\u00A0'}
+              </span>
               {!shouldReduceMotion && (
                 <span
                   className="inline-block w-[2.5px] h-[1.15em] bg-orange-500 ml-1 animate-cursor-blink"
@@ -640,7 +692,7 @@ export const Hero: React.FC<HeroProps> = ({
             variants={createStaggerVariant(0.62)}
             initial="hidden"
             animate="visible"
-            className="max-w-xl text-xs sm:text-sm md:text-base text-primary-muted leading-relaxed mb-5 sm:mb-6 font-normal px-4"
+            className="max-w-xl text-xs sm:text-sm md:text-base leading-relaxed mb-5 sm:mb-6 font-normal px-4 bg-gradient-to-r from-zinc-100 from-75% to-zinc-400 bg-clip-text text-transparent"
           >
             {supportingText}
           </motion.p>
@@ -654,7 +706,7 @@ export const Hero: React.FC<HeroProps> = ({
           >
             <button
               onClick={() => onNavigate('home', 'work')}
-              className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-lg bg-accent text-white font-semibold text-xs font-mono tracking-wider uppercase hover:bg-accent-hover active:scale-[0.98] transition-all duration-150 shadow-sm focus-visible:ring-2 focus-visible:ring-accent"
+              className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-lg bg-gradient-to-b from-white to-zinc-300 text-zinc-950 font-semibold text-xs font-mono tracking-wider uppercase hover:from-white hover:to-zinc-200 active:scale-[0.98] transition-all duration-150 shadow-lg shadow-white/10 focus-visible:ring-2 focus-visible:ring-accent"
               aria-label="View selected work and case studies"
             >
               <span>VIEW MY WORK</span>
@@ -663,7 +715,7 @@ export const Hero: React.FC<HeroProps> = ({
 
             <button
               onClick={() => onNavigate('home', 'contact')}
-              className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-lg bg-surface/95 hover:bg-surface-elevated text-primary font-semibold text-xs font-mono tracking-wider uppercase border border-border hover:border-accent/50 active:scale-[0.98] transition-all duration-150 shadow-sm focus-visible:ring-2 focus-visible:ring-accent"
+              className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-lg bg-zinc-900/90 hover:bg-zinc-800 text-zinc-100 font-semibold text-xs font-mono tracking-wider uppercase border border-zinc-700 hover:border-zinc-500 active:scale-[0.98] transition-all duration-150 shadow-sm focus-visible:ring-2 focus-visible:ring-zinc-400"
               aria-label="Navigate to contact section"
             >
               <Mail className="w-3.5 h-3.5 text-accent-light stroke-[2] transform group-hover:scale-110 transition-transform duration-200" />
@@ -676,10 +728,10 @@ export const Hero: React.FC<HeroProps> = ({
             variants={createStaggerVariant(0.76)}
             initial="hidden"
             animate="visible"
-            className="pt-3 border-t border-border/60 flex items-center justify-center gap-2 text-xs font-mono text-primary-muted"
+            className="pt-3 border-t border-zinc-800/80 flex items-center justify-center gap-2 text-xs font-mono"
           >
-            <span className="w-2 h-2 rounded-full bg-accent animate-subtle-pulse shadow-[0_0_6px_rgba(94,106,210,0.8)]" />
-            <span>
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-subtle-pulse shadow-[0_0_8px_rgba(52,211,153,0.7)]" />
+            <span className="bg-gradient-to-r from-zinc-100 from-75% to-zinc-400 bg-clip-text text-transparent">
               {profile?.status || 'Available for high-impact roles & collaborations'}
             </span>
           </motion.div>
@@ -696,7 +748,7 @@ export const Hero: React.FC<HeroProps> = ({
               <div className="text-[11px] font-bold text-primary uppercase">Neural Systems</div>
             </div>
             <div className="p-2 rounded-lg bg-surface/80 border border-border/80 text-left">
-              <span className="text-[9px] font-mono text-emerald-600 uppercase">Embedded</span>
+              <span className="text-[9px] font-mono text-emerald-400 uppercase">Embedded</span>
               <div className="text-[11px] font-bold text-primary uppercase">DSP &amp; MCU</div>
             </div>
           </motion.div>
@@ -712,7 +764,7 @@ export const Hero: React.FC<HeroProps> = ({
         initial="hidden"
         animate="visible"
         onClick={() => onNavigate('home', 'work')}
-        className="relative z-20 flex flex-col items-center gap-1 text-primary-dim hover:text-primary transition-colors cursor-pointer group pb-2 focus:outline-none"
+        className="relative z-20 flex flex-col items-center gap-1 text-zinc-300 hover:text-white transition-colors cursor-pointer group pb-2 focus:outline-none"
         aria-label="Scroll to explore work"
       >
         <span className="text-[10px] font-mono font-medium tracking-[0.2em] uppercase">
@@ -721,7 +773,7 @@ export const Hero: React.FC<HeroProps> = ({
         <motion.div
           animate={shouldReduceMotion ? {} : { y: [0, 5, 0] }}
           transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-          className="flex flex-col items-center text-accent-light"
+          className="flex flex-col items-center text-zinc-300"
         >
           <ChevronDown className="w-4 h-4" />
         </motion.div>
@@ -814,11 +866,11 @@ export const Hero: React.FC<HeroProps> = ({
         }
 
         return (
-          <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-50 w-[96vw] max-w-4xl bg-surface/10 backdrop-blur-[1.5px] border border-border-strong/50 rounded-2xl p-3.5 sm:p-4 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-border/40">
+          <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-50 w-[96vw] max-w-4xl bg-[#111114]/75 backdrop-blur-md border border-zinc-700/60 rounded-2xl p-3.5 sm:p-4 space-y-3 shadow-2xl">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-zinc-800/80">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="text-xs font-mono font-bold text-primary uppercase tracking-wider">
+                <span className="text-xs font-mono font-bold text-zinc-100 uppercase tracking-wider">
                   Visual Home Layout Editor
                 </span>
               </div>
@@ -827,7 +879,7 @@ export const Hero: React.FC<HeroProps> = ({
                 <button
                   type="button"
                   onClick={handleResetLayout}
-                  className="px-3 py-1.5 rounded-lg bg-surface/40 hover:bg-surface/70 border border-border/60 text-[11px] font-mono text-primary hover:text-primary uppercase transition-colors"
+                  className="px-3 py-1.5 rounded-lg bg-zinc-900/80 hover:bg-zinc-800 border border-zinc-700/70 text-[11px] font-mono text-zinc-200 uppercase transition-colors"
                 >
                   Reset
                 </button>
@@ -835,7 +887,7 @@ export const Hero: React.FC<HeroProps> = ({
                   <button
                     type="button"
                     onClick={onCloseLayoutEditor}
-                    className="px-3 py-1.5 rounded-lg bg-surface/40 hover:bg-surface/70 border border-border/60 text-[11px] font-mono text-primary hover:text-primary uppercase transition-colors"
+                    className="px-3 py-1.5 rounded-lg bg-zinc-900/80 hover:bg-zinc-800 border border-zinc-700/70 text-[11px] font-mono text-zinc-200 uppercase transition-colors"
                   >
                     Back to CMS
                   </button>
@@ -844,7 +896,7 @@ export const Hero: React.FC<HeroProps> = ({
                   type="button"
                   onClick={handleSave}
                   disabled={savingLayout}
-                  className="px-4 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-[11px] font-mono font-bold uppercase tracking-wider transition-colors disabled:opacity-60"
+                  className="px-4 py-1.5 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 text-[11px] font-mono font-bold uppercase tracking-wider transition-colors disabled:opacity-60"
                 >
                   {savingLayout ? 'Saving...' : 'Save & Done'}
                 </button>
@@ -853,18 +905,125 @@ export const Hero: React.FC<HeroProps> = ({
                   onClick={() => setIsEditorCollapsed(true)}
                   title="Hide editor to preview"
                   aria-label="Hide editor to preview"
-                  className="p-1.5 rounded-lg bg-surface/40 hover:bg-surface/70 border border-border/60 text-primary transition-colors"
+                  className="p-1.5 rounded-lg bg-zinc-900/80 hover:bg-zinc-800 border border-zinc-700/70 text-zinc-200 transition-colors"
                 >
                   <ChevronDown className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
 
-            {/* Expanded Large Slider for Selected Label */}
-            {currentControl && (
-              <div className="p-3 rounded-xl bg-surface/10 backdrop-blur-[1.5px] border border-border/50 space-y-2">
+            {/* Expanded Color Picker for Individual Hero Line Colors */}
+            {activeControl === 'heroLinesColor' && (
+              <div className="p-3 rounded-xl bg-zinc-900/75 backdrop-blur-sm border border-zinc-700/60 space-y-2.5">
                 <div className="flex items-center justify-between text-xs font-mono">
-                  <span className="font-bold text-primary uppercase tracking-wider">
+                  <span className="font-bold text-zinc-100 uppercase tracking-wider">
+                    Individual Hero Line Colors
+                  </span>
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onUpdateProfile &&
+                        onUpdateProfile({
+                          ...profile,
+                          heroLinesColor: '',
+                          heroLineColors: undefined,
+                        })
+                      }
+                      className="text-[11px] text-zinc-400 hover:text-white uppercase underline"
+                    >
+                      Reset Lines
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActiveControl(null)}
+                      className="px-2 py-0.5 rounded text-[11px] text-zinc-400 hover:text-white uppercase"
+                    >
+                      Hide
+                    </button>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+                  {(
+                    [
+                      { key: 'leftPrimary', label: 'Left Outer' },
+                      { key: 'leftSecondary', label: 'Left Inner' },
+                      { key: 'rightPrimary', label: 'Right Outer' },
+                      { key: 'rightSecondary', label: 'Right Inner' },
+                      { key: 'bridges', label: 'Top & Bottom' },
+                    ] as const
+                  ).map((item) => {
+                    const currentVal = lineColors[item.key];
+                    const hexVal = toHexColor(currentVal);
+                    const alphaVal = getAlphaFromColor(currentVal);
+
+                    const setLineColor = (nextColor: string) => {
+                      if (!onUpdateProfile) return;
+                      onUpdateProfile({
+                        ...profile,
+                        heroLineColors: {
+                          ...(profile.heroLineColors || {}),
+                          [item.key]: nextColor,
+                        },
+                      });
+                    };
+
+                    return (
+                      <div
+                        key={item.key}
+                        className="p-2.5 rounded-lg border border-zinc-700 bg-zinc-800/80 space-y-2"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-mono font-semibold text-zinc-100 truncate">
+                            {item.label}
+                          </span>
+                          <input
+                            type="color"
+                            value={hexVal}
+                            onChange={(e) =>
+                              setLineColor(hexAndAlphaToRgba(e.target.value, alphaVal))
+                            }
+                            className="w-6 h-6 rounded cursor-pointer bg-transparent border-0 p-0 flex-shrink-0"
+                          />
+                        </div>
+
+                        <div>
+                          <div className="flex justify-between text-[9px] font-mono text-zinc-400 mb-0.5">
+                            <span>Alpha (A)</span>
+                            <span className="text-zinc-200">{alphaVal.toFixed(2)}</span>
+                          </div>
+                          <input
+                            type="range"
+                            min={0}
+                            max={1}
+                            step={0.05}
+                            value={alphaVal}
+                            onChange={(e) =>
+                              setLineColor(hexAndAlphaToRgba(hexVal, Number(e.target.value)))
+                            }
+                            className="w-full h-1.5 accent-white cursor-pointer"
+                          />
+                        </div>
+
+                        <input
+                          type="text"
+                          value={currentVal}
+                          onChange={(e) => setLineColor(e.target.value)}
+                          placeholder="rgba(99, 102, 241, 0.85)"
+                          className="w-full px-2 py-1 rounded bg-zinc-900/90 border border-zinc-700 text-[9.5px] font-mono text-zinc-200 outline-none focus:border-white"
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Expanded Large Slider for Selected Numeric Label */}
+            {currentControl && (
+              <div className="p-3 rounded-xl bg-zinc-900/75 backdrop-blur-sm border border-zinc-700/60 space-y-2">
+                <div className="flex items-center justify-between text-xs font-mono">
+                  <span className="font-bold text-zinc-100 uppercase tracking-wider">
                     {currentControl.label}
                   </span>
                   <div className="flex items-center gap-2">
@@ -876,11 +1035,11 @@ export const Hero: React.FC<HeroProps> = ({
                           Math.max(currentControl.min, currentControl.value - currentControl.step)
                         )
                       }
-                      className="px-2 py-0.5 rounded bg-surface border border-border text-primary hover:bg-border text-xs font-bold"
+                      className="px-2 py-0.5 rounded bg-zinc-800 border border-zinc-700 text-zinc-100 hover:bg-zinc-700 text-xs font-bold"
                     >
                       −
                     </button>
-                    <span className="text-sm font-bold text-primary min-w-[60px] text-center">
+                    <span className="text-sm font-bold text-white min-w-[60px] text-center">
                       {currentControl.value}
                       {currentControl.unit}
                     </span>
@@ -892,14 +1051,14 @@ export const Hero: React.FC<HeroProps> = ({
                           Math.min(currentControl.max, currentControl.value + currentControl.step)
                         )
                       }
-                      className="px-2 py-0.5 rounded bg-surface border border-border text-primary hover:bg-border text-xs font-bold"
+                      className="px-2 py-0.5 rounded bg-zinc-800 border border-zinc-700 text-zinc-100 hover:bg-zinc-700 text-xs font-bold"
                     >
                       +
                     </button>
                     <button
                       type="button"
                       onClick={() => setActiveControl(null)}
-                      className="ml-1 px-2 py-0.5 rounded text-[11px] text-primary-dim hover:text-primary uppercase"
+                      className="ml-1 px-2 py-0.5 rounded text-[11px] text-zinc-400 hover:text-white uppercase"
                     >
                       Hide
                     </button>
@@ -912,9 +1071,9 @@ export const Hero: React.FC<HeroProps> = ({
                   step={currentControl.step}
                   value={currentControl.value}
                   onChange={(e) => updateField(currentControl.key, Number(e.target.value))}
-                  className="w-full h-2.5 accent-accent cursor-pointer"
+                  className="w-full h-2.5 accent-white cursor-pointer"
                 />
-                <div className="flex justify-between text-[10px] font-mono text-primary-dim">
+                <div className="flex justify-between text-[10px] font-mono text-zinc-400">
                   <span>
                     {currentControl.min}
                     {currentControl.unit}
@@ -938,18 +1097,67 @@ export const Hero: React.FC<HeroProps> = ({
                     onClick={() => setActiveControl(isSelected ? null : ctrl.key)}
                     className={`px-3 py-1.5 rounded-lg border text-[11px] font-mono transition-all flex items-center gap-1.5 ${
                       isSelected
-                        ? 'bg-accent text-white border-accent shadow-sm'
-                        : 'bg-surface/55 hover:bg-surface/80 text-primary border-border/70'
+                        ? 'bg-white text-zinc-950 border-white font-bold shadow-sm'
+                        : 'bg-zinc-900/75 hover:bg-zinc-800 text-zinc-200 border-zinc-700/70'
                     }`}
                   >
                     <span className="uppercase">{ctrl.label}</span>
-                    <span className={isSelected ? 'text-white/80 font-bold' : 'text-primary-dim font-semibold'}>
+                    <span className={isSelected ? 'text-zinc-700 font-bold' : 'text-zinc-400 font-semibold'}>
                       {ctrl.value}
                       {ctrl.unit}
                     </span>
                   </button>
                 );
               })}
+
+              {/* Lines Color Pill */}
+              <button
+                type="button"
+                onClick={() =>
+                  setActiveControl(activeControl === 'heroLinesColor' ? null : 'heroLinesColor')
+                }
+                className={`px-3 py-1.5 rounded-lg border text-[11px] font-mono transition-all flex items-center gap-1.5 ${
+                  activeControl === 'heroLinesColor'
+                    ? 'bg-white text-zinc-950 border-white font-bold shadow-sm'
+                    : 'bg-zinc-900/75 hover:bg-zinc-800 text-zinc-200 border-zinc-700/70'
+                }`}
+              >
+                <span
+                  className="w-2.5 h-2.5 rounded-full border border-white/30"
+                  style={{
+                    background:
+                      profile.heroLinesColor ||
+                      'linear-gradient(135deg, #6366F1, #0EA5E9, #10B981)',
+                  }}
+                />
+                <span className="uppercase">Lines Color</span>
+              </button>
+
+              {/* Web Animation Toggle Pill */}
+              <button
+                type="button"
+                onClick={() =>
+                  onUpdateProfile &&
+                  onUpdateProfile({
+                    ...profile,
+                    showWebAnimation: profile.showWebAnimation === false ? true : false,
+                  })
+                }
+                className={`px-3 py-1.5 rounded-lg border text-[11px] font-mono transition-all flex items-center gap-1.5 ${
+                  profile.showWebAnimation !== false
+                    ? 'bg-emerald-950/70 text-emerald-300 border-emerald-700/70 hover:bg-emerald-900/70'
+                    : 'bg-zinc-900/75 text-zinc-400 border-zinc-700/70 hover:bg-zinc-800'
+                }`}
+              >
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    profile.showWebAnimation !== false ? 'bg-emerald-400' : 'bg-zinc-500'
+                  }`}
+                />
+                <span className="uppercase">
+                  Web BG: {profile.showWebAnimation !== false ? 'ON' : 'OFF'}
+                </span>
+              </button>
             </div>
           </div>
         );

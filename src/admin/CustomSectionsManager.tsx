@@ -225,7 +225,7 @@ export const CustomSectionsManager: React.FC<CustomSectionsManagerProps> = ({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-surface border border-border rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="card-silver-beam bg-surface border border-border rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-lg font-bold text-primary uppercase tracking-wider flex items-center gap-2">
             <Layers className="w-5 h-5 text-accent-light" />
@@ -274,7 +274,7 @@ export const CustomSectionsManager: React.FC<CustomSectionsManagerProps> = ({
           {sections.map((section, idx) => (
             <div
               key={section.id}
-              className="bg-surface border border-border rounded-xl p-6 space-y-5"
+              className="card-silver-beam bg-surface border border-border rounded-xl p-6 space-y-5"
             >
               {/* Section Header Bar */}
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-border">
@@ -286,7 +286,7 @@ export const CustomSectionsManager: React.FC<CustomSectionsManagerProps> = ({
                     <span
                       className={`px-2 py-0.5 text-[10px] font-mono rounded border uppercase ${
                         section.visible !== false
-                          ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                          ? 'bg-emerald-950/50 border-emerald-800/50 text-emerald-300'
                           : 'bg-surface-elevated border-border text-primary-dim'
                       }`}
                     >
@@ -344,7 +344,7 @@ export const CustomSectionsManager: React.FC<CustomSectionsManagerProps> = ({
                     type="button"
                     onClick={() => handleDeleteSection(section.id)}
                     title="Delete section"
-                    className="p-2 rounded-lg bg-surface-elevated border border-border text-primary-muted hover:text-rose-600 transition-colors"
+                    className="p-2 rounded-lg bg-surface-elevated border border-border text-primary-muted hover:text-rose-400 transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -392,7 +392,7 @@ export const CustomSectionsManager: React.FC<CustomSectionsManagerProps> = ({
                             <button
                               type="button"
                               onClick={() => handleDeleteItem(section.id, item.id)}
-                              className="p-1.5 rounded bg-surface border border-border text-primary-dim hover:text-rose-600 transition-colors"
+                              className="p-1.5 rounded bg-surface border border-border text-primary-dim hover:text-rose-400 transition-colors"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>

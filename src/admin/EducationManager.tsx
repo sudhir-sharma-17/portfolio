@@ -142,7 +142,7 @@ export const EducationManager: React.FC<EducationManagerProps> = ({
 
       {/* Editor Modal / Card */}
       {editingItem && (
-        <form onSubmit={handleSave} className="bg-surface border border-accent/40 rounded-xl p-6 space-y-6 animate-in fade-in duration-150">
+        <form onSubmit={handleSave} className="card-silver-beam bg-surface border border-accent/40 rounded-xl p-6 space-y-6 animate-in fade-in duration-150">
           <div className="flex items-center justify-between border-b border-border pb-4">
             <h3 className="text-sm font-extrabold text-primary uppercase tracking-wider">
               {isCreating ? 'Add Education Entry' : `Edit: ${editingItem.degree}`}
@@ -236,7 +236,7 @@ export const EducationManager: React.FC<EducationManagerProps> = ({
               <div className="space-y-2">
                 {editingItem.highlights?.map((h, idx) => (
                   <div key={idx} className="flex items-center gap-2">
-                    <span className="w-4 h-4 rounded-full bg-cyan-50 text-cyan-600 text-[10px] flex items-center justify-center flex-shrink-0 border border-cyan-200">
+                    <span className="w-4 h-4 rounded-full bg-cyan-950/50 text-cyan-400 text-[10px] flex items-center justify-center flex-shrink-0 border border-cyan-800/50">
                       •
                     </span>
                     <span className="flex-1 text-xs text-primary-muted">{h}</span>
@@ -328,11 +328,11 @@ export const EducationManager: React.FC<EducationManagerProps> = ({
           educationList.map((edu) => (
             <div
               key={edu.id}
-              className="bg-surface border border-border rounded-xl p-6 flex flex-col md:flex-row md:items-start justify-between gap-6 hover:border-border-strong transition-colors"
+              className="card-silver-beam bg-surface border border-border rounded-xl p-6 flex flex-col md:flex-row md:items-start justify-between gap-6 transition-colors"
             >
               <div className="space-y-3 flex-1">
                 <div className="flex flex-wrap items-center gap-3">
-                  <div className="p-2 rounded-lg bg-cyan-50 border border-cyan-200 text-cyan-600">
+                  <div className="p-2 rounded-lg bg-cyan-950/50 border border-cyan-800/50 text-cyan-400">
                     <GraduationCap className="w-4 h-4" />
                   </div>
                   <div>
@@ -352,7 +352,7 @@ export const EducationManager: React.FC<EducationManagerProps> = ({
                   <ul className="space-y-1.5 pt-1">
                     {edu.highlights.map((h, i) => (
                       <li key={i} className="text-xs text-primary-muted flex items-start gap-2">
-                        <span className="text-cyan-600 mt-0.5">•</span>
+                        <span className="text-cyan-400 mt-0.5">•</span>
                         <span>{h}</span>
                       </li>
                     ))}
@@ -375,7 +375,7 @@ export const EducationManager: React.FC<EducationManagerProps> = ({
                 </button>
                 <button
                   onClick={() => setDeletingId(edu.id)}
-                  className="p-2 rounded bg-red-50 hover:bg-red-50 text-red-400 border border-red-200"
+                  className="p-2 rounded bg-red-950/50 hover:bg-red-950/50 text-red-400 border border-red-800/50"
                   title="Delete entry"
                   aria-label={`Delete ${edu.degree}`}
                 >

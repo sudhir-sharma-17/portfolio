@@ -385,7 +385,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
         className="space-y-6"
       >
         {/* 1. Publishing Status & Basic Metadata */}
-        <div className="bg-surface border border-border rounded-xl p-6 space-y-6">
+        <div className="card-silver-beam bg-surface border border-border rounded-xl p-6 space-y-6">
           <div className="flex items-center justify-between border-b border-border/60 pb-3">
             <h3 className="text-xs font-mono font-semibold tracking-widest text-accent-light uppercase flex items-center gap-2">
               <FolderGit2 className="w-3.5 h-3.5" />
@@ -400,8 +400,8 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
                 onChange={(e) => handleFieldChange('status', e.target.value as ProjectStatus)}
                 className={`px-3 py-1 rounded text-xs font-mono font-semibold uppercase border transition-colors ${
                   project.status === 'draft'
-                    ? 'bg-amber-50 border-amber-200 text-amber-700'
-                    : 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                    ? 'bg-amber-950/50 border-amber-800/50 text-amber-300'
+                    : 'bg-emerald-950/50 border-emerald-800/50 text-emerald-300'
                 }`}
               >
                 <option value="published">● Published (Live)</option>
@@ -555,7 +555,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
         </div>
 
         {/* 2. Technologies Tag Builder */}
-        <div className="bg-surface border border-border rounded-xl p-6 space-y-4">
+        <div className="card-silver-beam bg-surface border border-border rounded-xl p-6 space-y-4">
           <h3 className="text-xs font-mono font-semibold tracking-widest text-accent-light uppercase">
             02 / TECH STACK CHIPS
           </h3>
@@ -604,7 +604,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
         </div>
 
         {/* 3. Media & URLs */}
-        <div className="bg-surface border border-border rounded-xl p-6 space-y-6">
+        <div className="card-silver-beam bg-surface border border-border rounded-xl p-6 space-y-6">
           <h3 className="text-xs font-mono font-semibold tracking-widest text-accent-light uppercase">
             03 / COVER IMAGE &amp; REPOSITORY LINKS
           </h3>
@@ -668,7 +668,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
                       <span className="text-xs font-mono text-primary block truncate">
                         {project.coverImageUrl}
                       </span>
-                      <span className="text-[10px] font-mono text-emerald-600">
+                      <span className="text-[10px] font-mono text-emerald-400">
                         Cover Image Active
                       </span>
                     </div>
@@ -688,7 +688,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
                     <button
                       type="button"
                       onClick={handleRemoveCover}
-                      className="px-3 py-1.5 rounded bg-red-50 hover:bg-red-50 border border-red-200 text-red-400 text-xs font-mono transition-colors"
+                      className="px-3 py-1.5 rounded bg-red-950/50 hover:bg-red-950/50 border border-red-800/50 text-red-400 text-xs font-mono transition-colors"
                     >
                       Remove
                     </button>
@@ -721,7 +721,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
         </div>
 
         {/* 4. Deep Case Study Sections */}
-        <div className="bg-surface border border-border rounded-xl p-6 space-y-6">
+        <div className="card-silver-beam bg-surface border border-border rounded-xl p-6 space-y-6">
           <h3 className="text-xs font-mono font-semibold tracking-widest text-accent-light uppercase flex items-center gap-2">
             <Layers className="w-3.5 h-3.5" />
             <span>04 / CASE STUDY ARCHITECTURE &amp; DEEP-DIVE</span>
@@ -770,7 +770,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-mono font-medium text-emerald-600 mb-2 uppercase">
+                <label className="block text-xs font-mono font-medium text-emerald-400 mb-2 uppercase">
                   03. The Approach / Methodology *
                 </label>
                 <textarea
@@ -849,13 +849,13 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
 
             {/* Key Results / Outcomes */}
             <div className="space-y-3 pt-2">
-              <label className="block text-xs font-mono font-medium text-emerald-600 uppercase">
+              <label className="block text-xs font-mono font-medium text-emerald-400 uppercase">
                 05. Key Results &amp; Verified Impact
               </label>
               <div className="space-y-2">
                 {project.keyOutcomes.map((outcome, idx) => (
                   <div key={idx} className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded bg-emerald-50 text-emerald-600 text-[10px] font-mono flex items-center justify-center flex-shrink-0 border border-emerald-200">
+                    <span className="w-5 h-5 rounded bg-emerald-950/50 text-emerald-400 text-[10px] font-mono flex items-center justify-center flex-shrink-0 border border-emerald-800/50">
                       ✓
                     </span>
                     <input

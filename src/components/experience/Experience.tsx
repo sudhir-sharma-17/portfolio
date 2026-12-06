@@ -22,7 +22,7 @@ export const Experience: React.FC<ExperienceProps> = ({ experienceList }) => {
           <Briefcase className="w-3.5 h-3.5" />
           <span>04 / CAREER TIMELINE</span>
         </div>
-        <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-primary tracking-tightest uppercase">
+        <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tightest uppercase text-gradient-mono">
           EXPERIENCE
         </h2>
         <p className="mt-3 text-sm sm:text-base text-primary-muted max-w-xl font-normal leading-relaxed">
@@ -69,7 +69,7 @@ export const Experience: React.FC<ExperienceProps> = ({ experienceList }) => {
                   ? {}
                   : { y: -4, transition: { duration: 0.2, ease: 'easeOut' } }
               }
-              className="bg-surface hover:bg-surface-elevated/40 border border-border hover:border-accent/50 rounded-xl p-6 sm:p-8 transition-all duration-300 shadow-md hover:shadow-2xl shadow-black/15 relative overflow-hidden"
+              className="card-silver-beam bg-surface border border-border rounded-xl p-6 sm:p-8 transition-all duration-300 shadow-md hover:shadow-2xl shadow-black/15 relative overflow-hidden"
             >
               {/* Subtle top edge glow */}
               <div

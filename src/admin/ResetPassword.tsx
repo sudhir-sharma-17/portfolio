@@ -166,7 +166,7 @@ export const ResetPassword: React.FC<ResetPasswordProps> = ({
         </div>
 
         {/* Card Box */}
-        <div className="bg-surface border border-border rounded-2xl p-6 sm:p-8 shadow-2xl backdrop-blur-md">
+        <div className="card-silver-beam bg-surface border border-border rounded-2xl p-6 sm:p-8 shadow-2xl backdrop-blur-md">
           {/* Header */}
           <div className="text-center mb-8">
             <div className="w-12 h-12 rounded-xl bg-accent/15 border border-accent/30 flex items-center justify-center mx-auto mb-3 text-accent-light shadow-inner">
@@ -193,7 +193,7 @@ export const ResetPassword: React.FC<ResetPasswordProps> = ({
           {/* Invalid or Expired Session State */}
           {!checkingSession && sessionValid === false && !success && (
             <div className="space-y-6">
-              <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-xs text-red-200 space-y-2">
+              <div className="p-4 rounded-xl bg-red-950/50 border border-red-800/50 text-xs text-red-200 space-y-2">
                 <div className="flex items-center gap-2 font-semibold text-red-300">
                   <ShieldAlert className="w-4 h-4 text-red-400 flex-shrink-0" />
                   <span>Invalid or Expired Link</span>
@@ -228,12 +228,12 @@ export const ResetPassword: React.FC<ResetPasswordProps> = ({
           {/* Success State */}
           {!checkingSession && success && (
             <div className="space-y-6">
-              <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-700 space-y-2">
-                <div className="flex items-center gap-2 font-semibold text-emerald-700">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+              <div className="p-4 rounded-xl bg-emerald-950/50 border border-emerald-800/50 text-xs text-emerald-300 space-y-2">
+                <div className="flex items-center gap-2 font-semibold text-emerald-300">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
                   <span>Password Reset Complete</span>
                 </div>
-                <p className="leading-relaxed font-mono text-[11px] text-emerald-700/90">
+                <p className="leading-relaxed font-mono text-[11px] text-emerald-300/90">
                   Your new admin password has been set successfully. You can now access the CMS portal.
                 </p>
               </div>
@@ -255,7 +255,7 @@ export const ResetPassword: React.FC<ResetPasswordProps> = ({
               {errorMsg && (
                 <div
                   role="alert"
-                  className="p-3.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-200 leading-relaxed font-mono flex items-start gap-2.5"
+                  className="p-3.5 rounded-lg bg-red-950/50 border border-red-800/50 text-xs text-red-200 leading-relaxed font-mono flex items-start gap-2.5"
                 >
                   <ShieldAlert className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
                   <span>{errorMsg}</span>
@@ -330,10 +330,10 @@ export const ResetPassword: React.FC<ResetPasswordProps> = ({
               <div className="p-3 rounded-lg bg-surface-elevated/50 border border-border/60 text-[11px] font-mono text-primary-muted space-y-1">
                 <p className="text-primary font-medium">Password Requirements:</p>
                 <ul className="list-disc list-inside space-y-0.5 text-primary-dim">
-                  <li className={newPassword.length >= 8 ? 'text-emerald-600' : ''}>
+                  <li className={newPassword.length >= 8 ? 'text-emerald-400' : ''}>
                     At least 8 characters in length
                   </li>
-                  <li className={newPassword && newPassword === confirmPassword ? 'text-emerald-600' : ''}>
+                  <li className={newPassword && newPassword === confirmPassword ? 'text-emerald-400' : ''}>
                     Passwords must match
                   </li>
                 </ul>

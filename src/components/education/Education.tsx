@@ -19,7 +19,7 @@ export const Education: React.FC<EducationProps> = ({ educationList }) => {
           <GraduationCap className="w-3.5 h-3.5" />
           <span>05 / ACADEMIC FOUNDATION</span>
         </div>
-        <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-primary tracking-tightest uppercase">
+        <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tightest uppercase text-gradient-mono">
           EDUCATION
         </h2>
         <p className="mt-3 text-sm sm:text-base text-primary-muted max-w-xl font-normal leading-relaxed">
@@ -36,7 +36,7 @@ export const Education: React.FC<EducationProps> = ({ educationList }) => {
             viewport={{ once: true, margin: '-40px' }}
             transition={{ duration: shouldReduceMotion ? 0.01 : 0.4, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
             whileHover={shouldReduceMotion ? {} : { y: -3, transition: { duration: 0.15 } }}
-            className="group bg-surface border border-border hover:border-border-strong rounded-xl p-6 sm:p-8 transition-all duration-200 shadow-md shadow-black/10 relative overflow-hidden"
+            className="group card-silver-beam bg-surface border border-border rounded-xl p-6 sm:p-8 transition-all duration-200 shadow-md shadow-black/10 relative overflow-hidden"
           >
             {/* Subtle top edge glow */}
             <div
@@ -68,7 +68,7 @@ export const Education: React.FC<EducationProps> = ({ educationList }) => {
               <div className="space-y-2 pt-4 border-t border-border">
                 {item.highlights.map((highlight, i) => (
                   <div key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-primary-muted">
-                    <Award className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
+                    <Award className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
                     <span>{highlight}</span>
                   </div>
                 ))}

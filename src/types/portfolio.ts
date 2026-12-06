@@ -26,10 +26,22 @@ export interface Profile {
   heroContentOffsetX?: number;
   heroContentOffsetY?: number;
   heroContentScale?: number;
+  heroLinesColor?: string;
+  heroLineColors?: {
+    leftPrimary?: string;
+    leftSecondary?: string;
+    rightPrimary?: string;
+    rightSecondary?: string;
+    bridges?: string;
+  };
+  showWebAnimation?: boolean;
   resumeUrl?: string;
   github?: string;
   linkedin?: string;
   status: string;
+  isAvailable?: boolean;
+  availabilityNote?: string;
+  availabilityBadge?: string;
   aboutEyebrow?: string;
   aboutHeading?: string;
   aboutDescription?: string;
