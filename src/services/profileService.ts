@@ -40,6 +40,7 @@ export const profileService = {
           id: data.id,
           name: data.name || profileData.name,
           headline: data.headline || profileData.headline,
+          heroHeadlines: cachedProfile?.heroHeadlines,
           navSubtitle: data.nav_subtitle || cachedProfile?.navSubtitle || profileData.navSubtitle || 'AI DEV',
           supportingText: data.supporting_text || profileData.supportingText || '',
           bio: data.bio || profileData.bio,

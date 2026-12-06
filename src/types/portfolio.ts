@@ -8,6 +8,7 @@ export interface Profile {
   id?: string;
   name: string;
   headline: string;
+  heroHeadlines?: string[];
   navSubtitle?: string;
   supportingText?: string;
   bio: string;

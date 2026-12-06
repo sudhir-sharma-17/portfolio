@@ -71,6 +71,59 @@ export const Hero: React.FC<HeroProps> = ({
   >(null);
   const activeAnimKey = `hero-cycle-${heroKey}`;
 
+  // Typewriter + backspace cycling effect for Hero headline
+  const primaryHeadline = profile?.headline || 'AI & Software Developer';
+  const headlineList = React.useMemo(() => {
+    const custom = (profile?.heroHeadlines || []).map((s) => s.trim()).filter(Boolean);
+    if (custom.length > 0) return custom;
+    const defaults = [
+      primaryHeadline,
+      'AI & Software Engineer',
+      'Open Source Contributor',
+      'Backend Integration',
+    ];
+    return Array.from(new Set(defaults));
+  }, [profile?.heroHeadlines, primaryHeadline]);
+
+  const [headlineIdx, setHeadlineIdx] = React.useState(0);
+  const [typedText, setTypedText] = React.useState('');
+  const [isDeleting, setIsDeleting] = React.useState(false);
+
+  React.useEffect(() => {
+    if (shouldReduceMotion) {
+      setTypedText(headlineList[0] || primaryHeadline);
+      return;
+    }
+
+    const currentFull = headlineList[headlineIdx % headlineList.length] || primaryHeadline;
+
+    if (!isDeleting && typedText === currentFull) {
+      const pause = setTimeout(() => setIsDeleting(true), 1800);
+      return () => clearTimeout(pause);
+    }
+
+    if (isDeleting && typedText === '') {
+      const pause = setTimeout(() => {
+        setIsDeleting(false);
+        setHeadlineIdx((prev) => (prev + 1) % headlineList.length);
+      }, 320);
+      return () => clearTimeout(pause);
+    }
+
+    const timer = setTimeout(
+      () => {
+        setTypedText((prev) =>
+          isDeleting
+            ? currentFull.slice(0, Math.max(0, prev.length - 1))
+            : currentFull.slice(0, prev.length + 1)
+        );
+      },
+      isDeleting ? 35 : 65
+    );
+
+    return () => clearTimeout(timer);
+  }, [typedText, isDeleting, headlineIdx, headlineList, primaryHeadline, shouldReduceMotion]);
+
   const updateField = (field: keyof Profile, value: number) => {
     if (!onUpdateProfile) return;
     onUpdateProfile({ ...profile, [field]: value });
@@ -133,7 +186,6 @@ export const Hero: React.FC<HeroProps> = ({
   });
 
   const name = profile?.name || 'SUDHIR SHARMA';
-  const headline = profile?.headline || 'AI & SOFTWARE DEVELOPER';
   const supportingText =
     profile?.supportingText ||
     'Building intelligent software and practical technology solutions that solve real problems.';
@@ -565,15 +617,21 @@ export const Hero: React.FC<HeroProps> = ({
             {name}
           </motion.h1>
 
-          {/* Step 3: 1.20s - Professional Headline Role */}
+          {/* Step 3: 1.20s - Professional Headline Role (Typewriter + Backspace) */}
           <motion.div
             variants={createStaggerVariant(0.54)}
             initial="hidden"
             animate="visible"
-            className="mb-3 sm:mb-3.5"
+            className="mb-3 sm:mb-3.5 min-h-[1.5rem] flex items-center justify-center"
           >
-            <h2 className="text-xs sm:text-sm md:text-base font-bold tracking-[0.22em] text-accent-light uppercase font-mono">
-              {headline}
+            <h2 className="text-xs sm:text-sm md:text-base font-bold tracking-[0.22em] text-accent-light uppercase font-mono inline-flex items-center">
+              <span>{typedText || '\u00A0'}</span>
+              {!shouldReduceMotion && (
+                <span
+                  className="inline-block w-[2.5px] h-[1.15em] bg-orange-500 ml-1 animate-cursor-blink"
+                  aria-hidden="true"
+                />
+              )}
             </h2>
           </motion.div>
 

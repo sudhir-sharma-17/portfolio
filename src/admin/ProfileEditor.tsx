@@ -11,6 +11,8 @@ import {
   ExternalLink,
   Phone,
   MessageCircle,
+  Plus,
+  Trash2,
 } from 'lucide-react';
 import { Profile, AboutHighlight } from '../types/portfolio';
 import { profileService } from '../services/profileService';
@@ -39,6 +41,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [uploadingHeroImage, setUploadingHeroImage] = useState(false);
+  const [newHeadlineSentence, setNewHeadlineSentence] = useState('');
   const [uploadingResume, setUploadingResume] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<{ [field: string]: string }>({});
 
@@ -360,6 +363,105 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                   {fieldErrors.headline}
                 </span>
               )}
+            </div>
+
+            {/* Rotating Hero Headlines (Typewriter + Backspace) */}
+            <div className="md:col-span-2 p-4 rounded-xl bg-surface-elevated border border-border space-y-3">
+              <div className="flex items-center justify-between">
+                <label className="block text-xs font-mono font-medium text-primary uppercase tracking-wider">
+                  Rotating Hero Headlines (Typewriter &amp; Backspace Effect)
+                </label>
+                <span className="text-[10px] font-mono text-primary-dim">
+                  Cycles automatically on Home screen
+                </span>
+              </div>
+
+              <div className="space-y-2">
+                {(profile.heroHeadlines && profile.heroHeadlines.length > 0
+                  ? profile.heroHeadlines
+                  : [
+                      profile.headline || 'AI & Software Developer',
+                      'AI & Software Engineer',
+                      'Open Source Contributor',
+                      'Backend Integration',
+                    ]
+                ).map((sentence, idx, arr) => (
+                  <div key={idx} className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={sentence}
+                      onChange={(e) => {
+                        const next = [...arr];
+                        next[idx] = e.target.value;
+                        setProfile((prev) => ({ ...prev, heroHeadlines: next }));
+                      }}
+                      className="flex-1 px-3 py-2 rounded-lg bg-surface border border-border focus:border-accent text-xs font-mono text-primary uppercase outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = arr.filter((_, i) => i !== idx);
+                        setProfile((prev) => ({ ...prev, heroHeadlines: next }));
+                      }}
+                      disabled={arr.length <= 1}
+                      title="Remove sentence"
+                      className="p-2 rounded-lg bg-surface border border-border text-primary-dim hover:text-rose-600 disabled:opacity-30 transition-colors"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-2 pt-1">
+                <input
+                  type="text"
+                  value={newHeadlineSentence}
+                  onChange={(e) => setNewHeadlineSentence(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      const val = newHeadlineSentence.trim();
+                      if (!val) return;
+                      const base =
+                        profile.heroHeadlines && profile.heroHeadlines.length > 0
+                          ? profile.heroHeadlines
+                          : [
+                              profile.headline || 'AI & Software Developer',
+                              'AI & Software Engineer',
+                              'Open Source Contributor',
+                              'Backend Integration',
+                            ];
+                      setProfile((prev) => ({ ...prev, heroHeadlines: [...base, val] }));
+                      setNewHeadlineSentence('');
+                    }
+                  }}
+                  placeholder="Add new sentence (e.g. Cloud Architect, ML Researcher)..."
+                  className="flex-1 px-3 py-2 rounded-lg bg-surface border border-border focus:border-accent text-xs font-mono text-primary placeholder:text-primary-dim outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const val = newHeadlineSentence.trim();
+                    if (!val) return;
+                    const base =
+                      profile.heroHeadlines && profile.heroHeadlines.length > 0
+                        ? profile.heroHeadlines
+                        : [
+                            profile.headline || 'AI & Software Developer',
+                            'AI & Software Engineer',
+                            'Open Source Contributor',
+                            'Backend Integration',
+                          ];
+                    setProfile((prev) => ({ ...prev, heroHeadlines: [...base, val] }));
+                    setNewHeadlineSentence('');
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-mono font-semibold uppercase transition-colors"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add</span>
+                </button>
+              </div>
             </div>
 
             <div>
