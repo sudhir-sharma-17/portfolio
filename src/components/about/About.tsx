@@ -11,62 +11,79 @@ interface AboutProps {
 export const About: React.FC<AboutProps> = ({ profile }) => {
   const shouldReduceMotion = useReducedMotion();
 
-  const highlights = [
+  const defaultHighlights = [
+    {
+      title: 'AI & NLP Systems',
+      desc: 'Architecting generative AI, semantic retrieval, and conversational agent workflows.',
+      steps: ['INPUT', 'MODEL', 'OUTPUT'] as [string, string, string],
+    },
+    {
+      title: 'Clean Full-Stack Code',
+      desc: 'Building performant, decoupled React + TypeScript frontends and high-throughput APIs.',
+      steps: ['UI', 'API', 'DATA'] as [string, string, string],
+    },
+    {
+      title: 'Embedded Hardware',
+      desc: 'Developing microcontroller firmware, real-time DSP, and addressable lighting prototypes.',
+      steps: ['INPUT', 'MCU', 'DSP'] as [string, string, string],
+    },
+  ];
+
+  const cardData =
+    profile.aboutHighlights && profile.aboutHighlights.length > 0
+      ? profile.aboutHighlights
+      : defaultHighlights;
+
+  const highlightStyles = [
     {
       icon: (
         <Sparkles className="w-4 h-4 text-accent-light group-hover:rotate-12 group-hover:scale-110 transition-transform duration-300" />
       ),
-      title: 'AI & NLP Systems',
-      desc: 'Architecting generative AI, semantic retrieval, and conversational agent workflows.',
       badgeColor: 'border-accent/30 bg-accent/10 text-accent-light',
-      indicator: (
-        <div className="flex items-center gap-1 text-[10px] font-mono text-accent-light bg-accent/10 group-hover:bg-accent/20 px-2.5 py-1 rounded-md border border-accent/25 transition-colors">
-          <span className="w-1.5 h-1.5 rounded-full bg-accent animate-subtle-pulse mr-1" />
-          <span>INPUT</span>
-          <ArrowRight className="w-2.5 h-2.5 text-accent-light/80 group-hover:translate-x-0.5 transition-transform" />
-          <span>MODEL</span>
-          <ArrowRight className="w-2.5 h-2.5 text-accent-light/80 group-hover:translate-x-0.5 transition-transform" />
-          <span>OUTPUT</span>
-        </div>
-      ),
+      pillClass: 'text-accent-light bg-accent/10 group-hover:bg-accent/20 border-accent/25',
+      dotClass: 'bg-accent',
+      arrowClass: 'text-accent-light/80',
     },
     {
       icon: (
-        <Code2 className="w-4 h-4 text-cyan-400 group-hover:-rotate-12 group-hover:scale-110 transition-transform duration-300" />
+        <Code2 className="w-4 h-4 text-cyan-600 group-hover:-rotate-12 group-hover:scale-110 transition-transform duration-300" />
       ),
-      title: 'Clean Full-Stack Code',
-      desc: 'Building performant, decoupled React + TypeScript frontends and high-throughput APIs.',
-      badgeColor: 'border-cyan-800/40 bg-cyan-950/40 text-cyan-400',
-      indicator: (
-        <div className="flex items-center gap-1 text-[10px] font-mono text-cyan-400 bg-cyan-950/40 group-hover:bg-cyan-950/70 px-2.5 py-1 rounded-md border border-cyan-800/40 transition-colors">
-          <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-subtle-pulse mr-1" />
-          <span>UI</span>
-          <ArrowRight className="w-2.5 h-2.5 text-cyan-400/80 group-hover:translate-x-0.5 transition-transform" />
-          <span>API</span>
-          <ArrowRight className="w-2.5 h-2.5 text-cyan-400/80 group-hover:translate-x-0.5 transition-transform" />
-          <span>DATA</span>
-        </div>
-      ),
+      badgeColor: 'border-cyan-200 bg-cyan-50 text-cyan-600',
+      pillClass: 'text-cyan-600 bg-cyan-50 group-hover:bg-cyan-50 border-cyan-200',
+      dotClass: 'bg-cyan-400',
+      arrowClass: 'text-cyan-600/80',
     },
     {
       icon: (
-        <Cpu className="w-4 h-4 text-purple-400 group-hover:rotate-6 group-hover:scale-110 transition-transform duration-300" />
+        <Cpu className="w-4 h-4 text-purple-600 group-hover:rotate-6 group-hover:scale-110 transition-transform duration-300" />
       ),
-      title: 'Embedded Hardware',
-      desc: 'Developing microcontroller firmware, real-time DSP, and addressable lighting prototypes.',
-      badgeColor: 'border-purple-800/40 bg-purple-950/40 text-purple-400',
-      indicator: (
-        <div className="flex items-center gap-1 text-[10px] font-mono text-purple-400 bg-purple-950/40 group-hover:bg-purple-950/70 px-2.5 py-1 rounded-md border border-purple-800/40 transition-colors">
-          <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-subtle-pulse mr-1" />
-          <span>INPUT</span>
-          <ArrowRight className="w-2.5 h-2.5 text-purple-400/80 group-hover:translate-x-0.5 transition-transform" />
-          <span>MCU</span>
-          <ArrowRight className="w-2.5 h-2.5 text-purple-400/80 group-hover:translate-x-0.5 transition-transform" />
-          <span>DSP</span>
-        </div>
-      ),
+      badgeColor: 'border-purple-200 bg-purple-50 text-purple-600',
+      pillClass: 'text-purple-600 bg-purple-50 group-hover:bg-purple-50 border-purple-200',
+      dotClass: 'bg-purple-400',
+      arrowClass: 'text-purple-600/80',
     },
   ];
+
+  const highlights = cardData.map((item, idx) => {
+    const st = highlightStyles[idx % highlightStyles.length];
+    const steps = item.steps && item.steps.length === 3 ? item.steps : ['STEP 1', 'STEP 2', 'STEP 3'];
+    return {
+      icon: st.icon,
+      title: item.title,
+      desc: item.desc,
+      badgeColor: st.badgeColor,
+      indicator: (
+        <div className={`flex items-center gap-1 text-[10px] font-mono px-2.5 py-1 rounded-md border transition-colors ${st.pillClass}`}>
+          <span className={`w-1.5 h-1.5 rounded-full animate-subtle-pulse mr-1 ${st.dotClass}`} />
+          <span>{steps[0]}</span>
+          <ArrowRight className={`w-2.5 h-2.5 group-hover:translate-x-0.5 transition-transform ${st.arrowClass}`} />
+          <span>{steps[1]}</span>
+          <ArrowRight className={`w-2.5 h-2.5 group-hover:translate-x-0.5 transition-transform ${st.arrowClass}`} />
+          <span>{steps[2]}</span>
+        </div>
+      ),
+    };
+  });
 
   return (
     <section
@@ -78,11 +95,11 @@ export const About: React.FC<AboutProps> = ({ profile }) => {
         <ScrollReveal className="lg:col-span-6 space-y-6">
           <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold tracking-[0.18em] text-accent-light uppercase mb-2.5">
             <User className="w-3.5 h-3.5" />
-            <span>02 / ABOUT ME</span>
+            <span>{profile.aboutEyebrow || '02 / ABOUT ME'}</span>
           </div>
 
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tightest uppercase">
-            A LITTLE ABOUT ME
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-primary tracking-tightest uppercase">
+            {profile.aboutHeading || 'A LITTLE ABOUT ME'}
           </h2>
 
           <div className="space-y-4 text-base sm:text-lg text-primary-muted leading-relaxed font-normal">
@@ -90,7 +107,8 @@ export const About: React.FC<AboutProps> = ({ profile }) => {
               "{profile.bio}"
             </p>
             <p>
-              I bridge the gap between artificial intelligence algorithms and practical, dependable software products. Whether crafting multi-lingual citizen support bots, building secure intelligence analysis systems, or orchestrating real-time audio DSP on hardware microcontrollers, I focus on clean code, modular architecture, and tangible user value.
+              {profile.aboutDescription ||
+                'I bridge the gap between artificial intelligence algorithms and practical, dependable software products. Whether crafting multi-lingual citizen support bots, building secure intelligence analysis systems, or orchestrating real-time audio DSP on hardware microcontrollers, I focus on clean code, modular architecture, and tangible user value.'}
             </p>
           </div>
 
@@ -100,8 +118,8 @@ export const About: React.FC<AboutProps> = ({ profile }) => {
               <span>Location: <span className="text-primary">{profile.location}</span></span>
             </div>
             <div className="flex items-center gap-1.5">
-              <Zap className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Open for: <span className="text-primary">Full-Time &amp; High-Impact Roles</span></span>
+              <Zap className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Open for: <span className="text-primary">{profile.aboutOpenFor || 'Full-Time & High-Impact Roles'}</span></span>
             </div>
           </div>
 
@@ -111,11 +129,11 @@ export const About: React.FC<AboutProps> = ({ profile }) => {
                 href={profile.resumeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-lg bg-surface-elevated hover:bg-surface-elevated/80 border border-border hover:border-accent/60 text-white font-mono text-xs font-semibold uppercase tracking-wider transition-all duration-200 shadow-md group active:scale-[0.98]"
+                className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-lg bg-surface-elevated hover:bg-surface-elevated/80 border border-border hover:border-accent/60 text-primary font-mono text-xs font-semibold uppercase tracking-wider transition-all duration-200 shadow-md group active:scale-[0.98]"
               >
                 <FileText className="w-4 h-4 text-accent-light group-hover:scale-110 transition-transform" />
                 <span>VIEW RESUME / CV</span>
-                <ArrowUpRight className="w-3.5 h-3.5 text-primary-dim group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                <ArrowUpRight className="w-3.5 h-3.5 text-primary-dim group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </a>
             </div>
           )}
@@ -153,7 +171,7 @@ export const About: React.FC<AboutProps> = ({ profile }) => {
                     {item.icon}
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-white mb-1.5 group-hover:text-accent-light transition-colors">
+                    <h3 className="text-base font-bold text-primary mb-1.5 group-hover:text-accent-light transition-colors">
                       {item.title}
                     </h3>
                     <p className="text-xs sm:text-sm text-primary-muted leading-relaxed">

@@ -121,7 +121,7 @@ export const EducationManager: React.FC<EducationManagerProps> = ({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight uppercase">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-primary tracking-tight uppercase">
             Education &amp; Academic Credentials
           </h2>
           <p className="text-xs text-primary-dim font-mono mt-1">
@@ -144,7 +144,7 @@ export const EducationManager: React.FC<EducationManagerProps> = ({
       {editingItem && (
         <form onSubmit={handleSave} className="bg-surface border border-accent/40 rounded-xl p-6 space-y-6 animate-in fade-in duration-150">
           <div className="flex items-center justify-between border-b border-border pb-4">
-            <h3 className="text-sm font-extrabold text-white uppercase tracking-wider">
+            <h3 className="text-sm font-extrabold text-primary uppercase tracking-wider">
               {isCreating ? 'Add Education Entry' : `Edit: ${editingItem.degree}`}
             </h3>
             <button
@@ -153,7 +153,7 @@ export const EducationManager: React.FC<EducationManagerProps> = ({
                 setEditingItem(null);
                 setIsCreating(false);
               }}
-              className="text-xs font-mono text-primary-dim hover:text-white"
+              className="text-xs font-mono text-primary-dim hover:text-primary"
             >
               CANCEL
             </button>
@@ -170,7 +170,7 @@ export const EducationManager: React.FC<EducationManagerProps> = ({
                 value={editingItem.degree}
                 onChange={(e) => setEditingItem({ ...editingItem, degree: e.target.value })}
                 placeholder="e.g. Computer Science & Engineering"
-                className={`w-full px-3.5 py-2 rounded-lg bg-surface-elevated border text-white text-sm ${
+                className={`w-full px-3.5 py-2 rounded-lg bg-surface-elevated border text-primary text-sm ${
                   errors.degree ? 'border-red-500' : 'border-border'
                 }`}
               />
@@ -187,7 +187,7 @@ export const EducationManager: React.FC<EducationManagerProps> = ({
                 value={editingItem.institution}
                 onChange={(e) => setEditingItem({ ...editingItem, institution: e.target.value })}
                 placeholder="e.g. Bachelor of Technology"
-                className={`w-full px-3.5 py-2 rounded-lg bg-surface-elevated border text-white text-sm ${
+                className={`w-full px-3.5 py-2 rounded-lg bg-surface-elevated border text-primary text-sm ${
                   errors.institution ? 'border-red-500' : 'border-border'
                 }`}
               />
@@ -204,7 +204,7 @@ export const EducationManager: React.FC<EducationManagerProps> = ({
                 value={editingItem.period}
                 onChange={(e) => setEditingItem({ ...editingItem, period: e.target.value })}
                 placeholder="e.g. 2020 — 2024"
-                className={`w-full px-3.5 py-2 rounded-lg bg-surface-elevated border text-white text-sm font-mono ${
+                className={`w-full px-3.5 py-2 rounded-lg bg-surface-elevated border text-primary text-sm font-mono ${
                   errors.period ? 'border-red-500' : 'border-border'
                 }`}
               />
@@ -221,7 +221,7 @@ export const EducationManager: React.FC<EducationManagerProps> = ({
                 value={editingItem.description}
                 onChange={(e) => setEditingItem({ ...editingItem, description: e.target.value })}
                 placeholder="Core coursework and foundations..."
-                className={`w-full px-3.5 py-2 rounded-lg bg-surface-elevated border text-white text-sm leading-relaxed ${
+                className={`w-full px-3.5 py-2 rounded-lg bg-surface-elevated border text-primary text-sm leading-relaxed ${
                   errors.description ? 'border-red-500' : 'border-border'
                 }`}
               />
@@ -236,7 +236,7 @@ export const EducationManager: React.FC<EducationManagerProps> = ({
               <div className="space-y-2">
                 {editingItem.highlights?.map((h, idx) => (
                   <div key={idx} className="flex items-center gap-2">
-                    <span className="w-4 h-4 rounded-full bg-cyan-950/60 text-cyan-400 text-[10px] flex items-center justify-center flex-shrink-0 border border-cyan-800/40">
+                    <span className="w-4 h-4 rounded-full bg-cyan-50 text-cyan-600 text-[10px] flex items-center justify-center flex-shrink-0 border border-cyan-200">
                       •
                     </span>
                     <span className="flex-1 text-xs text-primary-muted">{h}</span>
@@ -264,12 +264,12 @@ export const EducationManager: React.FC<EducationManagerProps> = ({
                     }
                   }}
                   placeholder="Add academic highlight or award..."
-                  className="flex-1 px-3 py-1.5 rounded bg-surface-elevated border border-border text-xs text-white"
+                  className="flex-1 px-3 py-1.5 rounded bg-surface-elevated border border-border text-xs text-primary"
                 />
                 <button
                   type="button"
                   onClick={handleAddHighlight}
-                  className="px-3 py-1.5 rounded bg-surface-elevated hover:bg-border text-xs font-mono font-semibold text-white border border-border"
+                  className="px-3 py-1.5 rounded bg-surface-elevated hover:bg-border text-xs font-mono font-semibold text-primary border border-border"
                 >
                   + Add
                 </button>
@@ -281,14 +281,14 @@ export const EducationManager: React.FC<EducationManagerProps> = ({
             <button
               type="button"
               onClick={() => setEditingItem(null)}
-              className="px-4 py-2 rounded bg-surface border border-border text-xs font-mono text-primary-muted hover:text-white"
+              className="px-4 py-2 rounded bg-surface border border-border text-xs font-mono text-primary-muted hover:text-primary"
             >
               CANCEL
             </button>
             <button
               type="submit"
               disabled={saveState === 'saving'}
-              className={`min-w-[130px] px-6 py-2 rounded text-white text-xs font-mono font-bold tracking-wider uppercase transition-all shadow-md flex items-center justify-center gap-2 ${
+              className={`min-w-[130px] px-6 py-2 rounded text-primary text-xs font-mono font-bold tracking-wider uppercase transition-all shadow-md flex items-center justify-center gap-2 ${
                 saveState === 'saved'
                   ? 'bg-emerald-600 shadow-emerald-900/30'
                   : 'bg-accent hover:bg-accent-hover shadow-accent/20'
@@ -319,7 +319,7 @@ export const EducationManager: React.FC<EducationManagerProps> = ({
         {educationList.length === 0 ? (
           <div className="p-12 text-center bg-surface border border-border rounded-xl space-y-2">
             <GraduationCap className="w-8 h-8 text-primary-dim mx-auto" />
-            <h3 className="text-sm font-bold text-white uppercase">No Education Entries Yet</h3>
+            <h3 className="text-sm font-bold text-primary uppercase">No Education Entries Yet</h3>
             <p className="text-xs text-primary-dim font-mono">
               Click "+ Add Education" to add your academic qualifications.
             </p>
@@ -332,11 +332,11 @@ export const EducationManager: React.FC<EducationManagerProps> = ({
             >
               <div className="space-y-3 flex-1">
                 <div className="flex flex-wrap items-center gap-3">
-                  <div className="p-2 rounded-lg bg-cyan-950/40 border border-cyan-800/40 text-cyan-400">
+                  <div className="p-2 rounded-lg bg-cyan-50 border border-cyan-200 text-cyan-600">
                     <GraduationCap className="w-4 h-4" />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-white">{edu.degree}</h3>
+                    <h3 className="text-base font-bold text-primary">{edu.degree}</h3>
                     <p className="text-xs font-mono text-accent-light uppercase">{edu.institution}</p>
                   </div>
                   <span className="ml-auto md:ml-0 px-2.5 py-0.5 text-xs font-mono text-primary-dim bg-surface-elevated rounded border border-border">
@@ -352,7 +352,7 @@ export const EducationManager: React.FC<EducationManagerProps> = ({
                   <ul className="space-y-1.5 pt-1">
                     {edu.highlights.map((h, i) => (
                       <li key={i} className="text-xs text-primary-muted flex items-start gap-2">
-                        <span className="text-cyan-400 mt-0.5">•</span>
+                        <span className="text-cyan-600 mt-0.5">•</span>
                         <span>{h}</span>
                       </li>
                     ))}
@@ -367,7 +367,7 @@ export const EducationManager: React.FC<EducationManagerProps> = ({
                     setIsCreating(false);
                     setErrors({});
                   }}
-                  className="p-2 rounded bg-surface-elevated hover:bg-border text-primary-muted hover:text-white border border-border"
+                  className="p-2 rounded bg-surface-elevated hover:bg-border text-primary-muted hover:text-primary border border-border"
                   title="Edit entry"
                   aria-label={`Edit ${edu.degree}`}
                 >
@@ -375,7 +375,7 @@ export const EducationManager: React.FC<EducationManagerProps> = ({
                 </button>
                 <button
                   onClick={() => setDeletingId(edu.id)}
-                  className="p-2 rounded bg-red-950/30 hover:bg-red-950/60 text-red-400 border border-red-800/40"
+                  className="p-2 rounded bg-red-50 hover:bg-red-50 text-red-400 border border-red-200"
                   title="Delete entry"
                   aria-label={`Delete ${edu.degree}`}
                 >

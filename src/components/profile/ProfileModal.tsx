@@ -78,7 +78,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/80 backdrop-blur-md"
+            className="fixed inset-0 bg-slate-900/35 backdrop-blur-md"
             aria-hidden="true"
           />
 
@@ -89,7 +89,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             exit={{ opacity: 0, scale: 0.94, y: 15 }}
             transition={{ type: 'spring', damping: 26, stiffness: 320 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-lg sm:max-w-xl bg-[#0E1015] border border-border-strong rounded-2xl p-6 sm:p-8 shadow-2xl shadow-black/80 overflow-hidden z-10"
+            className="relative w-full max-w-lg sm:max-w-xl bg-surface border border-border-strong rounded-2xl p-6 sm:p-8 shadow-2xl shadow-slate-900/15 overflow-hidden z-10"
             role="dialog"
             aria-modal="true"
             aria-labelledby="profile-modal-title"
@@ -115,7 +115,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
               <button
                 onClick={onClose}
-                className="p-1.5 rounded-lg bg-surface-elevated hover:bg-border text-primary-muted hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="p-1.5 rounded-lg bg-surface-elevated hover:bg-border text-primary-muted hover:text-primary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 aria-label="Close profile card"
               >
                 <X className="w-4 h-4" />
@@ -128,7 +128,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               <div className="flex flex-col sm:flex-row items-center sm:items-center gap-6 text-center sm:text-left">
                 {/* Enlarged Avatar */}
                 <div className="relative flex-shrink-0 group">
-                  <div className="w-36 h-36 sm:w-44 sm:h-44 rounded-2xl overflow-hidden border-2 border-accent/50 bg-surface-elevated shadow-2xl shadow-black/60 flex items-center justify-center ring-4 ring-accent/10">
+                  <div className="w-36 h-36 sm:w-44 sm:h-44 rounded-2xl overflow-hidden border-2 border-border-strong bg-surface-elevated shadow-md flex items-center justify-center ring-4 ring-accent/5">
                     {profile.profileImageUrl ? (
                       <img
                         src={profile.profileImageUrl}
@@ -136,20 +136,24 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                     ) : (
-                      <div className="w-full h-full bg-gradient-to-br from-accent/30 via-surface-elevated to-cyan-500/20 flex items-center justify-center text-4xl font-mono font-extrabold text-white">
+                      <div className="w-full h-full bg-gradient-to-br from-accent/30 via-surface-elevated to-cyan-500/20 flex items-center justify-center text-4xl font-mono font-extrabold text-primary">
                         {getInitials(profile.name)}
                       </div>
                     )}
                   </div>
                   {/* Status indicator on avatar corner */}
-                  <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-400 border-2 border-[#0E1015] shadow-[0_0_10px_rgba(52,211,153,0.9)]" />
+                  {/* Status indicator on avatar corner */}
+                  <span className="absolute -bottom-1 -right-1 w-4 h-4 flex items-center justify-center">
+                    <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 animate-ping" />
+                    <span className="relative inline-flex w-4 h-4 rounded-full bg-emerald-500 border-2 border-surface shadow-[0_0_10px_rgba(16,185,129,0.9)] animate-subtle-pulse" />
+                  </span>
                 </div>
 
                 {/* Name & Headline */}
                 <div className="space-y-2 flex-1 min-w-0">
                   <h2
                     id="profile-modal-title"
-                    className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight uppercase"
+                    className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight uppercase"
                   >
                     {profile.name}
                   </h2>
@@ -168,7 +172,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               {/* Status Badge */}
               {profile.status && (
                 <div className="p-3 rounded-xl bg-surface-elevated/70 border border-border/80 flex items-center gap-2.5 text-xs font-mono text-primary-muted">
-                  <Sparkles className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                  <Sparkles className="w-4 h-4 text-emerald-600 flex-shrink-0" />
                   <span className="leading-snug">{profile.status}</span>
                 </div>
               )}
@@ -197,11 +201,11 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   </div>
                   <button
                     onClick={copyEmail}
-                    className="p-1 rounded hover:bg-border text-primary-dim hover:text-white transition-colors flex-shrink-0"
+                    className="p-1 rounded hover:bg-border text-primary-dim hover:text-primary transition-colors flex-shrink-0"
                     title="Copy email"
                   >
                     {copied ? (
-                      <Check className="w-3.5 h-3.5 text-emerald-400" />
+                      <Check className="w-3.5 h-3.5 text-emerald-600" />
                     ) : (
                       <Copy className="w-3.5 h-3.5" />
                     )}
@@ -213,9 +217,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   <div className="flex items-center p-2.5 rounded-lg bg-surface-elevated border border-border text-xs font-mono">
                     <div className="flex items-center gap-2 min-w-0">
                       {profile.whatsapp ? (
-                        <MessageCircle className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
+                        <MessageCircle className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
                       ) : (
-                        <Phone className="w-3.5 h-3.5 text-cyan-400 flex-shrink-0" />
+                        <Phone className="w-3.5 h-3.5 text-cyan-600 flex-shrink-0" />
                       )}
                       <span className="text-primary truncate">
                         {profile.whatsapp || profile.phone}
@@ -233,7 +237,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                       href={profile.github}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-2 rounded-lg bg-surface-elevated hover:bg-border border border-border text-primary-muted hover:text-white transition-colors"
+                      className="p-2 rounded-lg bg-surface-elevated hover:bg-border border border-border text-primary-muted hover:text-primary transition-colors"
                       title="GitHub Profile"
                     >
                       <Github className="w-4 h-4" />
@@ -244,7 +248,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                       href={profile.linkedin}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-2 rounded-lg bg-surface-elevated hover:bg-border border border-border text-primary-muted hover:text-white transition-colors"
+                      className="p-2 rounded-lg bg-surface-elevated hover:bg-border border border-border text-primary-muted hover:text-primary transition-colors"
                       title="LinkedIn Profile"
                     >
                       <Linkedin className="w-4 h-4" />
@@ -258,7 +262,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                       href={profile.resumeUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface-elevated hover:bg-border text-white text-xs font-mono font-semibold uppercase border border-border transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface-elevated hover:bg-border text-primary text-xs font-mono font-semibold uppercase border border-border transition-colors"
                     >
                       <FileText className="w-3.5 h-3.5 text-accent-light" />
                       <span>Resume</span>
@@ -272,7 +276,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                       onClose();
                       if (onNavigateToContact) onNavigateToContact();
                     }}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white hover:bg-zinc-200 text-black text-xs font-mono font-semibold uppercase transition-colors"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-mono font-semibold uppercase transition-colors shadow-sm"
                   >
                     <span>Get in Touch</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />

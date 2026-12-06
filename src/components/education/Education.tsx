@@ -19,7 +19,7 @@ export const Education: React.FC<EducationProps> = ({ educationList }) => {
           <GraduationCap className="w-3.5 h-3.5" />
           <span>05 / ACADEMIC FOUNDATION</span>
         </div>
-        <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tightest uppercase">
+        <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-primary tracking-tightest uppercase">
           EDUCATION
         </h2>
         <p className="mt-3 text-sm sm:text-base text-primary-muted max-w-xl font-normal leading-relaxed">
@@ -46,7 +46,7 @@ export const Education: React.FC<EducationProps> = ({ educationList }) => {
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
               <div>
-                <h3 className="text-xl sm:text-2xl font-bold text-white mb-1 group-hover:text-accent-light transition-colors">
+                <h3 className="text-xl sm:text-2xl font-bold text-primary mb-1 group-hover:text-accent-light transition-colors">
                   {item.degree}
                 </h3>
                 <div className="text-sm sm:text-base font-semibold text-accent-light">
@@ -68,7 +68,7 @@ export const Education: React.FC<EducationProps> = ({ educationList }) => {
               <div className="space-y-2 pt-4 border-t border-border">
                 {item.highlights.map((highlight, i) => (
                   <div key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-primary-muted">
-                    <Award className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
+                    <Award className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
                     <span>{highlight}</span>
                   </div>
                 ))}

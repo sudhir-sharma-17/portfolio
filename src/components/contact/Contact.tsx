@@ -52,10 +52,10 @@ export const Contact: React.FC<ContactProps> = ({ profile, socialLinks }) => {
   const getSocialIcon = (icon: string) => {
     switch (icon.toLowerCase()) {
       case 'whatsapp':
-        return <WhatsAppIcon className="w-4 h-4 text-emerald-400" />;
+        return <WhatsAppIcon className="w-4 h-4 text-emerald-600" />;
       case 'phone':
       case 'call':
-        return <Phone className="w-4 h-4 text-cyan-400" />;
+        return <Phone className="w-4 h-4 text-cyan-600" />;
       case 'github':
         return <Github className="w-4 h-4" />;
       case 'linkedin':
@@ -108,7 +108,7 @@ export const Contact: React.FC<ContactProps> = ({ profile, socialLinks }) => {
               <span>06 / GET IN TOUCH</span>
             </div>
 
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tightest uppercase mb-3">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-primary tracking-tightest uppercase mb-3">
               LET'S BUILD SOMETHING.
             </h2>
 
@@ -123,23 +123,23 @@ export const Contact: React.FC<ContactProps> = ({ profile, socialLinks }) => {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group relative flex items-center justify-between p-3.5 sm:p-4 rounded-xl bg-emerald-950/20 hover:bg-emerald-950/40 border border-emerald-800/40 hover:border-emerald-500/60 shadow-md shadow-emerald-950/20 transition-all duration-200 active:scale-[0.98]"
+                className="group relative flex items-center justify-between p-3.5 sm:p-4 rounded-xl bg-emerald-50 hover:bg-emerald-50 border border-emerald-200 hover:border-emerald-500/60 shadow-md shadow-emerald-950/20 transition-all duration-200 active:scale-[0.98]"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 group-hover:bg-emerald-500/20 group-hover:text-emerald-300 transition-colors flex-shrink-0">
+                  <div className="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-600 group-hover:bg-emerald-500/20 group-hover:text-emerald-700 transition-colors flex-shrink-0">
                     <WhatsAppIcon className="w-4 h-4" />
                   </div>
                   <div>
-                    <div className="text-[11px] font-mono text-emerald-400 font-semibold uppercase tracking-wider flex items-center gap-1.5">
+                    <div className="text-[11px] font-mono text-emerald-600 font-semibold uppercase tracking-wider flex items-center gap-1.5">
                       <span>WhatsApp Direct</span>
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                     </div>
-                    <div className="text-xs sm:text-sm font-bold text-white group-hover:text-emerald-200 transition-colors mt-0.5">
+                    <div className="text-xs sm:text-sm font-bold text-primary group-hover:text-emerald-700 transition-colors mt-0.5">
                       Chat on WhatsApp
                     </div>
                   </div>
                 </div>
-                <div className="flex items-center gap-1 text-[11px] font-mono text-emerald-400 group-hover:text-white transition-colors">
+                <div className="flex items-center gap-1 text-[11px] font-mono text-emerald-600 group-hover:text-primary transition-colors">
                   <span className="hidden sm:inline">Message</span>
                   <ArrowUpRight className="w-3.5 h-3.5 transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                 </div>
@@ -152,14 +152,14 @@ export const Contact: React.FC<ContactProps> = ({ profile, socialLinks }) => {
                   className="flex items-center gap-3 flex-1 min-w-0"
                   title="Click to Call"
                 >
-                  <div className="w-9 h-9 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 group-hover:bg-cyan-500/20 group-hover:text-cyan-300 transition-colors flex-shrink-0">
+                  <div className="w-9 h-9 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-600 group-hover:bg-cyan-500/20 group-hover:text-cyan-700 transition-colors flex-shrink-0">
                     <PhoneCall className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-[11px] font-mono text-cyan-400 font-semibold uppercase tracking-wider">
+                    <div className="text-[11px] font-mono text-cyan-600 font-semibold uppercase tracking-wider">
                       Direct Phone
                     </div>
-                    <div className="text-xs sm:text-sm font-bold text-white truncate group-hover:text-accent-light transition-colors mt-0.5 font-mono">
+                    <div className="text-xs sm:text-sm font-bold text-primary truncate group-hover:text-accent-light transition-colors mt-0.5 font-mono">
                       {phoneValue}
                     </div>
                   </div>
@@ -169,10 +169,10 @@ export const Contact: React.FC<ContactProps> = ({ profile, socialLinks }) => {
                   onClick={copyPhoneToClipboard}
                   type="button"
                   title="Copy Phone Number"
-                  className="p-1.5 rounded-md bg-surface border border-border hover:border-accent/40 text-primary-dim hover:text-white transition-colors active:scale-95 ml-2 flex-shrink-0"
+                  className="p-1.5 rounded-md bg-surface border border-border hover:border-accent/40 text-primary-dim hover:text-primary transition-colors active:scale-95 ml-2 flex-shrink-0"
                 >
                   {copiedPhone ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    <Check className="w-3.5 h-3.5 text-emerald-600" />
                   ) : (
                     <Copy className="w-3.5 h-3.5" />
                   )}
@@ -184,7 +184,7 @@ export const Contact: React.FC<ContactProps> = ({ profile, socialLinks }) => {
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-6">
               <a
                 href={`mailto:${profile.email}?subject=Project%20Inquiry%20-%20Sudhir%20Sharma`}
-                className="group inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-white text-black font-semibold text-xs font-mono tracking-wider uppercase hover:bg-zinc-200 transition-all duration-150 shadow-md shadow-white/5 hover:shadow-white/15 active:scale-[0.98]"
+                className="group inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-accent text-white font-semibold text-xs font-mono tracking-wider uppercase hover:bg-zinc-200 transition-all duration-150 shadow-md shadow-white/5 hover:shadow-white/15 active:scale-[0.98]"
               >
                 <Mail className="w-3.5 h-3.5" />
                 <span>SEND AN EMAIL</span>
@@ -194,12 +194,12 @@ export const Contact: React.FC<ContactProps> = ({ profile, socialLinks }) => {
               <button
                 onClick={copyEmailToClipboard}
                 type="button"
-                className="group inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-surface-elevated hover:bg-surface-elevated/80 text-primary hover:text-white font-semibold text-xs font-mono tracking-wider uppercase border border-border hover:border-accent/40 transition-all active:scale-[0.98]"
+                className="group inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-surface-elevated hover:bg-surface-elevated/80 text-primary hover:text-primary font-semibold text-xs font-mono tracking-wider uppercase border border-border hover:border-accent/40 transition-all active:scale-[0.98]"
               >
                 {copiedEmail ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
-                    <span className="text-emerald-400 font-mono">EMAIL COPIED!</span>
+                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    <span className="text-emerald-600 font-mono">EMAIL COPIED!</span>
                   </>
                 ) : (
                   <>
@@ -229,7 +229,7 @@ export const Contact: React.FC<ContactProps> = ({ profile, socialLinks }) => {
                         {getSocialIcon(link.icon)}
                       </div>
                       <div>
-                        <div className="text-xs font-bold text-white group-hover:text-accent-light transition-colors">
+                        <div className="text-xs font-bold text-primary group-hover:text-accent-light transition-colors">
                           {link.name}
                         </div>
                         {link.handle && (
@@ -239,7 +239,7 @@ export const Contact: React.FC<ContactProps> = ({ profile, socialLinks }) => {
                         )}
                       </div>
                     </div>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-primary-dim group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                    <ArrowUpRight className="w-3.5 h-3.5 text-primary-dim group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
                   </a>
                 ))}
               </div>

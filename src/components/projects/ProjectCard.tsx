@@ -128,7 +128,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
 
           {/* Title */}
           <h3
-            className={`font-bold text-white group-hover:text-accent-light transition-colors leading-snug ${
+            className={`font-bold text-primary group-hover:text-accent-light transition-colors leading-snug ${
               isPrimaryFeatured
                 ? 'text-xl sm:text-2xl mb-2'
                 : 'text-base sm:text-lg mb-1.5'
@@ -157,7 +157,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
             {displayTech.map((tech) => (
               <span
                 key={tech}
-                className={`font-mono bg-surface-elevated text-primary-muted hover:text-white rounded border border-border transition-colors ${
+                className={`font-mono bg-surface-elevated text-primary-muted hover:text-primary rounded border border-border transition-colors ${
                   isPrimaryFeatured
                     ? 'px-2 py-0.5 text-xs'
                     : 'px-1.5 py-0.5 text-[10.5px]'
@@ -188,7 +188,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
         >
           <button
             onClick={() => onSelect(project)}
-            className={`inline-flex items-center gap-1.5 font-semibold font-mono tracking-wider text-white group-hover:text-accent-light transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm py-0.5 ${
+            className={`inline-flex items-center gap-1.5 font-semibold font-mono tracking-wider text-primary group-hover:text-accent-light transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm py-0.5 ${
               isPrimaryFeatured ? 'text-xs sm:text-sm' : 'text-[11px]'
             }`}
             aria-label={`View Case Study for ${project.title}`}

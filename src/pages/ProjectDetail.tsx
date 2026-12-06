@@ -55,7 +55,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
       >
         <button
           onClick={onBack}
-          className="group inline-flex items-center gap-2 text-xs font-mono font-semibold tracking-wider text-primary-muted hover:text-white uppercase transition-colors py-2 px-3.5 rounded-lg bg-surface border border-border hover:border-border-strong active:scale-95"
+          className="group inline-flex items-center gap-2 text-xs font-mono font-semibold tracking-wider text-primary-muted hover:text-primary uppercase transition-colors py-2 px-3.5 rounded-lg bg-surface border border-border hover:border-border-strong active:scale-95"
           aria-label="Back to selected work"
         >
           <ArrowLeft className="w-3.5 h-3.5 text-accent-light transform group-hover:-translate-x-1 transition-transform" />
@@ -67,7 +67,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
           {prevProject && (
             <button
               onClick={() => onSelectProject(prevProject)}
-              className="group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface border border-border text-xs font-mono text-primary-dim hover:text-white hover:border-border-strong transition-colors active:scale-95"
+              className="group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface border border-border text-xs font-mono text-primary-dim hover:text-primary hover:border-border-strong transition-colors active:scale-95"
               title={`Previous: ${prevProject.title}`}
             >
               <ArrowLeft className="w-3 h-3 text-accent-light transform group-hover:-translate-x-0.5 transition-transform" />
@@ -77,7 +77,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
           {nextProject && (
             <button
               onClick={() => onSelectProject(nextProject)}
-              className="group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface border border-border text-xs font-mono text-primary-dim hover:text-white hover:border-border-strong transition-colors active:scale-95"
+              className="group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface border border-border text-xs font-mono text-primary-dim hover:text-primary hover:border-border-strong transition-colors active:scale-95"
               title={`Next: ${nextProject.title}`}
             >
               <span>NEXT</span>
@@ -103,7 +103,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
           </span>
         </div>
 
-        <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tightest mb-6">
+        <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold text-primary tracking-tightest mb-6">
           {project.title}
         </h1>
 
@@ -133,7 +133,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
                 href={project.demoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-white text-black font-semibold text-xs sm:text-sm font-mono tracking-wider uppercase hover:bg-zinc-200 transition-all shadow-md active:scale-[0.98]"
+                className="group inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-accent text-white font-semibold text-xs sm:text-sm font-mono tracking-wider uppercase hover:bg-zinc-200 transition-all shadow-md active:scale-[0.98]"
               >
                 <span>LIVE DEMO</span>
                 <ExternalLink className="w-3.5 h-3.5 transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
@@ -145,7 +145,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
                 href={project.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-surface hover:bg-surface-elevated text-primary hover:text-white font-semibold text-xs sm:text-sm font-mono tracking-wider uppercase border border-border hover:border-border-strong transition-all active:scale-[0.98]"
+                className="group inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-surface hover:bg-surface-elevated text-primary hover:text-primary font-semibold text-xs sm:text-sm font-mono tracking-wider uppercase border border-border hover:border-border-strong transition-all active:scale-[0.98]"
               >
                 <Github className="w-4 h-4 text-accent-light" />
                 <span>SOURCE CODE</span>
@@ -181,7 +181,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
             <Sparkles className="w-3.5 h-3.5" />
             <span>01 / OVERVIEW</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-white mb-4">Project Summary</h2>
+          <h2 className="text-2xl sm:text-3xl font-bold text-primary mb-4">Project Summary</h2>
           <div className="bg-surface border border-border rounded-xl p-6 sm:p-8 text-primary-muted leading-relaxed text-sm sm:text-base">
             {project.overview}
           </div>
@@ -198,7 +198,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
                 <div className="text-xs font-mono font-semibold tracking-[0.18em] text-red-400 uppercase mb-2">
                   02 / THE CHALLENGE
                 </div>
-                <h2 className="text-xl sm:text-2xl font-bold text-white mb-4">The Problem</h2>
+                <h2 className="text-xl sm:text-2xl font-bold text-primary mb-4">The Problem</h2>
                 <p className="text-sm sm:text-base text-primary-muted leading-relaxed">
                   {project.problem}
                 </p>
@@ -210,10 +210,10 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
           {project.approach && (
             <section className="bg-surface border border-border rounded-xl p-6 sm:p-8 flex flex-col justify-between shadow-sm">
               <div>
-                <div className="text-xs font-mono font-semibold tracking-[0.18em] text-emerald-400 uppercase mb-2">
+                <div className="text-xs font-mono font-semibold tracking-[0.18em] text-emerald-600 uppercase mb-2">
                   03 / METHODOLOGY
                 </div>
-                <h2 className="text-xl sm:text-2xl font-bold text-white mb-4">The Approach</h2>
+                <h2 className="text-xl sm:text-2xl font-bold text-primary mb-4">The Approach</h2>
                 <p className="text-sm sm:text-base text-primary-muted leading-relaxed">
                   {project.approach}
                 </p>
@@ -238,7 +238,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
             <Terminal className="w-3.5 h-3.5" />
             <span>04 / ENGINEERING</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-white mb-6">Implementation Details</h2>
+          <h2 className="text-2xl sm:text-3xl font-bold text-primary mb-6">Implementation Details</h2>
           <div className="bg-surface border border-border rounded-xl p-6 sm:p-8 shadow-sm">
             <ul className="space-y-4">
               {implementation.map((item, i) => (
@@ -259,18 +259,18 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
       {/* 7. Key Results & Outcomes (Only shown if populated) */}
       {keyOutcomes.length > 0 && (
         <ScrollReveal className="mb-16">
-          <div className="flex items-center gap-2 text-xs font-mono font-semibold tracking-[0.18em] text-emerald-400 uppercase mb-2.5">
+          <div className="flex items-center gap-2 text-xs font-mono font-semibold tracking-[0.18em] text-emerald-600 uppercase mb-2.5">
             <CheckCircle2 className="w-3.5 h-3.5" />
             <span>05 / IMPACT</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-white mb-6">Results &amp; Key Outcomes</h2>
+          <h2 className="text-2xl sm:text-3xl font-bold text-primary mb-6">Results &amp; Key Outcomes</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {keyOutcomes.map((outcome, i) => (
               <div
                 key={i}
                 className="bg-surface border border-border hover:border-emerald-500/40 p-6 rounded-xl transition-colors"
               >
-                <div className="w-8 h-8 rounded-lg bg-emerald-950/60 border border-emerald-800/40 flex items-center justify-center text-emerald-400 mb-4">
+                <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 mb-4">
                   <CheckCircle2 className="w-4 h-4" />
                 </div>
                 <p className="text-sm text-primary-muted leading-relaxed">
@@ -291,7 +291,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
                 <Layers className="w-3.5 h-3.5" />
                 <span>SECTION / {sec.sectionType.toUpperCase()}</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-bold text-white mb-4">{sec.title}</h2>
+              <h2 className="text-xl sm:text-2xl font-bold text-primary mb-4">{sec.title}</h2>
               <div className="text-sm sm:text-base text-primary-muted leading-relaxed whitespace-pre-line">
                 {sec.content}
               </div>
@@ -303,7 +303,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
       {/* Previous & Next Project Navigation Cards */}
       <ScrollReveal className="pt-12 border-t border-border">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-base sm:text-lg font-bold text-white uppercase tracking-wider">
+          <h2 className="text-base sm:text-lg font-bold text-primary uppercase tracking-wider">
             Explore Other Work
           </h2>
           <button
@@ -325,7 +325,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
                 <span className="text-[10px] font-mono text-primary-dim uppercase block mb-1">
                   ← PREVIOUS CASE STUDY
                 </span>
-                <h3 className="text-sm sm:text-base font-bold text-white group-hover:text-accent-light transition-colors line-clamp-1">
+                <h3 className="text-sm sm:text-base font-bold text-primary group-hover:text-accent-light transition-colors line-clamp-1">
                   {prevProject.title}
                 </h3>
               </div>
@@ -348,7 +348,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
                 <span className="text-[10px] font-mono text-primary-dim uppercase block mb-1 text-right">
                   NEXT CASE STUDY →
                 </span>
-                <h3 className="text-sm sm:text-base font-bold text-white group-hover:text-accent-light transition-colors line-clamp-1 text-right">
+                <h3 className="text-sm sm:text-base font-bold text-primary group-hover:text-accent-light transition-colors line-clamp-1 text-right">
                   {nextProject.title}
                 </h3>
               </div>

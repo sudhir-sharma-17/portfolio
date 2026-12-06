@@ -60,8 +60,8 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
             <div
               className={`w-10 h-10 rounded-xl flex items-center justify-center ${
                 variant === 'danger'
-                  ? 'bg-red-950/60 border border-red-800/60 text-red-400'
-                  : 'bg-amber-950/60 border border-amber-800/60 text-amber-400'
+                  ? 'bg-red-50 border border-red-200 text-red-400'
+                  : 'bg-amber-50 border border-amber-200 text-amber-600'
               }`}
             >
               {variant === 'danger' ? (
@@ -73,7 +73,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
             <div>
               <h3
                 id="confirm-modal-title"
-                className="text-base sm:text-lg font-bold text-white uppercase tracking-tight"
+                className="text-base sm:text-lg font-bold text-primary uppercase tracking-tight"
               >
                 {title}
               </h3>
@@ -83,7 +83,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
           <button
             onClick={onCancel}
             disabled={isLoading}
-            className="text-primary-dim hover:text-white p-1 rounded transition-colors"
+            className="text-primary-dim hover:text-primary p-1 rounded transition-colors"
             aria-label="Close dialog"
           >
             <X className="w-4 h-4" />
@@ -101,7 +101,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
             type="button"
             onClick={onCancel}
             disabled={isLoading}
-            className="px-4 py-2 rounded-lg bg-surface border border-border text-xs font-mono text-primary-muted hover:text-white hover:border-primary-dim transition-colors"
+            className="px-4 py-2 rounded-lg bg-surface border border-border text-xs font-mono text-primary-muted hover:text-primary hover:border-primary-dim transition-colors"
           >
             {cancelLabel}
           </button>
@@ -110,7 +110,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
             type="button"
             onClick={onConfirm}
             disabled={isLoading}
-            className={`px-5 py-2 rounded-lg text-white text-xs font-mono font-bold tracking-wider uppercase transition-colors shadow-lg flex items-center gap-2 ${
+            className={`px-5 py-2 rounded-lg text-primary text-xs font-mono font-bold tracking-wider uppercase transition-colors shadow-lg flex items-center gap-2 ${
               variant === 'danger'
                 ? 'bg-red-600 hover:bg-red-700 shadow-red-900/30'
                 : 'bg-accent hover:bg-accent-hover shadow-accent/20'

@@ -24,6 +24,7 @@ import { ErrorBoundary } from '../components/common/ErrorBoundary';
 
 interface AdminAppProps {
   onViewSite: () => void;
+  onOpenHeroLayoutEditor?: () => void;
 }
 
 export type AdminAuthView = 'login' | 'forgot-password' | 'reset-password';
@@ -94,7 +95,7 @@ const parseSubroute = (): ParsedSubroute => {
   return { isAuthView: false, authView: 'login', tab };
 };
 
-export const AdminApp: React.FC<AdminAppProps> = ({ onViewSite }) => {
+export const AdminApp: React.FC<AdminAppProps> = ({ onViewSite, onOpenHeroLayoutEditor }) => {
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
@@ -415,6 +416,7 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onViewSite }) => {
               onProfileUpdated={(updated) => {
                 setProfile(updated);
               }}
+              onOpenVisualEditor={onOpenHeroLayoutEditor}
             />
           )}
 

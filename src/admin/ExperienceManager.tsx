@@ -142,7 +142,7 @@ export const ExperienceManager: React.FC<ExperienceManagerProps> = ({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight uppercase">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-primary tracking-tight uppercase">
             Work Experience &amp; Leadership
           </h2>
           <p className="text-xs text-primary-dim font-mono mt-1">
@@ -165,7 +165,7 @@ export const ExperienceManager: React.FC<ExperienceManagerProps> = ({
       {editingItem && (
         <form onSubmit={handleSave} className="bg-surface border border-accent/40 rounded-xl p-6 space-y-6 animate-in fade-in duration-150">
           <div className="flex items-center justify-between border-b border-border pb-4">
-            <h3 className="text-sm font-extrabold text-white uppercase tracking-wider">
+            <h3 className="text-sm font-extrabold text-primary uppercase tracking-wider">
               {isCreating ? 'Add Experience Entry' : `Edit: ${editingItem.role} at ${editingItem.organization}`}
             </h3>
             <button
@@ -174,7 +174,7 @@ export const ExperienceManager: React.FC<ExperienceManagerProps> = ({
                 setEditingItem(null);
                 setIsCreating(false);
               }}
-              className="text-xs font-mono text-primary-dim hover:text-white"
+              className="text-xs font-mono text-primary-dim hover:text-primary"
             >
               CANCEL
             </button>
@@ -191,7 +191,7 @@ export const ExperienceManager: React.FC<ExperienceManagerProps> = ({
                 value={editingItem.role}
                 onChange={(e) => setEditingItem({ ...editingItem, role: e.target.value })}
                 placeholder="e.g. AI & Software Developer"
-                className={`w-full px-3.5 py-2 rounded-lg bg-surface-elevated border text-white text-sm ${
+                className={`w-full px-3.5 py-2 rounded-lg bg-surface-elevated border text-primary text-sm ${
                   errors.role ? 'border-red-500' : 'border-border'
                 }`}
               />
@@ -208,7 +208,7 @@ export const ExperienceManager: React.FC<ExperienceManagerProps> = ({
                 value={editingItem.organization}
                 onChange={(e) => setEditingItem({ ...editingItem, organization: e.target.value })}
                 placeholder="e.g. AI & Software Solutions Lab"
-                className={`w-full px-3.5 py-2 rounded-lg bg-surface-elevated border text-white text-sm ${
+                className={`w-full px-3.5 py-2 rounded-lg bg-surface-elevated border text-primary text-sm ${
                   errors.organization ? 'border-red-500' : 'border-border'
                 }`}
               />
@@ -225,7 +225,7 @@ export const ExperienceManager: React.FC<ExperienceManagerProps> = ({
                 value={editingItem.period}
                 onChange={(e) => setEditingItem({ ...editingItem, period: e.target.value })}
                 placeholder="e.g. 2023 — Present"
-                className={`w-full px-3.5 py-2 rounded-lg bg-surface-elevated border text-white text-sm font-mono ${
+                className={`w-full px-3.5 py-2 rounded-lg bg-surface-elevated border text-primary text-sm font-mono ${
                   errors.period ? 'border-red-500' : 'border-border'
                 }`}
               />
@@ -242,7 +242,7 @@ export const ExperienceManager: React.FC<ExperienceManagerProps> = ({
                 value={editingItem.description}
                 onChange={(e) => setEditingItem({ ...editingItem, description: e.target.value })}
                 placeholder="Summary of responsibilities and focus areas..."
-                className={`w-full px-3.5 py-2 rounded-lg bg-surface-elevated border text-white text-sm leading-relaxed ${
+                className={`w-full px-3.5 py-2 rounded-lg bg-surface-elevated border text-primary text-sm leading-relaxed ${
                   errors.description ? 'border-red-500' : 'border-border'
                 }`}
               />
@@ -285,12 +285,12 @@ export const ExperienceManager: React.FC<ExperienceManagerProps> = ({
                     }
                   }}
                   placeholder="Add achievement bullet point..."
-                  className="flex-1 px-3 py-1.5 rounded bg-surface-elevated border border-border text-xs text-white"
+                  className="flex-1 px-3 py-1.5 rounded bg-surface-elevated border border-border text-xs text-primary"
                 />
                 <button
                   type="button"
                   onClick={handleAddAchievement}
-                  className="px-3 py-1.5 rounded bg-surface-elevated hover:bg-border text-xs font-mono font-semibold text-white border border-border"
+                  className="px-3 py-1.5 rounded bg-surface-elevated hover:bg-border text-xs font-mono font-semibold text-primary border border-border"
                 >
                   + Add
                 </button>
@@ -306,7 +306,7 @@ export const ExperienceManager: React.FC<ExperienceManagerProps> = ({
                 {editingItem.technologies.map((t) => (
                   <span
                     key={t}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface text-xs font-mono text-white border border-border"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface text-xs font-mono text-primary border border-border"
                   >
                     <span>{t}</span>
                     <button
@@ -333,12 +333,12 @@ export const ExperienceManager: React.FC<ExperienceManagerProps> = ({
                     }
                   }}
                   placeholder="Add technology..."
-                  className="flex-1 px-3 py-1.5 rounded bg-surface-elevated border border-border text-xs font-mono text-white"
+                  className="flex-1 px-3 py-1.5 rounded bg-surface-elevated border border-border text-xs font-mono text-primary"
                 />
                 <button
                   type="button"
                   onClick={handleAddTech}
-                  className="px-3 py-1.5 rounded bg-surface-elevated hover:bg-border text-xs font-mono text-white border border-border"
+                  className="px-3 py-1.5 rounded bg-surface-elevated hover:bg-border text-xs font-mono text-primary border border-border"
                 >
                   + Add
                 </button>
@@ -350,14 +350,14 @@ export const ExperienceManager: React.FC<ExperienceManagerProps> = ({
             <button
               type="button"
               onClick={() => setEditingItem(null)}
-              className="px-4 py-2 rounded bg-surface border border-border text-xs font-mono text-primary-muted hover:text-white"
+              className="px-4 py-2 rounded bg-surface border border-border text-xs font-mono text-primary-muted hover:text-primary"
             >
               CANCEL
             </button>
             <button
               type="submit"
               disabled={saveState === 'saving'}
-              className={`min-w-[130px] px-6 py-2 rounded text-white text-xs font-mono font-bold tracking-wider uppercase transition-all shadow-md flex items-center justify-center gap-2 ${
+              className={`min-w-[130px] px-6 py-2 rounded text-primary text-xs font-mono font-bold tracking-wider uppercase transition-all shadow-md flex items-center justify-center gap-2 ${
                 saveState === 'saved'
                   ? 'bg-emerald-600 shadow-emerald-900/30'
                   : 'bg-accent hover:bg-accent-hover shadow-accent/20'
@@ -388,7 +388,7 @@ export const ExperienceManager: React.FC<ExperienceManagerProps> = ({
         {experienceList.length === 0 ? (
           <div className="p-12 text-center bg-surface border border-border rounded-xl space-y-2">
             <Briefcase className="w-8 h-8 text-primary-dim mx-auto" />
-            <h3 className="text-sm font-bold text-white uppercase">No Experience Entries Yet</h3>
+            <h3 className="text-sm font-bold text-primary uppercase">No Experience Entries Yet</h3>
             <p className="text-xs text-primary-dim font-mono">
               Click "+ Add Experience" to record your career background.
             </p>
@@ -401,11 +401,11 @@ export const ExperienceManager: React.FC<ExperienceManagerProps> = ({
             >
               <div className="space-y-3 flex-1">
                 <div className="flex flex-wrap items-center gap-3">
-                  <div className="p-2 rounded-lg bg-emerald-950/40 border border-emerald-800/40 text-emerald-400">
+                  <div className="p-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-600">
                     <Briefcase className="w-4 h-4" />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-white">{exp.role}</h3>
+                    <h3 className="text-base font-bold text-primary">{exp.role}</h3>
                     <p className="text-xs font-mono text-accent-light uppercase">{exp.organization}</p>
                   </div>
                   <span className="ml-auto md:ml-0 px-2.5 py-0.5 text-xs font-mono text-primary-dim bg-surface-elevated rounded border border-border">
@@ -447,7 +447,7 @@ export const ExperienceManager: React.FC<ExperienceManagerProps> = ({
                     setIsCreating(false);
                     setErrors({});
                   }}
-                  className="p-2 rounded bg-surface-elevated hover:bg-border text-primary-muted hover:text-white border border-border"
+                  className="p-2 rounded bg-surface-elevated hover:bg-border text-primary-muted hover:text-primary border border-border"
                   title="Edit entry"
                   aria-label={`Edit ${exp.role}`}
                 >
@@ -455,7 +455,7 @@ export const ExperienceManager: React.FC<ExperienceManagerProps> = ({
                 </button>
                 <button
                   onClick={() => setDeletingId(exp.id)}
-                  className="p-2 rounded bg-red-950/30 hover:bg-red-950/60 text-red-400 border border-red-800/40"
+                  className="p-2 rounded bg-red-50 hover:bg-red-50 text-red-400 border border-red-200"
                   title="Delete entry"
                   aria-label={`Delete ${exp.role}`}
                 >

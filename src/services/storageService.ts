@@ -72,6 +72,7 @@ export const storageService = {
         .upload(filePath, file, {
           cacheControl: '3600',
           upsert: true,
+          contentType: file.type || undefined,
         });
 
       if (uploadError) {

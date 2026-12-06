@@ -13,11 +13,11 @@ export const Footer: React.FC<FooterProps> = ({ profile, socialLinks, onScrollTo
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-background border-t border-border py-12 px-4 sm:px-6 lg:px-8">
+    <footer className="bg-background/75 backdrop-blur-sm border-t border-border py-4 sm:py-5 px-4 sm:px-6 lg:px-8 relative z-10">
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
         {/* Left: Branding */}
         <div className="text-center md:text-left">
-          <div className="font-bold text-sm sm:text-base text-white tracking-widest uppercase">
+          <div className="font-bold text-sm sm:text-base text-primary tracking-widest uppercase">
             {profile.name}
           </div>
           <div className="text-xs font-mono text-primary-dim tracking-wider uppercase mt-0.5">
@@ -32,7 +32,7 @@ export const Footer: React.FC<FooterProps> = ({ profile, socialLinks, onScrollTo
               href={profile.resumeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs font-mono text-accent-light hover:text-white transition-colors uppercase font-semibold"
+              className="text-xs font-mono text-accent-light hover:text-primary transition-colors uppercase font-semibold"
             >
               Resume (PDF)
             </a>
@@ -43,7 +43,7 @@ export const Footer: React.FC<FooterProps> = ({ profile, socialLinks, onScrollTo
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs font-mono text-primary-muted hover:text-white transition-colors uppercase"
+              className="text-xs font-mono text-primary-muted hover:text-primary transition-colors uppercase"
             >
               {link.name}
             </a>
@@ -65,7 +65,7 @@ export const Footer: React.FC<FooterProps> = ({ profile, socialLinks, onScrollTo
           )}
           <button
             onClick={onScrollToTop}
-            className="p-2 rounded-md bg-surface border border-border hover:border-primary-dim text-primary-dim hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="p-2 rounded-md bg-surface border border-border hover:border-primary-dim text-primary-dim hover:text-primary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             aria-label="Scroll to top of page"
           >
             <ArrowUp className="w-3.5 h-3.5" />

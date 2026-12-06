@@ -227,7 +227,7 @@ export const CustomSectionsManager: React.FC<CustomSectionsManagerProps> = ({
       {/* Header */}
       <div className="bg-surface border border-border rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-lg font-bold text-white uppercase tracking-wider flex items-center gap-2">
+          <h2 className="text-lg font-bold text-primary uppercase tracking-wider flex items-center gap-2">
             <Layers className="w-5 h-5 text-accent-light" />
             <span>Home Screen Custom Sections</span>
           </h2>
@@ -251,12 +251,12 @@ export const CustomSectionsManager: React.FC<CustomSectionsManagerProps> = ({
       {sections.length === 0 ? (
         <div className="bg-surface border border-dashed border-border rounded-xl p-12 text-center space-y-3">
           <Layers className="w-9 h-9 text-primary-dim mx-auto" />
-          <h3 className="text-base font-bold text-white uppercase tracking-wider">
+          <h3 className="text-base font-bold text-primary uppercase tracking-wider">
             No Custom Sections Yet
           </h3>
           <p className="text-xs text-primary-muted max-w-md mx-auto leading-relaxed">
-            Create a section like <span className="text-white font-semibold">Research Papers</span> or{' '}
-            <span className="text-white font-semibold">Publications</span>, then add cards with images, external links, and skill tags. It will appear directly on your Home screen.
+            Create a section like <span className="text-primary font-semibold">Research Papers</span> or{' '}
+            <span className="text-primary font-semibold">Publications</span>, then add cards with images, external links, and skill tags. It will appear directly on your Home screen.
           </p>
           <div className="pt-2">
             <button
@@ -286,14 +286,14 @@ export const CustomSectionsManager: React.FC<CustomSectionsManagerProps> = ({
                     <span
                       className={`px-2 py-0.5 text-[10px] font-mono rounded border uppercase ${
                         section.visible !== false
-                          ? 'bg-emerald-950/50 border-emerald-800/50 text-emerald-300'
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
                           : 'bg-surface-elevated border-border text-primary-dim'
                       }`}
                     >
                       {section.visible !== false ? 'Visible on Home' : 'Hidden'}
                     </span>
                   </div>
-                  <h3 className="text-xl font-extrabold text-white uppercase tracking-tight">
+                  <h3 className="text-xl font-extrabold text-primary uppercase tracking-tight">
                     {section.title}
                   </h3>
                   {section.subtitle && (
@@ -307,7 +307,7 @@ export const CustomSectionsManager: React.FC<CustomSectionsManagerProps> = ({
                     onClick={() => handleMoveSection(idx, -1)}
                     disabled={idx === 0}
                     title="Move up"
-                    className="p-2 rounded-lg bg-surface-elevated border border-border text-primary-muted hover:text-white disabled:opacity-30 transition-colors"
+                    className="p-2 rounded-lg bg-surface-elevated border border-border text-primary-muted hover:text-primary disabled:opacity-30 transition-colors"
                   >
                     <ArrowUp className="w-4 h-4" />
                   </button>
@@ -316,7 +316,7 @@ export const CustomSectionsManager: React.FC<CustomSectionsManagerProps> = ({
                     onClick={() => handleMoveSection(idx, 1)}
                     disabled={idx === sections.length - 1}
                     title="Move down"
-                    className="p-2 rounded-lg bg-surface-elevated border border-border text-primary-muted hover:text-white disabled:opacity-30 transition-colors"
+                    className="p-2 rounded-lg bg-surface-elevated border border-border text-primary-muted hover:text-primary disabled:opacity-30 transition-colors"
                   >
                     <ArrowDown className="w-4 h-4" />
                   </button>
@@ -324,7 +324,7 @@ export const CustomSectionsManager: React.FC<CustomSectionsManagerProps> = ({
                     type="button"
                     onClick={() => handleToggleVisible(section)}
                     title={section.visible !== false ? 'Hide section' : 'Show section'}
-                    className="p-2 rounded-lg bg-surface-elevated border border-border text-primary-muted hover:text-white transition-colors"
+                    className="p-2 rounded-lg bg-surface-elevated border border-border text-primary-muted hover:text-primary transition-colors"
                   >
                     {section.visible !== false ? (
                       <Eye className="w-4 h-4" />
@@ -336,7 +336,7 @@ export const CustomSectionsManager: React.FC<CustomSectionsManagerProps> = ({
                     type="button"
                     onClick={() => openEditSectionModal(section)}
                     title="Edit section"
-                    className="p-2 rounded-lg bg-surface-elevated border border-border text-primary-muted hover:text-white transition-colors"
+                    className="p-2 rounded-lg bg-surface-elevated border border-border text-primary-muted hover:text-primary transition-colors"
                   >
                     <Pencil className="w-4 h-4" />
                   </button>
@@ -344,7 +344,7 @@ export const CustomSectionsManager: React.FC<CustomSectionsManagerProps> = ({
                     type="button"
                     onClick={() => handleDeleteSection(section.id)}
                     title="Delete section"
-                    className="p-2 rounded-lg bg-surface-elevated border border-border text-primary-muted hover:text-rose-400 transition-colors"
+                    className="p-2 rounded-lg bg-surface-elevated border border-border text-primary-muted hover:text-rose-600 transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -379,20 +379,20 @@ export const CustomSectionsManager: React.FC<CustomSectionsManagerProps> = ({
                                 {[item.category, item.date].filter(Boolean).join(' • ')}
                               </div>
                             )}
-                            <h4 className="text-sm font-bold text-white">{item.title}</h4>
+                            <h4 className="text-sm font-bold text-primary">{item.title}</h4>
                           </div>
                           <div className="flex items-center gap-1 flex-shrink-0">
                             <button
                               type="button"
                               onClick={() => openEditItemModal(section.id, item)}
-                              className="p-1.5 rounded bg-surface border border-border text-primary-dim hover:text-white transition-colors"
+                              className="p-1.5 rounded bg-surface border border-border text-primary-dim hover:text-primary transition-colors"
                             >
                               <Pencil className="w-3.5 h-3.5" />
                             </button>
                             <button
                               type="button"
                               onClick={() => handleDeleteItem(section.id, item.id)}
-                              className="p-1.5 rounded bg-surface border border-border text-primary-dim hover:text-rose-400 transition-colors"
+                              className="p-1.5 rounded bg-surface border border-border text-primary-dim hover:text-rose-600 transition-colors"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -455,13 +455,13 @@ export const CustomSectionsManager: React.FC<CustomSectionsManagerProps> = ({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-white uppercase tracking-wider">
+              <h3 className="text-base font-bold text-primary uppercase tracking-wider">
                 {editingSectionId ? 'Edit Home Section' : 'New Home Section'}
               </h3>
               <button
                 type="button"
                 onClick={() => setSectionModalOpen(false)}
-                className="p-1.5 rounded-lg bg-surface-elevated border border-border text-primary-muted hover:text-white"
+                className="p-1.5 rounded-lg bg-surface-elevated border border-border text-primary-muted hover:text-primary"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -477,7 +477,7 @@ export const CustomSectionsManager: React.FC<CustomSectionsManagerProps> = ({
                   value={secEyebrow}
                   onChange={(e) => setSecEyebrow(e.target.value)}
                   placeholder="e.g. 02 / RESEARCH & PUBLICATIONS"
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-sm text-white placeholder:text-primary-dim outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-sm text-primary placeholder:text-primary-dim outline-none"
                 />
               </div>
 
@@ -491,7 +491,7 @@ export const CustomSectionsManager: React.FC<CustomSectionsManagerProps> = ({
                   value={secTitle}
                   onChange={(e) => setSecTitle(e.target.value)}
                   placeholder="e.g. RESEARCH PAPERS"
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-sm text-white placeholder:text-primary-dim outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-sm text-primary placeholder:text-primary-dim outline-none"
                 />
               </div>
 
@@ -504,7 +504,7 @@ export const CustomSectionsManager: React.FC<CustomSectionsManagerProps> = ({
                   value={secSubtitle}
                   onChange={(e) => setSecSubtitle(e.target.value)}
                   placeholder="Brief description shown under the section heading..."
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-sm text-white placeholder:text-primary-dim outline-none resize-none"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-sm text-primary placeholder:text-primary-dim outline-none resize-none"
                 />
               </div>
 
@@ -522,7 +522,7 @@ export const CustomSectionsManager: React.FC<CustomSectionsManagerProps> = ({
                 <button
                   type="button"
                   onClick={() => setSectionModalOpen(false)}
-                  className="px-4 py-2 rounded-lg bg-surface-elevated border border-border text-xs font-semibold text-primary-muted hover:text-white uppercase tracking-wider"
+                  className="px-4 py-2 rounded-lg bg-surface-elevated border border-border text-xs font-semibold text-primary-muted hover:text-primary uppercase tracking-wider"
                 >
                   Cancel
                 </button>
@@ -549,13 +549,13 @@ export const CustomSectionsManager: React.FC<CustomSectionsManagerProps> = ({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-white uppercase tracking-wider">
+              <h3 className="text-base font-bold text-primary uppercase tracking-wider">
                 {editingItemId ? 'Edit Section Item' : 'Add Item to Section'}
               </h3>
               <button
                 type="button"
                 onClick={() => setItemModalOpen(false)}
-                className="p-1.5 rounded-lg bg-surface-elevated border border-border text-primary-muted hover:text-white"
+                className="p-1.5 rounded-lg bg-surface-elevated border border-border text-primary-muted hover:text-primary"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -572,7 +572,7 @@ export const CustomSectionsManager: React.FC<CustomSectionsManagerProps> = ({
                   value={itemTitle}
                   onChange={(e) => setItemTitle(e.target.value)}
                   placeholder="e.g. Explainable Raga Classification Using Neuro-Symbolic AI"
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-sm text-white placeholder:text-primary-dim outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-sm text-primary placeholder:text-primary-dim outline-none"
                 />
               </div>
 
@@ -586,7 +586,7 @@ export const CustomSectionsManager: React.FC<CustomSectionsManagerProps> = ({
                     value={itemCategory}
                     onChange={(e) => setItemCategory(e.target.value)}
                     placeholder="e.g. IEEE / AI RESEARCH"
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-sm text-white placeholder:text-primary-dim outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-sm text-primary placeholder:text-primary-dim outline-none"
                   />
                 </div>
                 <div>
@@ -598,7 +598,7 @@ export const CustomSectionsManager: React.FC<CustomSectionsManagerProps> = ({
                     value={itemDate}
                     onChange={(e) => setItemDate(e.target.value)}
                     placeholder="e.g. 2026"
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-sm text-white placeholder:text-primary-dim outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-sm text-primary placeholder:text-primary-dim outline-none"
                   />
                 </div>
               </div>
@@ -613,7 +613,7 @@ export const CustomSectionsManager: React.FC<CustomSectionsManagerProps> = ({
                   value={itemDescription}
                   onChange={(e) => setItemDescription(e.target.value)}
                   placeholder="Abstract, summary, or key highlights..."
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-sm text-white placeholder:text-primary-dim outline-none resize-none"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-sm text-primary placeholder:text-primary-dim outline-none resize-none"
                 />
               </div>
 
@@ -627,7 +627,7 @@ export const CustomSectionsManager: React.FC<CustomSectionsManagerProps> = ({
                   value={itemImageUrl}
                   onChange={(e) => setItemImageUrl(e.target.value)}
                   placeholder="https://example.com/paper-cover.png"
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-sm text-white placeholder:text-primary-dim outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-sm text-primary placeholder:text-primary-dim outline-none"
                 />
               </div>
 
@@ -641,7 +641,7 @@ export const CustomSectionsManager: React.FC<CustomSectionsManagerProps> = ({
                     value={itemLinkUrl}
                     onChange={(e) => setItemLinkUrl(e.target.value)}
                     placeholder="https://arxiv.org/abs/... or /#work"
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-sm text-white placeholder:text-primary-dim outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-sm text-primary placeholder:text-primary-dim outline-none"
                   />
                 </div>
                 <div>
@@ -653,7 +653,7 @@ export const CustomSectionsManager: React.FC<CustomSectionsManagerProps> = ({
                     value={itemLinkLabel}
                     onChange={(e) => setItemLinkLabel(e.target.value)}
                     placeholder="READ PAPER"
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-sm text-white placeholder:text-primary-dim outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-sm text-primary placeholder:text-primary-dim outline-none"
                   />
                 </div>
               </div>
@@ -678,7 +678,7 @@ export const CustomSectionsManager: React.FC<CustomSectionsManagerProps> = ({
                   value={itemSkillsText}
                   onChange={(e) => setItemSkillsText(e.target.value)}
                   placeholder="e.g. PyTorch, Audio DSP, NLP, Research"
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-sm text-white placeholder:text-primary-dim outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-sm text-primary placeholder:text-primary-dim outline-none"
                 />
               </div>
 
@@ -686,7 +686,7 @@ export const CustomSectionsManager: React.FC<CustomSectionsManagerProps> = ({
                 <button
                   type="button"
                   onClick={() => setItemModalOpen(false)}
-                  className="px-4 py-2 rounded-lg bg-surface-elevated border border-border text-xs font-semibold text-primary-muted hover:text-white uppercase tracking-wider"
+                  className="px-4 py-2 rounded-lg bg-surface-elevated border border-border text-xs font-semibold text-primary-muted hover:text-primary uppercase tracking-wider"
                 >
                   Cancel
                 </button>

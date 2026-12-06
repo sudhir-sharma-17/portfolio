@@ -308,7 +308,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
         <div className="flex items-center gap-3">
           <button
             onClick={handleBackAttempt}
-            className="p-2 rounded bg-surface border border-border hover:border-primary-dim text-primary-muted hover:text-white transition-colors"
+            className="p-2 rounded bg-surface border border-border hover:border-primary-dim text-primary-muted hover:text-primary transition-colors"
             title="Back to projects list"
             aria-label="Back to projects list"
           >
@@ -316,7 +316,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
           </button>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight uppercase">
+              <h2 className="text-xl sm:text-2xl font-extrabold text-primary tracking-tight uppercase">
                 {isEditing ? `Edit "${project.title}"` : 'Create New Project'}
               </h2>
               {isDirty && (
@@ -334,7 +334,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
           <button
             type="button"
             onClick={() => setShowPreview(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface hover:bg-surface-elevated border border-border text-xs font-mono font-semibold text-primary hover:text-white transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface hover:bg-surface-elevated border border-border text-xs font-mono font-semibold text-primary hover:text-primary transition-colors"
           >
             <Eye className="w-3.5 h-3.5 text-accent-light" />
             <span>PREVIEW</span>
@@ -343,7 +343,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
           <button
             type="button"
             onClick={handleBackAttempt}
-            className="px-3.5 py-2 rounded-lg bg-surface border border-border text-xs font-mono text-primary-muted hover:text-white transition-colors"
+            className="px-3.5 py-2 rounded-lg bg-surface border border-border text-xs font-mono text-primary-muted hover:text-primary transition-colors"
           >
             CANCEL
           </button>
@@ -400,8 +400,8 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
                 onChange={(e) => handleFieldChange('status', e.target.value as ProjectStatus)}
                 className={`px-3 py-1 rounded text-xs font-mono font-semibold uppercase border transition-colors ${
                   project.status === 'draft'
-                    ? 'bg-amber-950/60 border-amber-800/60 text-amber-300'
-                    : 'bg-emerald-950/60 border-emerald-800/60 text-emerald-300'
+                    ? 'bg-amber-50 border-amber-200 text-amber-700'
+                    : 'bg-emerald-50 border-emerald-200 text-emerald-700'
                 }`}
               >
                 <option value="published">● Published (Live)</option>
@@ -421,7 +421,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
                 value={project.title}
                 onChange={(e) => handleTitleChange(e.target.value)}
                 placeholder="e.g. Multilingual AI Chatbot"
-                className={`w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border text-white text-sm transition-colors ${
+                className={`w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border text-primary text-sm transition-colors ${
                   fieldErrors.title ? 'border-red-500 focus:border-red-400' : 'border-border focus:border-accent'
                 }`}
               />
@@ -442,7 +442,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
                 value={project.slug}
                 onChange={(e) => handleFieldChange('slug', slugify(e.target.value))}
                 placeholder="e.g. multilingual-ai-chatbot"
-                className={`w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border text-white text-sm font-mono transition-colors ${
+                className={`w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border text-primary text-sm font-mono transition-colors ${
                   fieldErrors.slug ? 'border-red-500 focus:border-red-400' : 'border-border focus:border-accent'
                 }`}
               />
@@ -463,7 +463,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
                 value={project.category}
                 onChange={(e) => handleFieldChange('category', e.target.value)}
                 placeholder="e.g. AI / NLP / Generative AI"
-                className={`w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border text-white text-sm ${
+                className={`w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border text-primary text-sm ${
                   fieldErrors.category ? 'border-red-500' : 'border-border focus:border-accent'
                 }`}
               />
@@ -476,7 +476,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
               <select
                 value={project.type}
                 onChange={(e) => handleFieldChange('type', e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-white text-sm font-mono"
+                className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-primary text-sm font-mono"
               >
                 <option value="ai-chatbot">AI Chatbot Mockup</option>
                 <option value="police-intelligence">Police Intelligence Map/Terminal</option>
@@ -495,7 +495,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
                 value={project.shortDescription}
                 onChange={(e) => handleFieldChange('shortDescription', e.target.value)}
                 placeholder="A concise summary of the system architecture..."
-                className={`w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border text-white text-sm leading-relaxed ${
+                className={`w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border text-primary text-sm leading-relaxed ${
                   fieldErrors.shortDescription ? 'border-red-500' : 'border-border focus:border-accent'
                 }`}
               />
@@ -514,7 +514,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
                 min="1"
                 value={project.displayOrder ?? 1}
                 onChange={(e) => handleFieldChange('displayOrder', parseInt(e.target.value) || 1)}
-                className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-white text-sm font-mono"
+                className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-primary text-sm font-mono"
               />
             </div>
 
@@ -526,7 +526,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
                   onChange={(e) => handleFieldChange('featured', e.target.checked)}
                   className="w-4 h-4 rounded border-border text-accent focus:ring-accent"
                 />
-                <span className="text-xs font-mono font-semibold text-white uppercase">
+                <span className="text-xs font-mono font-semibold text-primary uppercase">
                   Featured on Homepage
                 </span>
               </label>
@@ -547,7 +547,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
                   type="text"
                   value={project.accentColor || '#6366F1'}
                   onChange={(e) => handleFieldChange('accentColor', e.target.value)}
-                  className="flex-1 px-3.5 py-2 rounded-lg bg-surface-elevated border border-border text-xs font-mono text-white"
+                  className="flex-1 px-3.5 py-2 rounded-lg bg-surface-elevated border border-border text-xs font-mono text-primary"
                 />
               </div>
             </div>
@@ -564,7 +564,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
             {project.technologies.map((tech) => (
               <span
                 key={tech}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-surface-elevated text-xs font-mono text-white border border-border"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-surface-elevated text-xs font-mono text-primary border border-border"
               >
                 <span>{tech}</span>
                 <button
@@ -591,12 +591,12 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
                 }
               }}
               placeholder="Add technology (e.g. FastAPI, Vector DB)..."
-              className="flex-1 px-3.5 py-2 rounded-lg bg-surface-elevated border border-border focus:border-accent text-white text-xs font-mono"
+              className="flex-1 px-3.5 py-2 rounded-lg bg-surface-elevated border border-border focus:border-accent text-primary text-xs font-mono"
             />
             <button
               type="button"
               onClick={handleAddTech}
-              className="px-4 py-2 rounded-lg bg-surface-elevated hover:bg-border text-xs font-mono font-semibold text-white border border-border uppercase"
+              className="px-4 py-2 rounded-lg bg-surface-elevated hover:bg-border text-xs font-mono font-semibold text-primary border border-border uppercase"
             >
               + ADD
             </button>
@@ -619,7 +619,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
                 value={project.githubUrl || ''}
                 onChange={(e) => handleFieldChange('githubUrl', e.target.value)}
                 placeholder="https://github.com/..."
-                className={`w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border text-white text-xs font-mono ${
+                className={`w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border text-primary text-xs font-mono ${
                   fieldErrors.githubUrl ? 'border-red-500' : 'border-border focus:border-accent'
                 }`}
               />
@@ -639,7 +639,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
                 value={project.demoUrl || ''}
                 onChange={(e) => handleFieldChange('demoUrl', e.target.value)}
                 placeholder="https://demo.example.com"
-                className={`w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border text-white text-xs font-mono ${
+                className={`w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border text-primary text-xs font-mono ${
                   fieldErrors.demoUrl ? 'border-red-500' : 'border-border focus:border-accent'
                 }`}
               />
@@ -665,17 +665,17 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
                       className="w-16 h-12 rounded object-cover border border-border"
                     />
                     <div className="truncate max-w-sm">
-                      <span className="text-xs font-mono text-white block truncate">
+                      <span className="text-xs font-mono text-primary block truncate">
                         {project.coverImageUrl}
                       </span>
-                      <span className="text-[10px] font-mono text-emerald-400">
+                      <span className="text-[10px] font-mono text-emerald-600">
                         Cover Image Active
                       </span>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <label className="px-3 py-1.5 rounded bg-surface hover:bg-surface/80 border border-border text-xs font-mono text-primary hover:text-white cursor-pointer transition-colors">
+                    <label className="px-3 py-1.5 rounded bg-surface hover:bg-surface/80 border border-border text-xs font-mono text-primary hover:text-primary cursor-pointer transition-colors">
                       <span>{uploadingCover ? 'Uploading...' : 'Replace Image'}</span>
                       <input
                         type="file"
@@ -688,7 +688,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
                     <button
                       type="button"
                       onClick={handleRemoveCover}
-                      className="px-3 py-1.5 rounded bg-red-950/30 hover:bg-red-950/60 border border-red-800/40 text-red-400 text-xs font-mono transition-colors"
+                      className="px-3 py-1.5 rounded bg-red-50 hover:bg-red-50 border border-red-200 text-red-400 text-xs font-mono transition-colors"
                     >
                       Remove
                     </button>
@@ -696,7 +696,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
                 </div>
               ) : (
                 <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                  <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-elevated hover:bg-surface-elevated/80 border border-border text-xs font-mono text-primary hover:text-white cursor-pointer transition-colors">
+                  <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-elevated hover:bg-surface-elevated/80 border border-border text-xs font-mono text-primary hover:text-primary cursor-pointer transition-colors">
                     <Upload className="w-3.5 h-3.5 text-accent-light" />
                     <span>{uploadingCover ? 'Uploading...' : 'Upload Cover Image (Max 5MB)'}</span>
                     <input
@@ -737,7 +737,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
                 rows={3}
                 value={project.overview}
                 onChange={(e) => handleFieldChange('overview', e.target.value)}
-                className={`w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border text-white text-sm leading-relaxed font-sans ${
+                className={`w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border text-primary text-sm leading-relaxed font-sans ${
                   fieldErrors.overview ? 'border-red-500' : 'border-border focus:border-accent'
                 }`}
               />
@@ -758,7 +758,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
                   rows={4}
                   value={project.problem}
                   onChange={(e) => handleFieldChange('problem', e.target.value)}
-                  className={`w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border text-white text-sm leading-relaxed font-sans ${
+                  className={`w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border text-primary text-sm leading-relaxed font-sans ${
                     fieldErrors.problem ? 'border-red-500' : 'border-border focus:border-accent'
                   }`}
                 />
@@ -770,7 +770,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-mono font-medium text-emerald-400 mb-2 uppercase">
+                <label className="block text-xs font-mono font-medium text-emerald-600 mb-2 uppercase">
                   03. The Approach / Methodology *
                 </label>
                 <textarea
@@ -778,7 +778,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
                   rows={4}
                   value={project.approach}
                   onChange={(e) => handleFieldChange('approach', e.target.value)}
-                  className={`w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border text-white text-sm leading-relaxed font-sans ${
+                  className={`w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border text-primary text-sm leading-relaxed font-sans ${
                     fieldErrors.approach ? 'border-red-500' : 'border-border focus:border-accent'
                   }`}
                 />
@@ -809,7 +809,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
                         updated[idx] = e.target.value;
                         handleFieldChange('implementation', updated);
                       }}
-                      className="flex-1 px-3 py-1.5 rounded bg-surface-elevated border border-border text-xs text-white"
+                      className="flex-1 px-3 py-1.5 rounded bg-surface-elevated border border-border text-xs text-primary"
                     />
                     <button
                       type="button"
@@ -835,12 +835,12 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
                     }
                   }}
                   placeholder="Add engineering highlight..."
-                  className="flex-1 px-3.5 py-2 rounded-lg bg-surface-elevated border border-border text-xs text-white"
+                  className="flex-1 px-3.5 py-2 rounded-lg bg-surface-elevated border border-border text-xs text-primary"
                 />
                 <button
                   type="button"
                   onClick={handleAddImplementation}
-                  className="px-3.5 py-2 rounded-lg bg-surface-elevated hover:bg-border text-xs font-mono font-semibold text-white border border-border uppercase"
+                  className="px-3.5 py-2 rounded-lg bg-surface-elevated hover:bg-border text-xs font-mono font-semibold text-primary border border-border uppercase"
                 >
                   + Add Point
                 </button>
@@ -849,13 +849,13 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
 
             {/* Key Results / Outcomes */}
             <div className="space-y-3 pt-2">
-              <label className="block text-xs font-mono font-medium text-emerald-400 uppercase">
+              <label className="block text-xs font-mono font-medium text-emerald-600 uppercase">
                 05. Key Results &amp; Verified Impact
               </label>
               <div className="space-y-2">
                 {project.keyOutcomes.map((outcome, idx) => (
                   <div key={idx} className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded bg-emerald-950/60 text-emerald-400 text-[10px] font-mono flex items-center justify-center flex-shrink-0 border border-emerald-800/40">
+                    <span className="w-5 h-5 rounded bg-emerald-50 text-emerald-600 text-[10px] font-mono flex items-center justify-center flex-shrink-0 border border-emerald-200">
                       ✓
                     </span>
                     <input
@@ -866,7 +866,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
                         updated[idx] = e.target.value;
                         handleFieldChange('keyOutcomes', updated);
                       }}
-                      className="flex-1 px-3 py-1.5 rounded bg-surface-elevated border border-border text-xs text-white"
+                      className="flex-1 px-3 py-1.5 rounded bg-surface-elevated border border-border text-xs text-primary"
                     />
                     <button
                       type="button"
@@ -892,12 +892,12 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
                     }
                   }}
                   placeholder="Add outcome / benchmark..."
-                  className="flex-1 px-3.5 py-2 rounded-lg bg-surface-elevated border border-border text-xs text-white"
+                  className="flex-1 px-3.5 py-2 rounded-lg bg-surface-elevated border border-border text-xs text-primary"
                 />
                 <button
                   type="button"
                   onClick={handleAddOutcome}
-                  className="px-3.5 py-2 rounded-lg bg-surface-elevated hover:bg-border text-xs font-mono font-semibold text-white border border-border uppercase"
+                  className="px-3.5 py-2 rounded-lg bg-surface-elevated hover:bg-border text-xs font-mono font-semibold text-primary border border-border uppercase"
                 >
                   + Add Outcome
                 </button>
@@ -918,7 +918,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
                 <button
                   type="button"
                   onClick={handleAddSection}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-elevated hover:bg-border text-xs font-mono text-white border border-border"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-elevated hover:bg-border text-xs font-mono text-primary border border-border"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>+ ADD SECTION</span>
@@ -939,7 +939,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
                             value={section.title}
                             onChange={(e) => handleSectionChange(idx, 'title', e.target.value)}
                             placeholder="Section Title"
-                            className="px-3 py-1 rounded bg-surface border border-border text-xs font-bold text-white flex-1"
+                            className="px-3 py-1 rounded bg-surface border border-border text-xs font-bold text-primary flex-1"
                           />
                           <select
                             value={section.sectionType}
@@ -962,7 +962,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
                             type="button"
                             onClick={() => handleMoveSection(idx, 'up')}
                             disabled={idx === 0}
-                            className="p-1 text-primary-dim hover:text-white disabled:opacity-20"
+                            className="p-1 text-primary-dim hover:text-primary disabled:opacity-20"
                             aria-label="Move section up"
                           >
                             <ChevronUp className="w-3.5 h-3.5" />
@@ -971,7 +971,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
                             type="button"
                             onClick={() => handleMoveSection(idx, 'down')}
                             disabled={idx === project.sections!.length - 1}
-                            className="p-1 text-primary-dim hover:text-white disabled:opacity-20"
+                            className="p-1 text-primary-dim hover:text-primary disabled:opacity-20"
                             aria-label="Move section down"
                           >
                             <ChevronDown className="w-3.5 h-3.5" />
@@ -992,7 +992,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
                         value={section.content}
                         onChange={(e) => handleSectionChange(idx, 'content', e.target.value)}
                         placeholder="Section narrative / content..."
-                        className="w-full px-3 py-2 rounded bg-surface border border-border text-xs text-white"
+                        className="w-full px-3 py-2 rounded bg-surface border border-border text-xs text-primary"
                       />
                     </div>
                   ))}
@@ -1007,14 +1007,14 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
           <button
             type="button"
             onClick={handleBackAttempt}
-            className="px-4 py-2.5 rounded-lg bg-surface border border-border text-xs font-mono text-primary-muted hover:text-white"
+            className="px-4 py-2.5 rounded-lg bg-surface border border-border text-xs font-mono text-primary-muted hover:text-primary"
           >
             CANCEL
           </button>
           <button
             type="button"
             onClick={() => setShowPreview(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-surface hover:bg-surface-elevated border border-border text-xs font-mono font-semibold text-primary hover:text-white transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-surface hover:bg-surface-elevated border border-border text-xs font-mono font-semibold text-primary hover:text-primary transition-colors"
           >
             <Eye className="w-3.5 h-3.5 text-accent-light" />
             <span>PREVIEW</span>

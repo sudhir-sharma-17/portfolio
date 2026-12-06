@@ -108,7 +108,7 @@ export const SkillsManager: React.FC<SkillsManagerProps> = ({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight uppercase">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-primary tracking-tight uppercase">
             Skills &amp; Technical Capabilities
           </h2>
           <p className="text-xs text-primary-dim font-mono mt-1">
@@ -157,7 +157,7 @@ export const SkillsManager: React.FC<SkillsManagerProps> = ({
                     <Cpu className="w-4 h-4" />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-white uppercase">{cat.category}</h3>
+                    <h3 className="text-base font-bold text-primary uppercase">{cat.category}</h3>
                     {cat.description && (
                       <p className="text-xs text-primary-dim">{cat.description}</p>
                     )}
@@ -184,7 +184,7 @@ export const SkillsManager: React.FC<SkillsManagerProps> = ({
                   cat.skills.map((skill) => (
                     <span
                       key={skill}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-surface-elevated text-xs font-mono text-white border border-border hover:border-primary-dim transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-surface-elevated text-xs font-mono text-primary border border-border hover:border-primary-dim transition-colors"
                     >
                       <span>{skill}</span>
                       <button
@@ -216,12 +216,12 @@ export const SkillsManager: React.FC<SkillsManagerProps> = ({
                   }
                 }}
                 placeholder={`Add skill to ${cat.category}...`}
-                className="flex-1 px-3 py-1.5 rounded bg-surface-elevated border border-border text-xs font-mono text-white"
+                className="flex-1 px-3 py-1.5 rounded bg-surface-elevated border border-border text-xs font-mono text-primary"
               />
               <button
                 type="button"
                 onClick={() => handleAddSkillToCat(cat.id)}
-                className="px-3 py-1.5 rounded bg-surface-elevated hover:bg-border text-xs font-mono font-semibold text-white border border-border"
+                className="px-3 py-1.5 rounded bg-surface-elevated hover:bg-border text-xs font-mono font-semibold text-primary border border-border"
               >
                 + ADD
               </button>
@@ -243,19 +243,19 @@ export const SkillsManager: React.FC<SkillsManagerProps> = ({
             value={newCatName}
             onChange={(e) => setNewCatName(e.target.value)}
             placeholder="Category Name (e.g. Cloud & DevOps, Data Engineering)"
-            className="w-full px-3.5 py-2 rounded-lg bg-surface border border-border text-xs text-white"
+            className="w-full px-3.5 py-2 rounded-lg bg-surface border border-border text-xs text-primary"
           />
           <input
             type="text"
             value={newCatDesc}
             onChange={(e) => setNewCatDesc(e.target.value)}
             placeholder="Short category description / subtitle..."
-            className="w-full px-3.5 py-2 rounded-lg bg-surface border border-border text-xs text-white"
+            className="w-full px-3.5 py-2 rounded-lg bg-surface border border-border text-xs text-primary"
           />
           <button
             type="button"
             onClick={handleAddCategory}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-surface-elevated hover:bg-border border border-border text-xs font-mono font-semibold text-white uppercase"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-surface-elevated hover:bg-border border border-border text-xs font-mono font-semibold text-primary uppercase"
           >
             <Plus className="w-3.5 h-3.5 text-accent-light" />
             <span>Create Category</span>

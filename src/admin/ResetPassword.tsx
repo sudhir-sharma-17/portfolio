@@ -150,7 +150,7 @@ export const ResetPassword: React.FC<ResetPasswordProps> = ({
           <button
             type="button"
             onClick={onBackToLogin}
-            className="inline-flex items-center gap-2 text-xs font-mono text-primary-muted hover:text-white tracking-wider uppercase transition-colors focus:outline-none focus:ring-2 focus:ring-accent rounded px-2 py-1"
+            className="inline-flex items-center gap-2 text-xs font-mono text-primary-muted hover:text-primary tracking-wider uppercase transition-colors focus:outline-none focus:ring-2 focus:ring-accent rounded px-2 py-1"
           >
             <ArrowLeft className="w-3.5 h-3.5 text-accent-light" />
             <span>BACK TO LOGIN</span>
@@ -172,7 +172,7 @@ export const ResetPassword: React.FC<ResetPasswordProps> = ({
             <div className="w-12 h-12 rounded-xl bg-accent/15 border border-accent/30 flex items-center justify-center mx-auto mb-3 text-accent-light shadow-inner">
               <KeyRound className="w-5 h-5" />
             </div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight uppercase">
+            <h1 className="text-xl sm:text-2xl font-extrabold text-primary tracking-tight uppercase">
               SET NEW PASSWORD
             </h1>
             <p className="text-xs text-primary-muted mt-1 font-mono">
@@ -193,7 +193,7 @@ export const ResetPassword: React.FC<ResetPasswordProps> = ({
           {/* Invalid or Expired Session State */}
           {!checkingSession && sessionValid === false && !success && (
             <div className="space-y-6">
-              <div className="p-4 rounded-xl bg-red-950/40 border border-red-800/50 text-xs text-red-200 space-y-2">
+              <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-xs text-red-200 space-y-2">
                 <div className="flex items-center gap-2 font-semibold text-red-300">
                   <ShieldAlert className="w-4 h-4 text-red-400 flex-shrink-0" />
                   <span>Invalid or Expired Link</span>
@@ -216,7 +216,7 @@ export const ResetPassword: React.FC<ResetPasswordProps> = ({
                 <button
                   type="button"
                   onClick={onBackToLogin}
-                  className="w-full py-2.5 rounded-lg bg-surface-elevated hover:bg-border text-primary-muted hover:text-white font-mono text-xs tracking-wider uppercase transition-colors border border-border flex items-center justify-center gap-2"
+                  className="w-full py-2.5 rounded-lg bg-surface-elevated hover:bg-border text-primary-muted hover:text-primary font-mono text-xs tracking-wider uppercase transition-colors border border-border flex items-center justify-center gap-2"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>RETURN TO LOGIN</span>
@@ -228,12 +228,12 @@ export const ResetPassword: React.FC<ResetPasswordProps> = ({
           {/* Success State */}
           {!checkingSession && success && (
             <div className="space-y-6">
-              <div className="p-4 rounded-xl bg-emerald-950/40 border border-emerald-800/50 text-xs text-emerald-200 space-y-2">
-                <div className="flex items-center gap-2 font-semibold text-emerald-300">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+              <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-700 space-y-2">
+                <div className="flex items-center gap-2 font-semibold text-emerald-700">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
                   <span>Password Reset Complete</span>
                 </div>
-                <p className="leading-relaxed font-mono text-[11px] text-emerald-200/90">
+                <p className="leading-relaxed font-mono text-[11px] text-emerald-700/90">
                   Your new admin password has been set successfully. You can now access the CMS portal.
                 </p>
               </div>
@@ -255,7 +255,7 @@ export const ResetPassword: React.FC<ResetPasswordProps> = ({
               {errorMsg && (
                 <div
                   role="alert"
-                  className="p-3.5 rounded-lg bg-red-950/50 border border-red-800/50 text-xs text-red-200 leading-relaxed font-mono flex items-start gap-2.5"
+                  className="p-3.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-200 leading-relaxed font-mono flex items-start gap-2.5"
                 >
                   <ShieldAlert className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
                   <span>{errorMsg}</span>
@@ -283,12 +283,12 @@ export const ResetPassword: React.FC<ResetPasswordProps> = ({
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="Minimum 8 characters"
-                    className="w-full pl-10 pr-10 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent focus:ring-2 focus:ring-accent/30 text-white placeholder:text-primary-dim text-sm font-mono transition-colors outline-none"
+                    className="w-full pl-10 pr-10 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent focus:ring-2 focus:ring-accent/30 text-primary placeholder:text-primary-dim text-sm font-mono transition-colors outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-primary-dim hover:text-white transition-colors focus:outline-none"
+                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-primary-dim hover:text-primary transition-colors focus:outline-none"
                     title={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? (
@@ -321,7 +321,7 @@ export const ResetPassword: React.FC<ResetPasswordProps> = ({
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Re-enter your new password"
-                    className="w-full pl-10 pr-3 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent focus:ring-2 focus:ring-accent/30 text-white placeholder:text-primary-dim text-sm font-mono transition-colors outline-none"
+                    className="w-full pl-10 pr-3 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent focus:ring-2 focus:ring-accent/30 text-primary placeholder:text-primary-dim text-sm font-mono transition-colors outline-none"
                   />
                 </div>
               </div>
@@ -330,10 +330,10 @@ export const ResetPassword: React.FC<ResetPasswordProps> = ({
               <div className="p-3 rounded-lg bg-surface-elevated/50 border border-border/60 text-[11px] font-mono text-primary-muted space-y-1">
                 <p className="text-primary font-medium">Password Requirements:</p>
                 <ul className="list-disc list-inside space-y-0.5 text-primary-dim">
-                  <li className={newPassword.length >= 8 ? 'text-emerald-400' : ''}>
+                  <li className={newPassword.length >= 8 ? 'text-emerald-600' : ''}>
                     At least 8 characters in length
                   </li>
-                  <li className={newPassword && newPassword === confirmPassword ? 'text-emerald-400' : ''}>
+                  <li className={newPassword && newPassword === confirmPassword ? 'text-emerald-600' : ''}>
                     Passwords must match
                   </li>
                 </ul>

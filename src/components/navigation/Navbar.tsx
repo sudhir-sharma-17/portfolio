@@ -2,15 +2,31 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, ArrowUpRight, FileText } from 'lucide-react';
 import { Profile } from '../../types/portfolio';
+import { DEFAULT_SECTION_ORDER, SectionKey } from '../../services/sectionOrderService';
 import { ProfileModal } from '../profile/ProfileModal';
 
 interface NavbarProps {
   profile: Profile;
   currentRoute?: string;
+  sectionOrder?: SectionKey[];
   onNavigate: (route: string, sectionId?: string) => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ profile, currentRoute = 'home', onNavigate }) => {
+const NAV_LABELS: Record<SectionKey, string> = {
+  work: 'WORK',
+  about: 'ABOUT',
+  skills: 'SKILLS',
+  experience: 'EXPERIENCE',
+  education: 'EDUCATION',
+  contact: 'CONTACT',
+};
+
+export const Navbar: React.FC<NavbarProps> = ({
+  profile,
+  currentRoute = 'home',
+  sectionOrder = DEFAULT_SECTION_ORDER,
+  onNavigate,
+}) => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
@@ -24,13 +40,10 @@ export const Navbar: React.FC<NavbarProps> = ({ profile, currentRoute = 'home', 
     return name.slice(0, 2).toUpperCase();
   };
 
-  const navItems = [
-    { label: 'WORK', href: 'work' },
-    { label: 'ABOUT', href: 'about' },
-    { label: 'SKILLS', href: 'skills' },
-    { label: 'EXPERIENCE', href: 'experience' },
-    { label: 'CONTACT', href: 'contact' },
-  ];
+  const navItems = sectionOrder.map((key) => ({
+    label: NAV_LABELS[key],
+    href: key,
+  }));
 
   // Scroll header background and active section scroll spy
   useEffect(() => {
@@ -48,14 +61,9 @@ export const Navbar: React.FC<NavbarProps> = ({ profile, currentRoute = 'home', 
       }
 
       // Scroll spy for active section using viewport-relative getBoundingClientRect
-      // Ordered from bottom to top to identify the current in-view section
+      // Ordered from bottom to top based on current sectionOrder
       const sectionMap = [
-        { id: 'contact', navKey: 'contact' },
-        { id: 'education', navKey: 'experience' },
-        { id: 'experience', navKey: 'experience' },
-        { id: 'skills', navKey: 'skills' },
-        { id: 'about', navKey: 'about' },
-        { id: 'work', navKey: 'work' },
+        ...[...sectionOrder].reverse().map((id) => ({ id, navKey: id })),
         { id: 'hero', navKey: 'hero' },
       ];
 
@@ -76,7 +84,7 @@ export const Navbar: React.FC<NavbarProps> = ({ profile, currentRoute = 'home', 
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [sectionOrder]);
 
   // Lock body scroll when mobile menu is open
   useEffect(() => {
@@ -100,10 +108,10 @@ export const Navbar: React.FC<NavbarProps> = ({ profile, currentRoute = 'home', 
       <motion.header
         initial={{ y: -20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.55, delay: 1.50, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 0.42, delay: 0.72, ease: [0.16, 1, 0.3, 1] }}
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           scrolled
-            ? 'bg-background/85 backdrop-blur-md border-b border-border py-4 shadow-lg shadow-black/25'
+            ? 'bg-background/90 backdrop-blur-md border-b border-border py-4 shadow-sm'
             : 'bg-transparent py-6 border-b border-transparent'
         }`}
       >
@@ -117,7 +125,7 @@ export const Navbar: React.FC<NavbarProps> = ({ profile, currentRoute = 'home', 
               title="Click to view profile card & bio"
               aria-label="View profile card"
             >
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden border border-border-strong group-hover:border-accent-light/80 bg-surface-elevated flex items-center justify-center transition-all duration-200 shadow-md shadow-black/40 group-hover:shadow-[0_0_12px_rgba(94,106,210,0.35)]">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden border border-border-strong group-hover:border-accent bg-surface-elevated flex items-center justify-center transition-all duration-200 shadow-sm">
                 {profile.profileImageUrl ? (
                   <img
                     src={profile.profileImageUrl}
@@ -125,13 +133,16 @@ export const Navbar: React.FC<NavbarProps> = ({ profile, currentRoute = 'home', 
                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
                   />
                 ) : (
-                  <div className="w-full h-full bg-gradient-to-br from-accent/40 via-surface-elevated to-cyan-500/30 flex items-center justify-center text-xs font-mono font-bold text-white">
+                  <div className="w-full h-full bg-surface-elevated flex items-center justify-center text-xs font-mono font-bold text-primary">
                     {getInitials(profile.name)}
                   </div>
                 )}
               </div>
               {/* Online indicator dot */}
-              <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#08090C] shadow-[0_0_6px_rgba(52,211,153,0.8)]" />
+              <span className="absolute bottom-0 right-0 w-2.5 h-2.5 flex items-center justify-center">
+                <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 animate-ping" />
+                <span className="relative inline-flex w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-background shadow-[0_0_8px_rgba(16,185,129,0.9)] animate-subtle-pulse" />
+              </span>
             </button>
 
             {/* Name / Title */}
@@ -140,34 +151,38 @@ export const Navbar: React.FC<NavbarProps> = ({ profile, currentRoute = 'home', 
               className="group flex flex-col items-start text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
               aria-label="Home"
             >
-              <span className="font-bold tracking-widest text-sm sm:text-base text-primary group-hover:text-white transition-colors">
+              <span className="font-bold tracking-widest text-sm sm:text-base text-primary group-hover:text-primary transition-colors">
                 {profile.name}
               </span>
-              <span className="text-[10px] sm:text-xs text-primary-muted tracking-wider group-hover:text-accent-light transition-colors font-mono uppercase">
+              <span className="text-[10px] sm:text-xs text-slate-700 font-semibold tracking-wider group-hover:text-primary transition-colors font-mono uppercase">
                 {profile.navSubtitle || (profile.headline ? `${profile.headline.split('&')[0].trim()} DEV` : 'AI DEV')}
               </span>
             </button>
           </div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-7" aria-label="Main Navigation">
+          <nav className="hidden md:flex items-center space-x-2 lg:space-x-3" aria-label="Main Navigation">
             {navItems.map((item) => {
               const isActive = currentRoute === 'home' && activeSection === item.href;
               return (
                 <button
                   key={item.label}
                   onClick={() => handleNavClick(item.href)}
-                  className={`relative text-xs font-mono tracking-widest uppercase py-1.5 transition-colors duration-150 ${
-                    isActive ? 'text-white font-semibold' : 'text-primary-muted hover:text-white'
+                  className={`group relative text-xs font-mono tracking-widest uppercase px-3 py-1.5 rounded-full transition-all duration-200 hover:bg-surface/90 hover:shadow-sm hover:-translate-y-0.5 ${
+                    isActive
+                      ? 'text-primary font-bold bg-surface/80 shadow-sm'
+                      : 'text-slate-800 font-semibold hover:text-primary'
                   }`}
                 >
                   <span>{item.label}</span>
-                  {isActive && (
+                  {isActive ? (
                     <motion.span
                       layoutId="activeNavIndicator"
-                      className="absolute bottom-0 left-0 right-0 h-[2px] bg-accent-light rounded-full"
+                      className="absolute bottom-0.5 left-3 right-3 h-[2px] bg-accent rounded-full"
                       transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                     />
+                  ) : (
+                    <span className="absolute bottom-0.5 left-3 right-3 h-[2px] bg-accent/60 rounded-full scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-center" />
                   )}
                 </button>
               );
@@ -175,18 +190,18 @@ export const Navbar: React.FC<NavbarProps> = ({ profile, currentRoute = 'home', 
             <a
               href={profile.resumeUrl || '#about'}
               {...(profile.resumeUrl ? { target: '_blank', rel: 'noopener noreferrer' } : { onClick: (e) => { e.preventDefault(); handleNavClick('about'); } })}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold font-mono tracking-wider text-white bg-surface-elevated hover:bg-surface-elevated/80 hover:border-accent/60 border border-border px-3.5 py-1.5 rounded-full transition-all duration-200 active:scale-95"
+              className="inline-flex items-center gap-1.5 text-xs font-bold font-mono tracking-wider text-primary bg-surface-elevated/90 hover:bg-surface hover:border-accent hover:shadow-md hover:-translate-y-0.5 border border-border px-3.5 py-1.5 rounded-full transition-all duration-200 active:scale-95"
             >
-              <FileText className="w-3.5 h-3.5 text-accent-light" />
+              <FileText className="w-3.5 h-3.5 text-accent" />
               <span>RESUME</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-primary-dim" />
+              <ArrowUpRight className="w-3.5 h-3.5 text-slate-600" />
             </a>
 
             <a
               href={`mailto:${profile.email}`}
-              className="inline-flex items-center gap-1 text-xs font-semibold font-mono tracking-wider text-white bg-surface-elevated hover:bg-accent hover:border-accent border border-border px-3.5 py-1.5 rounded-full transition-all duration-200 active:scale-95"
+              className="inline-flex items-center gap-1 text-xs font-bold font-mono tracking-wider text-primary bg-surface-elevated/90 hover:bg-accent hover:text-white hover:border-accent hover:shadow-md hover:-translate-y-0.5 border border-border px-3.5 py-1.5 rounded-full transition-all duration-200 active:scale-95"
             >
-              <span>HIRE ME</span>
+              <span>CONNECT</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </a>
           </nav>
@@ -195,7 +210,7 @@ export const Navbar: React.FC<NavbarProps> = ({ profile, currentRoute = 'home', 
           <div className="flex md:hidden items-center">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="inline-flex items-center justify-center p-2 rounded-md text-primary-muted hover:text-white hover:bg-surface border border-border-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-95 transition-all"
+              className="inline-flex items-center justify-center p-2 rounded-md text-primary-muted hover:text-primary hover:bg-surface border border-border-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-95 transition-all"
               aria-expanded={mobileMenuOpen}
               aria-label="Toggle Navigation Menu"
             >
@@ -237,7 +252,7 @@ export const Navbar: React.FC<NavbarProps> = ({ profile, currentRoute = 'home', 
                 <a
                   href={profile.resumeUrl || '#about'}
                   {...(profile.resumeUrl ? { target: '_blank', rel: 'noopener noreferrer' } : { onClick: (e) => { e.preventDefault(); handleNavClick('about'); } })}
-                  className="w-full text-center text-sm font-semibold tracking-wider text-white bg-surface-elevated border border-border hover:border-accent py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2 font-mono active:scale-[0.98]"
+                  className="w-full text-center text-sm font-semibold tracking-wider text-primary bg-surface-elevated border border-border hover:border-accent py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2 font-mono active:scale-[0.98]"
                 >
                   <FileText className="w-4 h-4 text-accent-light" />
                   <span>VIEW RESUME (PDF)</span>

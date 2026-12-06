@@ -45,15 +45,15 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             key={t.id}
             className={`pointer-events-auto flex items-start justify-between gap-3 p-3.5 rounded-xl border shadow-xl backdrop-blur-md transition-all animate-in fade-in slide-in-from-bottom-3 duration-200 text-xs font-mono ${
               t.type === 'success'
-                ? 'bg-emerald-950/90 border-emerald-800/60 text-emerald-200'
+                ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
                 : t.type === 'error'
-                ? 'bg-red-950/90 border-red-800/60 text-red-200'
+                ? 'bg-red-50 border-red-200 text-red-200'
                 : 'bg-surface-elevated/95 border-border text-primary'
             }`}
             role="status"
           >
             <div className="flex items-start gap-2.5">
-              {t.type === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />}
+              {t.type === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />}
               {t.type === 'error' && <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />}
               {t.type === 'info' && <Info className="w-4 h-4 text-accent-light flex-shrink-0 mt-0.5" />}
               <span className="leading-relaxed">{t.message}</span>
@@ -61,7 +61,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
             <button
               onClick={() => removeToast(t.id)}
-              className="p-0.5 text-primary-dim hover:text-white transition-colors"
+              className="p-0.5 text-primary-dim hover:text-primary transition-colors"
               aria-label="Dismiss notification"
             >
               <X className="w-3.5 h-3.5" />

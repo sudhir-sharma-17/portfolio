@@ -151,7 +151,7 @@ export const CertificationsManager: React.FC<CertificationsManagerProps> = ({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight uppercase">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-primary tracking-tight uppercase">
             Certifications &amp; Accreditations
           </h2>
           <p className="text-xs text-primary-dim font-mono mt-1">
@@ -174,7 +174,7 @@ export const CertificationsManager: React.FC<CertificationsManagerProps> = ({
       {editingItem && (
         <form onSubmit={handleSave} className="bg-surface border border-accent/40 rounded-xl p-6 space-y-6 animate-in fade-in duration-150">
           <div className="flex items-center justify-between border-b border-border pb-4">
-            <h3 className="text-sm font-extrabold text-white uppercase tracking-wider">
+            <h3 className="text-sm font-extrabold text-primary uppercase tracking-wider">
               {isCreating ? 'Add Certification' : `Edit: ${editingItem.name}`}
             </h3>
             <button
@@ -183,7 +183,7 @@ export const CertificationsManager: React.FC<CertificationsManagerProps> = ({
                 setEditingItem(null);
                 setIsCreating(false);
               }}
-              className="text-xs font-mono text-primary-dim hover:text-white"
+              className="text-xs font-mono text-primary-dim hover:text-primary"
             >
               CANCEL
             </button>
@@ -200,7 +200,7 @@ export const CertificationsManager: React.FC<CertificationsManagerProps> = ({
                 value={editingItem.name}
                 onChange={(e) => setEditingItem({ ...editingItem, name: e.target.value })}
                 placeholder="e.g. Deep Learning Specialization"
-                className={`w-full px-3.5 py-2 rounded-lg bg-surface-elevated border text-white text-sm ${
+                className={`w-full px-3.5 py-2 rounded-lg bg-surface-elevated border text-primary text-sm ${
                   errors.name ? 'border-red-500' : 'border-border'
                 }`}
               />
@@ -217,7 +217,7 @@ export const CertificationsManager: React.FC<CertificationsManagerProps> = ({
                 value={editingItem.issuer}
                 onChange={(e) => setEditingItem({ ...editingItem, issuer: e.target.value })}
                 placeholder="e.g. DeepLearning.AI / Coursera / AWS"
-                className={`w-full px-3.5 py-2 rounded-lg bg-surface-elevated border text-white text-sm ${
+                className={`w-full px-3.5 py-2 rounded-lg bg-surface-elevated border text-primary text-sm ${
                   errors.issuer ? 'border-red-500' : 'border-border'
                 }`}
               />
@@ -234,7 +234,7 @@ export const CertificationsManager: React.FC<CertificationsManagerProps> = ({
                 value={editingItem.issueDate}
                 onChange={(e) => setEditingItem({ ...editingItem, issueDate: e.target.value })}
                 placeholder="e.g. 2023 or Nov 2023"
-                className={`w-full px-3.5 py-2 rounded-lg bg-surface-elevated border text-white text-sm font-mono ${
+                className={`w-full px-3.5 py-2 rounded-lg bg-surface-elevated border text-primary text-sm font-mono ${
                   errors.issueDate ? 'border-red-500' : 'border-border'
                 }`}
               />
@@ -250,7 +250,7 @@ export const CertificationsManager: React.FC<CertificationsManagerProps> = ({
                 value={editingItem.expiryDate || ''}
                 onChange={(e) => setEditingItem({ ...editingItem, expiryDate: e.target.value })}
                 placeholder="e.g. Never / 2026"
-                className="w-full px-3.5 py-2 rounded-lg bg-surface-elevated border border-border text-white text-sm font-mono"
+                className="w-full px-3.5 py-2 rounded-lg bg-surface-elevated border border-border text-primary text-sm font-mono"
               />
             </div>
 
@@ -263,7 +263,7 @@ export const CertificationsManager: React.FC<CertificationsManagerProps> = ({
                 value={editingItem.credentialId || ''}
                 onChange={(e) => setEditingItem({ ...editingItem, credentialId: e.target.value })}
                 placeholder="e.g. DL-AI-88392"
-                className="w-full px-3.5 py-2 rounded-lg bg-surface-elevated border border-border text-white text-sm font-mono"
+                className="w-full px-3.5 py-2 rounded-lg bg-surface-elevated border border-border text-primary text-sm font-mono"
               />
             </div>
 
@@ -276,7 +276,7 @@ export const CertificationsManager: React.FC<CertificationsManagerProps> = ({
                 value={editingItem.credentialUrl || ''}
                 onChange={(e) => setEditingItem({ ...editingItem, credentialUrl: e.target.value })}
                 placeholder="https://coursera.org/verify/..."
-                className={`w-full px-3.5 py-2 rounded-lg bg-surface-elevated border text-white text-sm font-mono ${
+                className={`w-full px-3.5 py-2 rounded-lg bg-surface-elevated border text-primary text-sm font-mono ${
                   errors.credentialUrl ? 'border-red-500' : 'border-border'
                 }`}
               />
@@ -289,7 +289,7 @@ export const CertificationsManager: React.FC<CertificationsManagerProps> = ({
                 Certificate Preview Image / Asset (Shown below Title)
               </label>
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-                <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-surface-elevated hover:bg-surface-elevated/80 border border-border text-xs font-mono text-primary hover:text-white cursor-pointer transition-colors">
+                <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-surface-elevated hover:bg-surface-elevated/80 border border-border text-xs font-mono text-primary hover:text-primary cursor-pointer transition-colors">
                   <Upload className="w-3.5 h-3.5 text-accent-light" />
                   <span>{uploadingImage ? 'Uploading...' : 'Upload Certificate File'}</span>
                   <input
@@ -305,7 +305,7 @@ export const CertificationsManager: React.FC<CertificationsManagerProps> = ({
                   value={editingItem.certificateImageUrl || ''}
                   onChange={(e) => setEditingItem({ ...editingItem, certificateImageUrl: e.target.value })}
                   placeholder="Or enter direct image URL (https://...)"
-                  className="flex-1 w-full px-3.5 py-2 rounded-lg bg-surface-elevated border border-border text-xs font-mono text-white"
+                  className="flex-1 w-full px-3.5 py-2 rounded-lg bg-surface-elevated border border-border text-xs font-mono text-primary"
                 />
               </div>
             </div>
@@ -319,7 +319,7 @@ export const CertificationsManager: React.FC<CertificationsManagerProps> = ({
                 value={editingItem.description || ''}
                 onChange={(e) => setEditingItem({ ...editingItem, description: e.target.value })}
                 placeholder="Comprehensive coverage of neural architectures, transformer mechanisms..."
-                className="w-full px-3.5 py-2 rounded-lg bg-surface-elevated border border-border text-white text-sm leading-relaxed"
+                className="w-full px-3.5 py-2 rounded-lg bg-surface-elevated border border-border text-primary text-sm leading-relaxed"
               />
             </div>
 
@@ -332,7 +332,7 @@ export const CertificationsManager: React.FC<CertificationsManagerProps> = ({
                 {editingItem.skills?.map((skill) => (
                   <span
                     key={skill}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface text-xs font-mono text-white border border-border"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface text-xs font-mono text-primary border border-border"
                   >
                     <span>{skill}</span>
                     <button
@@ -359,12 +359,12 @@ export const CertificationsManager: React.FC<CertificationsManagerProps> = ({
                     }
                   }}
                   placeholder="Add skill tag..."
-                  className="flex-1 px-3 py-1.5 rounded bg-surface-elevated border border-border text-xs font-mono text-white"
+                  className="flex-1 px-3 py-1.5 rounded bg-surface-elevated border border-border text-xs font-mono text-primary"
                 />
                 <button
                   type="button"
                   onClick={handleAddSkill}
-                  className="px-3 py-1.5 rounded bg-surface-elevated hover:bg-border text-xs font-mono font-semibold text-white border border-border"
+                  className="px-3 py-1.5 rounded bg-surface-elevated hover:bg-border text-xs font-mono font-semibold text-primary border border-border"
                 >
                   + Add
                 </button>
@@ -380,7 +380,7 @@ export const CertificationsManager: React.FC<CertificationsManagerProps> = ({
                   onChange={(e) => setEditingItem({ ...editingItem, featured: e.target.checked })}
                   className="w-4 h-4 rounded border-border text-accent focus:ring-accent"
                 />
-                <span className="text-xs font-mono font-semibold text-white uppercase">
+                <span className="text-xs font-mono font-semibold text-primary uppercase">
                   Featured Certification
                 </span>
               </label>
@@ -391,14 +391,14 @@ export const CertificationsManager: React.FC<CertificationsManagerProps> = ({
             <button
               type="button"
               onClick={() => setEditingItem(null)}
-              className="px-4 py-2 rounded bg-surface border border-border text-xs font-mono text-primary-muted hover:text-white"
+              className="px-4 py-2 rounded bg-surface border border-border text-xs font-mono text-primary-muted hover:text-primary"
             >
               CANCEL
             </button>
             <button
               type="submit"
               disabled={saveState === 'saving'}
-              className={`min-w-[140px] px-6 py-2 rounded text-white text-xs font-mono font-bold tracking-wider uppercase transition-all shadow-md flex items-center justify-center gap-2 ${
+              className={`min-w-[140px] px-6 py-2 rounded text-primary text-xs font-mono font-bold tracking-wider uppercase transition-all shadow-md flex items-center justify-center gap-2 ${
                 saveState === 'saved'
                   ? 'bg-emerald-600 shadow-emerald-900/30'
                   : 'bg-accent hover:bg-accent-hover shadow-accent/20'
@@ -429,7 +429,7 @@ export const CertificationsManager: React.FC<CertificationsManagerProps> = ({
         {certifications.length === 0 ? (
           <div className="col-span-full p-12 text-center bg-surface border border-border rounded-xl space-y-2">
             <Award className="w-8 h-8 text-primary-dim mx-auto" />
-            <h3 className="text-sm font-bold text-white uppercase">No Certifications Recorded Yet</h3>
+            <h3 className="text-sm font-bold text-primary uppercase">No Certifications Recorded Yet</h3>
             <p className="text-xs text-primary-dim font-mono">
               Click "+ Add Certification" to record your credentials.
             </p>
@@ -442,7 +442,7 @@ export const CertificationsManager: React.FC<CertificationsManagerProps> = ({
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-emerald-400 uppercase">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-emerald-600 uppercase">
                     <ShieldCheck className="w-3.5 h-3.5" />
                     <span>{cert.issuer}</span>
                   </span>
@@ -451,7 +451,7 @@ export const CertificationsManager: React.FC<CertificationsManagerProps> = ({
                   </span>
                 </div>
 
-                <h3 className="text-base font-bold text-white">
+                <h3 className="text-base font-bold text-primary">
                   {cert.name}
                 </h3>
 
@@ -492,14 +492,14 @@ export const CertificationsManager: React.FC<CertificationsManagerProps> = ({
                       href={cert.credentialUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-1.5 rounded bg-surface-elevated hover:bg-border text-primary-muted hover:text-white transition-colors"
+                      className="p-1.5 rounded bg-surface-elevated hover:bg-border text-primary-muted hover:text-primary transition-colors"
                       title="Test Credential URL"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
                     </a>
                   )}
                   {cert.featured && (
-                    <span className="p-1 rounded text-amber-300" title="Featured on website">
+                    <span className="p-1 rounded text-amber-700" title="Featured on website">
                       <Star className="w-3.5 h-3.5 fill-amber-300" />
                     </span>
                   )}
@@ -512,7 +512,7 @@ export const CertificationsManager: React.FC<CertificationsManagerProps> = ({
                       setIsCreating(false);
                       setErrors({});
                     }}
-                    className="p-1.5 rounded bg-surface-elevated hover:bg-border text-primary-muted hover:text-white transition-colors"
+                    className="p-1.5 rounded bg-surface-elevated hover:bg-border text-primary-muted hover:text-primary transition-colors"
                     title="Edit Certification"
                     aria-label={`Edit ${cert.name}`}
                   >
@@ -520,7 +520,7 @@ export const CertificationsManager: React.FC<CertificationsManagerProps> = ({
                   </button>
                   <button
                     onClick={() => setDeletingId(cert.id)}
-                    className="p-1.5 rounded bg-red-950/30 hover:bg-red-950/60 text-red-400 transition-colors"
+                    className="p-1.5 rounded bg-red-50 hover:bg-red-50 text-red-400 transition-colors"
                     title="Delete Certification"
                     aria-label={`Delete ${cert.name}`}
                   >

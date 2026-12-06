@@ -12,7 +12,7 @@ import {
   Phone,
   MessageCircle,
 } from 'lucide-react';
-import { Profile } from '../types/portfolio';
+import { Profile, AboutHighlight } from '../types/portfolio';
 import { profileService } from '../services/profileService';
 import { storageService } from '../services/storageService';
 import { validateProfileForm } from '../services/validation';
@@ -22,11 +22,13 @@ import { ConfirmModal } from '../components/common/ConfirmModal';
 interface ProfileEditorProps {
   initialProfile: Profile;
   onProfileUpdated: (updated: Profile) => void;
+  onOpenVisualEditor?: () => void;
 }
 
 export const ProfileEditor: React.FC<ProfileEditorProps> = ({
   initialProfile,
   onProfileUpdated,
+  onOpenVisualEditor,
 }) => {
   const toast = useToast();
   const [profile, setProfile] = useState<Profile>(initialProfile);
@@ -36,6 +38,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
 
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [uploadingHeroImage, setUploadingHeroImage] = useState(false);
   const [uploadingResume, setUploadingResume] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<{ [field: string]: string }>({});
 
@@ -43,7 +46,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
     setIsDirty(JSON.stringify(profile) !== initialSnapshot);
   }, [profile, initialSnapshot]);
 
-  const handleChange = (field: keyof Profile, value: string) => {
+  const handleChange = (field: keyof Profile, value: string | number) => {
     setProfile((prev) => ({ ...prev, [field]: value }));
     if (fieldErrors[field]) {
       setFieldErrors((prev) => ({ ...prev, [field]: '' }));
@@ -75,6 +78,115 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
   const handleRemoveAvatar = () => {
     handleChange('profileImageUrl', '');
     toast.info('Profile avatar removed.');
+  };
+
+  const handleHeroImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingHeroImage(true);
+
+    const { url, error } = await storageService.uploadFile(file, {
+      folder: 'profile',
+      maxSizeMB: 5,
+      allowedTypes: ['png', 'webp', 'jpg', 'jpeg'],
+    });
+
+    setUploadingHeroImage(false);
+
+    if (error || !url) {
+      toast.error(error || 'Failed to upload hero photo.');
+    } else {
+      handleChange('heroImageUrl', url);
+      toast.success('Hero photo uploaded successfully!');
+    }
+  };
+
+  const handleRemoveHeroImage = () => {
+    handleChange('heroImageUrl', '');
+    toast.info('Hero photo removed.');
+  };
+
+  const handleStripSolidBackground = async () => {
+    if (!profile.heroImageUrl) return;
+    setUploadingHeroImage(true);
+    try {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      await new Promise<void>((resolve, reject) => {
+        img.onload = () => resolve();
+        img.onerror = () => reject(new Error('Could not load image for background removal.'));
+        img.src = profile.heroImageUrl!;
+      });
+
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Canvas context unavailable');
+
+      ctx.drawImage(img, 0, 0);
+      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const { data, width, height } = imageData;
+
+      // Sample top-left pixel as background color
+      const bgR = data[0];
+      const bgG = data[1];
+      const bgB = data[2];
+      const bgA = data[3];
+
+      if (bgA === 0) {
+        toast.info('Image already has a transparent background.');
+        setUploadingHeroImage(false);
+        return;
+      }
+
+      const tolerance = 38;
+      const visited = new Uint8Array(width * height);
+      const queue: number[] = [];
+
+      const enqueueIfMatch = (x: number, y: number) => {
+        const idx = y * width + x;
+        if (visited[idx]) return;
+        const p = idx * 4;
+        const dist = Math.abs(data[p] - bgR) + Math.abs(data[p + 1] - bgG) + Math.abs(data[p + 2] - bgB);
+        if (dist <= tolerance * 3) {
+          visited[idx] = 1;
+          queue.push(idx);
+        }
+      };
+
+      // Seed flood fill from all 4 edges
+      for (let x = 0; x < width; x++) {
+        enqueueIfMatch(x, 0);
+        enqueueIfMatch(x, height - 1);
+      }
+      for (let y = 0; y < height; y++) {
+        enqueueIfMatch(0, y);
+        enqueueIfMatch(width - 1, y);
+      }
+
+      let head = 0;
+      while (head < queue.length) {
+        const idx = queue[head++];
+        data[idx * 4 + 3] = 0;
+        const x = idx % width;
+        const y = (idx - x) / width;
+        if (x > 0) enqueueIfMatch(x - 1, y);
+        if (x < width - 1) enqueueIfMatch(x + 1, y);
+        if (y > 0) enqueueIfMatch(x, y - 1);
+        if (y < height - 1) enqueueIfMatch(x, y + 1);
+      }
+
+      ctx.putImageData(imageData, 0, 0);
+      const pngDataUrl = canvas.toDataURL('image/png');
+      handleChange('heroImageUrl', pngDataUrl);
+      toast.success('Solid background removed!');
+    } catch (err: any) {
+      toast.error(err?.message || 'Failed to remove background (try uploading a local PNG file).');
+    } finally {
+      setUploadingHeroImage(false);
+    }
   };
 
   const handleResumeUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -149,7 +261,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight uppercase">
+            <h2 className="text-xl sm:text-2xl font-extrabold text-primary tracking-tight uppercase">
               Edit Portfolio Profile
             </h2>
             {isDirty && (
@@ -166,7 +278,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
             <button
               type="button"
               onClick={handleReset}
-              className="px-3.5 py-2 rounded-lg bg-surface border border-border text-xs font-mono text-primary-muted hover:text-white"
+              className="px-3.5 py-2 rounded-lg bg-surface border border-border text-xs font-mono text-primary-muted hover:text-primary"
             >
               DISCARD CHANGES
             </button>
@@ -218,7 +330,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                 required
                 value={profile.name}
                 onChange={(e) => handleChange('name', e.target.value)}
-                className={`w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border text-white text-sm ${
+                className={`w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border text-primary text-sm ${
                   fieldErrors.name ? 'border-red-500' : 'border-border focus:border-accent'
                 }`}
               />
@@ -239,7 +351,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                 value={profile.headline}
                 onChange={(e) => handleChange('headline', e.target.value)}
                 placeholder="e.g. AI & SOFTWARE DEVELOPER"
-                className={`w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border text-white text-sm ${
+                className={`w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border text-primary text-sm ${
                   fieldErrors.headline ? 'border-red-500' : 'border-border focus:border-accent'
                 }`}
               />
@@ -259,7 +371,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                 value={profile.navSubtitle || ''}
                 onChange={(e) => handleChange('navSubtitle', e.target.value)}
                 placeholder="e.g. AI DEV"
-                className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-white text-sm font-mono uppercase"
+                className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-primary text-sm font-mono uppercase"
               />
               <span className="text-[11px] text-primary-dim font-mono mt-1 block">
                 Displayed under your name in the top navbar logo (e.g. AI DEV)
@@ -275,7 +387,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                 value={profile.supportingText || ''}
                 onChange={(e) => handleChange('supportingText', e.target.value)}
                 placeholder="Building intelligent software and practical technology solutions..."
-                className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-white text-sm font-sans"
+                className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-primary text-sm font-sans"
               />
             </div>
 
@@ -288,7 +400,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                 rows={4}
                 value={profile.bio}
                 onChange={(e) => handleChange('bio', e.target.value)}
-                className={`w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border text-white text-sm font-sans leading-relaxed ${
+                className={`w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border text-primary text-sm font-sans leading-relaxed ${
                   fieldErrors.bio ? 'border-red-500' : 'border-border focus:border-accent'
                 }`}
               />
@@ -312,7 +424,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                   required
                   value={profile.location}
                   onChange={(e) => handleChange('location', e.target.value)}
-                  className={`w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-surface-elevated border text-white text-sm ${
+                  className={`w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-surface-elevated border text-primary text-sm ${
                     fieldErrors.location ? 'border-red-500' : 'border-border focus:border-accent'
                   }`}
                 />
@@ -333,7 +445,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                 value={profile.status}
                 onChange={(e) => handleChange('status', e.target.value)}
                 placeholder="Available for high-impact roles & collaborations"
-                className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-white text-sm font-sans"
+                className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-primary text-sm font-sans"
               />
             </div>
           </div>
@@ -366,7 +478,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
 
                 <div className="flex-1 space-y-2">
                   <div className="flex items-center gap-2">
-                    <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-elevated hover:bg-surface-elevated/80 border border-border text-xs font-mono text-primary hover:text-white cursor-pointer transition-colors">
+                    <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-elevated hover:bg-surface-elevated/80 border border-border text-xs font-mono text-primary hover:text-primary cursor-pointer transition-colors">
                       <Upload className="w-3.5 h-3.5 text-accent-light" />
                       <span>{uploadingAvatar ? 'Uploading...' : profile.profileImageUrl ? 'Replace Photo' : 'Upload Photo'}</span>
                       <input
@@ -382,7 +494,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                       <button
                         type="button"
                         onClick={handleRemoveAvatar}
-                        className="px-2.5 py-1.5 rounded bg-red-950/30 hover:bg-red-950/60 border border-red-800/40 text-red-400 text-xs font-mono transition-colors"
+                        className="px-2.5 py-1.5 rounded bg-red-50 hover:bg-red-50 border border-red-200 text-red-400 text-xs font-mono transition-colors"
                       >
                         Remove
                       </button>
@@ -400,6 +512,245 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
               </div>
             </div>
 
+            {/* Hero Cutout Photo (No Background) */}
+            <div className="space-y-3 md:col-span-2 pt-2 border-t border-border/60">
+              <label className="block text-xs font-mono font-medium text-primary-muted uppercase">
+                Home Screen Photo (Transparent PNG / No Background)
+              </label>
+              <div className="flex items-center gap-4">
+                {profile.heroImageUrl ? (
+                  <img
+                    src={profile.heroImageUrl}
+                    alt="Home Screen Photo"
+                    className="w-16 h-16 object-contain"
+                  />
+                ) : (
+                  <div className="w-16 h-16 rounded-xl bg-surface-elevated border border-dashed border-border flex items-center justify-center text-primary-dim">
+                    <User className="w-6 h-6" />
+                  </div>
+                )}
+
+                <div className="flex-1 space-y-2">
+                  <div className="flex items-center gap-2">
+                    <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-elevated hover:bg-surface-elevated/80 border border-border text-xs font-mono text-primary hover:text-primary cursor-pointer transition-colors">
+                      <Upload className="w-3.5 h-3.5 text-accent-light" />
+                      <span>
+                        {uploadingHeroImage
+                          ? 'Uploading...'
+                          : profile.heroImageUrl
+                            ? 'Replace Photo'
+                            : 'Upload Photo (PNG)'}
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/png,image/webp,image/*"
+                        disabled={uploadingHeroImage}
+                        onChange={handleHeroImageUpload}
+                        className="hidden"
+                      />
+                    </label>
+
+                    {profile.heroImageUrl && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={handleStripSolidBackground}
+                          disabled={uploadingHeroImage}
+                          className="px-2.5 py-1.5 rounded bg-surface-elevated hover:bg-border border border-border text-primary text-xs font-mono transition-colors"
+                        >
+                          Remove Solid BG
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleRemoveHeroImage}
+                          className="px-2.5 py-1.5 rounded bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 text-xs font-mono transition-colors"
+                        >
+                          Remove
+                        </button>
+                      </>
+                    )}
+                  </div>
+
+                  <input
+                    type="text"
+                    value={profile.heroImageUrl || ''}
+                    onChange={(e) => handleChange('heroImageUrl', e.target.value)}
+                    placeholder="Or paste transparent PNG image URL (renders with no background)"
+                    className="w-full px-3 py-1.5 rounded bg-surface-elevated border border-border text-xs font-mono text-primary-muted"
+                  />
+                </div>
+              </div>
+
+              {profile.heroImageUrl && (
+                <div className="p-4 rounded-xl bg-surface-elevated border border-border space-y-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-mono font-semibold text-primary uppercase tracking-wider">
+                      Home Screen Size &amp; Position
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfile((prev) => ({
+                          ...prev,
+                          heroImageSize: 280,
+                          heroImageWidth: 0,
+                          heroImageOffsetX: 0,
+                          heroImageOffsetY: 0,
+                          heroImageFade: 62,
+                          heroContentOffsetX: 0,
+                          heroContentOffsetY: 0,
+                          heroContentScale: 100,
+                        }));
+                      }}
+                      className="text-[11px] font-mono text-primary-dim hover:text-primary underline"
+                    >
+                      Reset Defaults
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <div className="flex justify-between text-[11px] font-mono text-primary-muted mb-1">
+                        <span>Photo Size (Height)</span>
+                        <span className="text-primary font-semibold">{profile.heroImageSize ?? 280}px</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={120}
+                        max={720}
+                        step={4}
+                        value={profile.heroImageSize ?? 280}
+                        onChange={(e) => handleChange('heroImageSize', Number(e.target.value))}
+                        className="w-full accent-accent cursor-pointer"
+                      />
+                    </div>
+
+                    <div>
+                      <div className="flex justify-between text-[11px] font-mono text-primary-muted mb-1">
+                        <span>Bottom Fade Start</span>
+                        <span className="text-primary font-semibold">{profile.heroImageFade ?? 62}%</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={35}
+                        max={100}
+                        step={1}
+                        value={profile.heroImageFade ?? 62}
+                        onChange={(e) => handleChange('heroImageFade', Number(e.target.value))}
+                        className="w-full accent-accent cursor-pointer"
+                      />
+                    </div>
+
+                    <div>
+                      <div className="flex justify-between text-[11px] font-mono text-primary-muted mb-1">
+                        <span>Photo Horizontal (X)</span>
+                        <span className="text-primary font-semibold">{profile.heroImageOffsetX ?? 0}px</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={-500}
+                        max={500}
+                        step={4}
+                        value={profile.heroImageOffsetX ?? 0}
+                        onChange={(e) => handleChange('heroImageOffsetX', Number(e.target.value))}
+                        className="w-full accent-accent cursor-pointer"
+                      />
+                    </div>
+
+                    <div>
+                      <div className="flex justify-between text-[11px] font-mono text-primary-muted mb-1">
+                        <span>Photo Vertical (Y)</span>
+                        <span className="text-primary font-semibold">{profile.heroImageOffsetY ?? 0}px</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={-300}
+                        max={300}
+                        step={4}
+                        value={profile.heroImageOffsetY ?? 0}
+                        onChange={(e) => handleChange('heroImageOffsetY', Number(e.target.value))}
+                        className="w-full accent-accent cursor-pointer"
+                      />
+                    </div>
+
+                    <div>
+                      <div className="flex justify-between text-[11px] font-mono text-primary-muted mb-1">
+                        <span>Center Content (Left / Right)</span>
+                        <span className="text-primary font-semibold">{profile.heroContentOffsetX ?? 0}px</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={-500}
+                        max={500}
+                        step={4}
+                        value={profile.heroContentOffsetX ?? 0}
+                        onChange={(e) => handleChange('heroContentOffsetX', Number(e.target.value))}
+                        className="w-full accent-accent cursor-pointer"
+                      />
+                    </div>
+
+                    <div>
+                      <div className="flex justify-between text-[11px] font-mono text-primary-muted mb-1">
+                        <span>Center Content (Up / Down)</span>
+                        <span className="text-primary font-semibold">{profile.heroContentOffsetY ?? 0}px</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={-300}
+                        max={300}
+                        step={4}
+                        value={profile.heroContentOffsetY ?? 0}
+                        onChange={(e) => handleChange('heroContentOffsetY', Number(e.target.value))}
+                        className="w-full accent-accent cursor-pointer"
+                      />
+                    </div>
+
+                    <div className="sm:col-span-2">
+                      <div className="flex justify-between text-[11px] font-mono text-primary-muted mb-1">
+                        <span>Center Content Size</span>
+                        <span className="text-primary font-semibold">{profile.heroContentScale ?? 100}%</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={60}
+                        max={130}
+                        step={2}
+                        value={profile.heroContentScale ?? 100}
+                        onChange={(e) => handleChange('heroContentScale', Number(e.target.value))}
+                        className="w-full accent-accent cursor-pointer"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Open Real Main Home Page Visual Editor */}
+                  {onOpenVisualEditor && (
+                    <div className="pt-2 border-t border-border/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <p className="text-[11px] font-mono text-primary-muted">
+                        Want to adjust photo &amp; center content directly on the live Home screen?
+                      </p>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const res = await profileService.updateProfile(profile);
+                          if (res.success) {
+                            onProfileUpdated(profile);
+                            setIsDirty(false);
+                            onOpenVisualEditor();
+                          } else {
+                            toast.error(res.error || 'Failed to save profile before opening editor');
+                          }
+                        }}
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-mono font-semibold uppercase tracking-wider transition-colors shadow-sm flex-shrink-0"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        <span>Edit on Main Home Page</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
             {/* Resume Document */}
             <div className="space-y-3">
               <label className="block text-xs font-mono font-medium text-primary-muted uppercase">
@@ -409,7 +760,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <FileText className="w-5 h-5 text-accent-light" />
-                    <span className="text-xs font-mono text-white truncate max-w-[160px]">
+                    <span className="text-xs font-mono text-primary truncate max-w-[160px]">
                       {profile.resumeUrl ? 'Resume Linked' : 'No Resume Attached'}
                     </span>
                   </div>
@@ -420,14 +771,14 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                         href={profile.resumeUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-1.5 text-primary-dim hover:text-white"
+                        className="p-1.5 text-primary-dim hover:text-primary"
                         title="View current PDF"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
                       </a>
                     )}
 
-                    <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface hover:bg-surface/80 border border-border text-xs font-mono text-primary hover:text-white cursor-pointer transition-colors">
+                    <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface hover:bg-surface/80 border border-border text-xs font-mono text-primary hover:text-primary cursor-pointer transition-colors">
                       <Upload className="w-3 h-3 text-accent-light" />
                       <span>{uploadingResume ? 'Uploading...' : profile.resumeUrl ? 'Replace PDF' : 'Upload PDF'}</span>
                       <input
@@ -443,7 +794,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                       <button
                         type="button"
                         onClick={handleRemoveResume}
-                        className="px-2.5 py-1.5 rounded bg-red-950/30 hover:bg-red-950/60 border border-red-800/40 text-red-400 text-xs font-mono transition-colors"
+                        className="px-2.5 py-1.5 rounded bg-red-50 hover:bg-red-50 border border-red-200 text-red-400 text-xs font-mono transition-colors"
                       >
                         Remove
                       </button>
@@ -483,7 +834,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                   required
                   value={profile.email}
                   onChange={(e) => handleChange('email', e.target.value)}
-                  className={`w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-surface-elevated border text-white text-sm font-mono ${
+                  className={`w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-surface-elevated border text-primary text-sm font-mono ${
                     fieldErrors.email ? 'border-red-500' : 'border-border focus:border-accent'
                   }`}
                 />
@@ -508,7 +859,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                   value={profile.phone || ''}
                   onChange={(e) => handleChange('phone', e.target.value)}
                   placeholder="+91 98765 43210"
-                  className="w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-white text-sm font-mono"
+                  className="w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-primary text-sm font-mono"
                 />
               </div>
             </div>
@@ -518,7 +869,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                 WhatsApp Number / Link
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-emerald-400">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-emerald-600">
                   <MessageCircle className="w-4 h-4" />
                 </div>
                 <input
@@ -526,7 +877,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                   value={profile.whatsapp || ''}
                   onChange={(e) => handleChange('whatsapp', e.target.value)}
                   placeholder="+919876543210 or wa.me/..."
-                  className="w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-emerald-500/60 text-white text-sm font-mono"
+                  className="w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-emerald-500/60 text-primary text-sm font-mono"
                 />
               </div>
             </div>
@@ -544,7 +895,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                   value={profile.github || ''}
                   onChange={(e) => handleChange('github', e.target.value)}
                   placeholder="https://github.com/..."
-                  className={`w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-surface-elevated border text-white text-sm font-mono ${
+                  className={`w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-surface-elevated border text-primary text-sm font-mono ${
                     fieldErrors.github ? 'border-red-500' : 'border-border focus:border-accent'
                   }`}
                 />
@@ -569,7 +920,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                   value={profile.linkedin || ''}
                   onChange={(e) => handleChange('linkedin', e.target.value)}
                   placeholder="https://linkedin.com/in/..."
-                  className={`w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-surface-elevated border text-white text-sm font-mono ${
+                  className={`w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-surface-elevated border text-primary text-sm font-mono ${
                     fieldErrors.linkedin ? 'border-red-500' : 'border-border focus:border-accent'
                   }`}
                 />
@@ -579,6 +930,164 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                   {fieldErrors.linkedin}
                 </span>
               )}
+            </div>
+          </div>
+        </div>
+
+        {/* 04 / About Me Section Editor */}
+        <div className="bg-surface border border-border rounded-xl p-6 space-y-6">
+          <h3 className="text-xs font-mono font-semibold tracking-widest text-accent-light uppercase">
+            04 / ABOUT ME SECTION
+          </h3>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-xs font-mono font-medium text-primary-muted uppercase mb-1.5">
+                Section Eyebrow
+              </label>
+              <input
+                type="text"
+                value={profile.aboutEyebrow ?? '02 / ABOUT ME'}
+                onChange={(e) => handleChange('aboutEyebrow', e.target.value)}
+                placeholder="02 / ABOUT ME"
+                className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-primary text-sm font-mono outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-mono font-medium text-primary-muted uppercase mb-1.5">
+                Section Heading
+              </label>
+              <input
+                type="text"
+                value={profile.aboutHeading ?? 'A LITTLE ABOUT ME'}
+                onChange={(e) => handleChange('aboutHeading', e.target.value)}
+                placeholder="A LITTLE ABOUT ME"
+                className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-primary text-sm font-bold outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-mono font-medium text-primary-muted uppercase mb-1.5">
+                Open For Label
+              </label>
+              <input
+                type="text"
+                value={profile.aboutOpenFor ?? 'Full-Time & High-Impact Roles'}
+                onChange={(e) => handleChange('aboutOpenFor', e.target.value)}
+                placeholder="Full-Time & High-Impact Roles"
+                className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-primary text-sm outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-mono font-medium text-primary-muted uppercase mb-1.5">
+              About Me Detailed Description (2nd Paragraph)
+            </label>
+            <textarea
+              rows={3}
+              value={
+                profile.aboutDescription ??
+                'I bridge the gap between artificial intelligence algorithms and practical, dependable software products. Whether crafting multi-lingual citizen support bots, building secure intelligence analysis systems, or orchestrating real-time audio DSP on hardware microcontrollers, I focus on clean code, modular architecture, and tangible user value.'
+              }
+              onChange={(e) => handleChange('aboutDescription', e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent text-primary text-sm leading-relaxed outline-none resize-none"
+            />
+          </div>
+
+          <div className="space-y-3">
+            <label className="block text-xs font-mono font-medium text-primary-muted uppercase">
+              About Me Highlight Cards (3 Right-Side Cards)
+            </label>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {(
+                profile.aboutHighlights && profile.aboutHighlights.length === 3
+                  ? profile.aboutHighlights
+                  : ([
+                      {
+                        title: 'AI & NLP Systems',
+                        desc: 'Architecting generative AI, semantic retrieval, and conversational agent workflows.',
+                        steps: ['INPUT', 'MODEL', 'OUTPUT'],
+                      },
+                      {
+                        title: 'Clean Full-Stack Code',
+                        desc: 'Building performant, decoupled React + TypeScript frontends and high-throughput APIs.',
+                        steps: ['UI', 'API', 'DATA'],
+                      },
+                      {
+                        title: 'Embedded Hardware',
+                        desc: 'Developing microcontroller firmware, real-time DSP, and addressable lighting prototypes.',
+                        steps: ['INPUT', 'MCU', 'DSP'],
+                      },
+                    ] as AboutHighlight[])
+              ).map((card, idx) => {
+                const updateHighlight = (patch: Partial<AboutHighlight>) => {
+                  const base: AboutHighlight[] =
+                    profile.aboutHighlights && profile.aboutHighlights.length === 3
+                      ? [...profile.aboutHighlights]
+                      : [
+                          {
+                            title: 'AI & NLP Systems',
+                            desc: 'Architecting generative AI, semantic retrieval, and conversational agent workflows.',
+                            steps: ['INPUT', 'MODEL', 'OUTPUT'],
+                          },
+                          {
+                            title: 'Clean Full-Stack Code',
+                            desc: 'Building performant, decoupled React + TypeScript frontends and high-throughput APIs.',
+                            steps: ['UI', 'API', 'DATA'],
+                          },
+                          {
+                            title: 'Embedded Hardware',
+                            desc: 'Developing microcontroller firmware, real-time DSP, and addressable lighting prototypes.',
+                            steps: ['INPUT', 'MCU', 'DSP'],
+                          },
+                        ];
+                  base[idx] = { ...base[idx], ...patch };
+                  setProfile((prev) => ({ ...prev, aboutHighlights: base }));
+                };
+
+                return (
+                  <div
+                    key={idx}
+                    className="p-4 rounded-xl bg-surface-elevated border border-border space-y-3"
+                  >
+                    <div className="text-[10px] font-mono text-primary-dim uppercase tracking-wider">
+                      Card #{idx + 1}
+                    </div>
+                    <input
+                      type="text"
+                      value={card.title}
+                      onChange={(e) => updateHighlight({ title: e.target.value })}
+                      placeholder="Card Title"
+                      className="w-full px-3 py-1.5 rounded bg-surface border border-border text-xs font-bold text-primary outline-none focus:border-accent"
+                    />
+                    <textarea
+                      rows={3}
+                      value={card.desc}
+                      onChange={(e) => updateHighlight({ desc: e.target.value })}
+                      placeholder="Card Description"
+                      className="w-full px-3 py-1.5 rounded bg-surface border border-border text-xs text-primary-muted outline-none focus:border-accent resize-none"
+                    />
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {[0, 1, 2].map((stepIdx) => (
+                        <input
+                          key={stepIdx}
+                          type="text"
+                          value={card.steps[stepIdx] || ''}
+                          onChange={(e) => {
+                            const nextSteps = [...card.steps] as [string, string, string];
+                            nextSteps[stepIdx] = e.target.value.toUpperCase();
+                            updateHighlight({ steps: nextSteps });
+                          }}
+                          placeholder={`Step ${stepIdx + 1}`}
+                          className="w-full px-2 py-1 rounded bg-surface border border-border text-[10px] font-mono text-primary text-center uppercase outline-none focus:border-accent"
+                        />
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>

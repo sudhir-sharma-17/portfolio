@@ -8,27 +8,27 @@ export default {
   theme: {
     extend: {
       colors: {
-        background: '#0A0A0A',
+        background: '#EDF1F4',
         surface: {
-          DEFAULT: '#111111',
-          subtle: '#151515',
-          elevated: '#1A1A1A',
+          DEFAULT: '#F7F9FB',
+          subtle: '#E9EEF2',
+          elevated: '#E1E7EC',
         },
         border: {
-          subtle: '#222222',
-          DEFAULT: '#262626',
-          strong: '#333333',
+          subtle: '#D9E1E8',
+          DEFAULT: '#C9D3DC',
+          strong: '#AEBCC8',
         },
         primary: {
-          DEFAULT: '#F5F5F5',
-          muted: '#A1A1AA',
-          dim: '#71717A',
+          DEFAULT: '#1B2332',
+          muted: '#475569',
+          dim: '#64748B',
         },
         accent: {
-          DEFAULT: '#6366F1', // Indigo / violet
-          hover: '#4F46E5',
-          light: '#818CF8',
-          subtle: 'rgba(99, 102, 241, 0.12)',
+          DEFAULT: '#1B2332',
+          hover: '#2B364B',
+          light: '#334155',
+          subtle: 'rgba(27, 35, 50, 0.07)',
         },
       },
       fontFamily: {

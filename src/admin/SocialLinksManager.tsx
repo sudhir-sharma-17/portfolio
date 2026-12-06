@@ -103,7 +103,7 @@ export const SocialLinksManager: React.FC<SocialLinksManagerProps> = ({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight uppercase">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-primary tracking-tight uppercase">
             Social &amp; Contact Links
           </h2>
           <p className="text-xs text-primary-dim font-mono mt-1">
@@ -126,7 +126,7 @@ export const SocialLinksManager: React.FC<SocialLinksManagerProps> = ({
       {editingItem && (
         <form onSubmit={handleSave} className="bg-surface border border-accent/40 rounded-xl p-6 space-y-6 animate-in fade-in duration-150">
           <div className="flex items-center justify-between border-b border-border pb-4">
-            <h3 className="text-sm font-extrabold text-white uppercase tracking-wider">
+            <h3 className="text-sm font-extrabold text-primary uppercase tracking-wider">
               {isCreating ? 'Add Social Link' : `Edit: ${editingItem.name}`}
             </h3>
             <button
@@ -135,7 +135,7 @@ export const SocialLinksManager: React.FC<SocialLinksManagerProps> = ({
                 setEditingItem(null);
                 setIsCreating(false);
               }}
-              className="text-xs font-mono text-primary-dim hover:text-white"
+              className="text-xs font-mono text-primary-dim hover:text-primary"
             >
               CANCEL
             </button>
@@ -152,7 +152,7 @@ export const SocialLinksManager: React.FC<SocialLinksManagerProps> = ({
                 value={editingItem.name}
                 onChange={(e) => setEditingItem({ ...editingItem, name: e.target.value })}
                 placeholder="e.g. GitHub, LinkedIn, Twitter / X"
-                className={`w-full px-3.5 py-2 rounded-lg bg-surface-elevated border text-white text-sm ${
+                className={`w-full px-3.5 py-2 rounded-lg bg-surface-elevated border text-primary text-sm ${
                   errors.name ? 'border-red-500' : 'border-border'
                 }`}
               />
@@ -166,7 +166,7 @@ export const SocialLinksManager: React.FC<SocialLinksManagerProps> = ({
               <select
                 value={editingItem.icon}
                 onChange={(e) => setEditingItem({ ...editingItem, icon: e.target.value as any })}
-                className="w-full px-3.5 py-2 rounded-lg bg-surface-elevated border border-border text-white text-sm font-mono"
+                className="w-full px-3.5 py-2 rounded-lg bg-surface-elevated border border-border text-primary text-sm font-mono"
               >
                 <option value="github">GitHub</option>
                 <option value="linkedin">LinkedIn</option>
@@ -185,7 +185,7 @@ export const SocialLinksManager: React.FC<SocialLinksManagerProps> = ({
                 value={editingItem.url}
                 onChange={(e) => setEditingItem({ ...editingItem, url: e.target.value })}
                 placeholder="https://... or mailto:..."
-                className={`w-full px-3.5 py-2 rounded-lg bg-surface-elevated border text-white text-sm font-mono ${
+                className={`w-full px-3.5 py-2 rounded-lg bg-surface-elevated border text-primary text-sm font-mono ${
                   errors.url ? 'border-red-500' : 'border-border'
                 }`}
               />
@@ -201,7 +201,7 @@ export const SocialLinksManager: React.FC<SocialLinksManagerProps> = ({
                 value={editingItem.handle || ''}
                 onChange={(e) => setEditingItem({ ...editingItem, handle: e.target.value })}
                 placeholder="e.g. @sudhir-sharma"
-                className="w-full px-3.5 py-2 rounded-lg bg-surface-elevated border border-border text-white text-sm font-mono"
+                className="w-full px-3.5 py-2 rounded-lg bg-surface-elevated border border-border text-primary text-sm font-mono"
               />
             </div>
           </div>
@@ -210,14 +210,14 @@ export const SocialLinksManager: React.FC<SocialLinksManagerProps> = ({
             <button
               type="button"
               onClick={() => setEditingItem(null)}
-              className="px-4 py-2 rounded bg-surface border border-border text-xs font-mono text-primary-muted hover:text-white"
+              className="px-4 py-2 rounded bg-surface border border-border text-xs font-mono text-primary-muted hover:text-primary"
             >
               CANCEL
             </button>
             <button
               type="submit"
               disabled={saveState === 'saving'}
-              className={`min-w-[130px] px-6 py-2 rounded text-white text-xs font-mono font-bold tracking-wider uppercase transition-all shadow-md flex items-center justify-center gap-2 ${
+              className={`min-w-[130px] px-6 py-2 rounded text-primary text-xs font-mono font-bold tracking-wider uppercase transition-all shadow-md flex items-center justify-center gap-2 ${
                 saveState === 'saved'
                   ? 'bg-emerald-600 shadow-emerald-900/30'
                   : 'bg-accent hover:bg-accent-hover shadow-accent/20'
@@ -252,7 +252,7 @@ export const SocialLinksManager: React.FC<SocialLinksManagerProps> = ({
           >
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-mono font-bold text-white uppercase flex items-center gap-2">
+                <span className="text-xs font-mono font-bold text-primary uppercase flex items-center gap-2">
                   <Share2 className="w-3.5 h-3.5 text-accent-light" />
                   <span>{link.name}</span>
                 </span>
@@ -274,7 +274,7 @@ export const SocialLinksManager: React.FC<SocialLinksManagerProps> = ({
                 href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs font-mono text-primary-dim hover:text-white flex items-center gap-1"
+                className="text-xs font-mono text-primary-dim hover:text-primary flex items-center gap-1"
                 aria-label={`Test link for ${link.name}`}
               >
                 <span>Test Link</span>
@@ -288,7 +288,7 @@ export const SocialLinksManager: React.FC<SocialLinksManagerProps> = ({
                     setIsCreating(false);
                     setErrors({});
                   }}
-                  className="p-1.5 rounded bg-surface-elevated hover:bg-border text-primary-muted hover:text-white"
+                  className="p-1.5 rounded bg-surface-elevated hover:bg-border text-primary-muted hover:text-primary"
                   title="Edit link"
                   aria-label={`Edit ${link.name}`}
                 >
@@ -296,7 +296,7 @@ export const SocialLinksManager: React.FC<SocialLinksManagerProps> = ({
                 </button>
                 <button
                   onClick={() => setDeletingId(link.id)}
-                  className="p-1.5 rounded bg-red-950/30 hover:bg-red-950/60 text-red-400"
+                  className="p-1.5 rounded bg-red-50 hover:bg-red-50 text-red-400"
                   title="Delete link"
                   aria-label={`Delete ${link.name}`}
                 >

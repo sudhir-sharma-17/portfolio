@@ -17,24 +17,24 @@ export const ArchitectureFlow: React.FC<ArchitectureFlowProps> = ({ steps }) => 
   const getStepIcon = (iconType: string) => {
     switch (iconType) {
       case 'user':
-        return <User className="w-4 h-4 text-indigo-400" />;
+        return <User className="w-4 h-4 text-indigo-600" />;
       case 'language':
-        return <Globe className="w-4 h-4 text-cyan-400" />;
+        return <Globe className="w-4 h-4 text-cyan-600" />;
       case 'nlp':
-        return <Cpu className="w-4 h-4 text-blue-400" />;
+        return <Cpu className="w-4 h-4 text-blue-600" />;
       case 'ai':
-        return <Bot className="w-4 h-4 text-purple-400" />;
+        return <Bot className="w-4 h-4 text-purple-600" />;
       case 'database':
-        return <Database className="w-4 h-4 text-emerald-400" />;
+        return <Database className="w-4 h-4 text-emerald-600" />;
       case 'sensor':
-        return <Radio className="w-4 h-4 text-amber-400" />;
+        return <Radio className="w-4 h-4 text-amber-600" />;
       case 'hardware':
         return <Cpu className="w-4 h-4 text-orange-400" />;
       case 'led':
         return <Lightbulb className="w-4 h-4 text-yellow-400" />;
       case 'response':
       default:
-        return <CheckCircle className="w-4 h-4 text-emerald-400" />;
+        return <CheckCircle className="w-4 h-4 text-emerald-600" />;
     }
   };
 
@@ -67,7 +67,7 @@ export const ArchitectureFlow: React.FC<ArchitectureFlowProps> = ({ steps }) => 
             <Sparkles className="w-3.5 h-3.5" />
             <span>Interactive Pipeline</span>
           </div>
-          <h4 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+          <h4 className="text-xl sm:text-2xl font-bold text-primary tracking-tight">
             System Architecture Flow
           </h4>
         </div>
@@ -110,7 +110,7 @@ export const ArchitectureFlow: React.FC<ArchitectureFlowProps> = ({ steps }) => 
                     </div>
                   </div>
 
-                  <div className="font-semibold text-xs text-white mb-1 line-clamp-1">
+                  <div className="font-semibold text-xs text-primary mb-1 line-clamp-1">
                     {step.title}
                   </div>
                   <div className="text-[10px] font-mono text-primary-muted truncate w-full">
@@ -140,7 +140,7 @@ export const ArchitectureFlow: React.FC<ArchitectureFlowProps> = ({ steps }) => 
             <span className="px-2.5 py-1 text-xs font-mono font-semibold bg-accent/20 text-accent-light border border-accent/40 rounded">
               {activeStep.label}
             </span>
-            <h5 className="text-base sm:text-lg font-bold text-white">
+            <h5 className="text-base sm:text-lg font-bold text-primary">
               {activeStep.title}
             </h5>
           </div>

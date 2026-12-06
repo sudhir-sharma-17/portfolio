@@ -35,7 +35,7 @@ export const SelectedWork: React.FC<SelectedWorkProps> = ({ projects, onSelectPr
           <Sparkles className="w-3.5 h-3.5" />
           <span>01 / SELECTED WORK</span>
         </div>
-        <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tightest uppercase">
+        <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-primary tracking-tightest uppercase">
           SELECTED WORK
         </h2>
         <p className="mt-3 text-sm sm:text-base text-primary-muted max-w-xl font-normal leading-relaxed">
@@ -47,7 +47,7 @@ export const SelectedWork: React.FC<SelectedWorkProps> = ({ projects, onSelectPr
       {projects.length === 0 ? (
         <div className="p-12 text-center bg-surface border border-border rounded-xl space-y-3 relative z-10">
           <FolderGit2 className="w-8 h-8 text-primary-dim mx-auto" />
-          <h3 className="text-base font-bold text-white uppercase tracking-wider">
+          <h3 className="text-base font-bold text-primary uppercase tracking-wider">
             No Published Projects Available Yet
           </h3>
           <p className="text-xs text-primary-muted font-mono max-w-md mx-auto">

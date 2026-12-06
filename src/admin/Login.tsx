@@ -54,7 +54,7 @@ export const Login: React.FC<LoginProps> = ({ onSuccess, onBackToSite, onForgotP
           <button
             type="button"
             onClick={onBackToSite}
-            className="inline-flex items-center gap-2 text-xs font-mono text-primary-muted hover:text-white tracking-wider uppercase transition-colors focus:outline-none focus:ring-2 focus:ring-accent rounded px-2 py-1"
+            className="inline-flex items-center gap-2 text-xs font-mono text-primary-muted hover:text-primary tracking-wider uppercase transition-colors focus:outline-none focus:ring-2 focus:ring-accent rounded px-2 py-1"
           >
             <ArrowLeft className="w-3.5 h-3.5 text-accent-light" />
             <span>RETURN TO PUBLIC PORTFOLIO</span>
@@ -68,7 +68,7 @@ export const Login: React.FC<LoginProps> = ({ onSuccess, onBackToSite, onForgotP
             <div className="w-12 h-12 rounded-xl bg-accent/15 border border-accent/30 flex items-center justify-center mx-auto mb-3 text-accent-light shadow-inner">
               <Lock className="w-5 h-5" />
             </div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight uppercase">
+            <h1 className="text-xl sm:text-2xl font-extrabold text-primary tracking-tight uppercase">
               CMS ADMIN LOGIN
             </h1>
             <p className="text-xs text-primary-muted mt-1 font-mono">
@@ -78,12 +78,12 @@ export const Login: React.FC<LoginProps> = ({ onSuccess, onBackToSite, onForgotP
 
           {/* Supabase connection warning if not configured */}
           {!supabaseActive && (
-            <div className="mb-6 p-4 rounded-xl bg-amber-950/40 border border-amber-800/50 text-xs">
+            <div className="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs">
               <div className="flex items-start gap-2.5">
-                <ShieldAlert className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
+                <ShieldAlert className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
                 <div className="space-y-1">
-                  <p className="font-semibold text-amber-300">Supabase Not Connected</p>
-                  <p className="text-amber-200/80 leading-relaxed font-mono text-[11px]">
+                  <p className="font-semibold text-amber-700">Supabase Not Connected</p>
+                  <p className="text-amber-700/80 leading-relaxed font-mono text-[11px]">
                     Missing Supabase configuration in `.env`. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
                   </p>
                 </div>
@@ -95,7 +95,7 @@ export const Login: React.FC<LoginProps> = ({ onSuccess, onBackToSite, onForgotP
           {errorMsg && (
             <div
               role="alert"
-              className="mb-6 p-3.5 rounded-lg bg-red-950/50 border border-red-800/50 text-xs text-red-200 leading-relaxed font-mono flex items-start gap-2.5"
+              className="mb-6 p-3.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-200 leading-relaxed font-mono flex items-start gap-2.5"
             >
               <ShieldAlert className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
               <span>{errorMsg}</span>
@@ -123,7 +123,7 @@ export const Login: React.FC<LoginProps> = ({ onSuccess, onBackToSite, onForgotP
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="admin@example.com"
-                  className="w-full pl-10 pr-3 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent focus:ring-2 focus:ring-accent/30 text-white placeholder:text-primary-dim text-sm font-mono transition-colors outline-none"
+                  className="w-full pl-10 pr-3 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent focus:ring-2 focus:ring-accent/30 text-primary placeholder:text-primary-dim text-sm font-mono transition-colors outline-none"
                 />
               </div>
             </div>
@@ -140,7 +140,7 @@ export const Login: React.FC<LoginProps> = ({ onSuccess, onBackToSite, onForgotP
                   <button
                     type="button"
                     onClick={onForgotPassword}
-                    className="text-xs font-mono text-accent-light hover:text-white transition-colors focus:outline-none focus:ring-1 focus:ring-accent rounded px-1"
+                    className="text-xs font-mono text-accent-light hover:text-primary transition-colors focus:outline-none focus:ring-1 focus:ring-accent rounded px-1"
                   >
                     Forgot password?
                   </button>
@@ -158,7 +158,7 @@ export const Login: React.FC<LoginProps> = ({ onSuccess, onBackToSite, onForgotP
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="w-full pl-10 pr-3 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent focus:ring-2 focus:ring-accent/30 text-white placeholder:text-primary-dim text-sm font-mono transition-colors outline-none"
+                  className="w-full pl-10 pr-3 py-2.5 rounded-lg bg-surface-elevated border border-border focus:border-accent focus:ring-2 focus:ring-accent/30 text-primary placeholder:text-primary-dim text-sm font-mono transition-colors outline-none"
                 />
               </div>
             </div>

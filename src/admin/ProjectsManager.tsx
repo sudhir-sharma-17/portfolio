@@ -134,7 +134,7 @@ export const ProjectsManager: React.FC<ProjectsManagerProps> = ({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight uppercase">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-primary tracking-tight uppercase">
             Projects Manager
           </h2>
           <p className="text-xs text-primary-muted font-mono mt-1">
@@ -168,8 +168,8 @@ export const ProjectsManager: React.FC<ProjectsManagerProps> = ({
               onClick={() => setStatusFilter(filter)}
               className={`px-3 py-1 rounded-md text-xs font-mono uppercase transition-colors ${
                 isActive
-                  ? 'bg-surface-elevated text-white font-bold border border-border'
-                  : 'text-primary-muted hover:text-white'
+                  ? 'bg-surface-elevated text-primary font-bold border border-border'
+                  : 'text-primary-muted hover:text-primary'
               }`}
             >
               {filter} ({count})
@@ -183,7 +183,7 @@ export const ProjectsManager: React.FC<ProjectsManagerProps> = ({
         {filteredProjects.length === 0 ? (
           <div className="p-12 text-center space-y-3">
             <FolderGit2 className="w-8 h-8 text-primary-dim mx-auto" />
-            <h3 className="text-sm font-bold text-white uppercase">No Projects Found</h3>
+            <h3 className="text-sm font-bold text-primary uppercase">No Projects Found</h3>
             <p className="text-xs text-primary-muted font-mono max-w-sm mx-auto">
               {statusFilter === 'all'
                 ? 'Create your first project case study to start showcasing work.'
@@ -209,7 +209,7 @@ export const ProjectsManager: React.FC<ProjectsManagerProps> = ({
                           <button
                             onClick={() => handleMoveOrder(idx, 'up')}
                             disabled={idx === 0}
-                            className="p-0.5 rounded bg-surface-elevated hover:bg-border text-primary-muted hover:text-white disabled:opacity-20 transition-colors"
+                            className="p-0.5 rounded bg-surface-elevated hover:bg-border text-primary-muted hover:text-primary disabled:opacity-20 transition-colors"
                             title="Move up in display order"
                             aria-label="Move project up"
                           >
@@ -218,7 +218,7 @@ export const ProjectsManager: React.FC<ProjectsManagerProps> = ({
                           <button
                             onClick={() => handleMoveOrder(idx, 'down')}
                             disabled={idx === filteredProjects.length - 1}
-                            className="p-0.5 rounded bg-surface-elevated hover:bg-border text-primary-muted hover:text-white disabled:opacity-20 transition-colors"
+                            className="p-0.5 rounded bg-surface-elevated hover:bg-border text-primary-muted hover:text-primary disabled:opacity-20 transition-colors"
                             title="Move down in display order"
                             aria-label="Move project down"
                           >
@@ -240,13 +240,13 @@ export const ProjectsManager: React.FC<ProjectsManagerProps> = ({
                                 handleSaveDirectOrder(project);
                               }
                             }}
-                            className="w-12 px-1.5 py-1 text-center font-mono text-xs font-bold text-white bg-surface-elevated border border-border focus:border-accent rounded"
+                            className="w-12 px-1.5 py-1 text-center font-mono text-xs font-bold text-primary bg-surface-elevated border border-border focus:border-accent rounded"
                             title="Display Order (lower numbers appear first)"
                           />
                           <button
                             onClick={() => handleSaveDirectOrder(project)}
                             disabled={savingOrderId === project.id}
-                            className="w-full px-1 py-0.5 text-[9px] font-mono font-bold text-accent-light hover:text-white bg-accent/20 hover:bg-accent border border-accent/30 rounded transition-all active:scale-95 disabled:opacity-50"
+                            className="w-full px-1 py-0.5 text-[9px] font-mono font-bold text-accent-light hover:text-primary bg-accent/20 hover:bg-accent border border-accent/30 rounded transition-all active:scale-95 disabled:opacity-50"
                             title="Save display order"
                           >
                             {savingOrderId === project.id ? '...' : 'SAVE'}
@@ -260,7 +260,7 @@ export const ProjectsManager: React.FC<ProjectsManagerProps> = ({
 
                     <div className="space-y-1.5 flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-base font-bold text-white truncate">
+                        <h3 className="text-base font-bold text-primary truncate">
                           {project.title}
                         </h3>
                         <span className="px-2 py-0.5 text-[10px] font-mono text-accent-light bg-accent/10 border border-accent/30 rounded uppercase">
@@ -272,8 +272,8 @@ export const ProjectsManager: React.FC<ProjectsManagerProps> = ({
                           onClick={() => handleToggleStatus(project)}
                           className={`px-2 py-0.5 text-[10px] font-mono font-semibold rounded uppercase flex items-center gap-1 transition-all ${
                             isDraft
-                              ? 'bg-amber-950/50 border border-amber-800/50 text-amber-300 hover:bg-amber-900/60'
-                              : 'bg-emerald-950/50 border border-emerald-800/50 text-emerald-300 hover:bg-emerald-900/60'
+                              ? 'bg-amber-50 border border-amber-200 text-amber-700 hover:bg-amber-100'
+                              : 'bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100'
                           }`}
                           title={isDraft ? 'Click to Publish' : 'Click to unpublish to Draft'}
                         >
@@ -289,7 +289,7 @@ export const ProjectsManager: React.FC<ProjectsManagerProps> = ({
                         </button>
 
                         {project.featured && (
-                          <span className="px-2 py-0.5 text-[10px] font-mono text-amber-300 bg-amber-950/40 border border-amber-800/40 rounded flex items-center gap-1 uppercase">
+                          <span className="px-2 py-0.5 text-[10px] font-mono text-amber-700 bg-amber-50 border border-amber-200 rounded flex items-center gap-1 uppercase">
                             <Star className="w-2.5 h-2.5 fill-amber-300" /> Featured
                           </span>
                         )}
@@ -318,8 +318,8 @@ export const ProjectsManager: React.FC<ProjectsManagerProps> = ({
                       onClick={() => handleToggleFeatured(project)}
                       className={`p-2 rounded border text-xs font-mono transition-colors ${
                         project.featured
-                          ? 'bg-amber-950/40 border-amber-800/60 text-amber-300 hover:bg-amber-900/50'
-                          : 'bg-surface border-border text-primary-dim hover:text-white'
+                          ? 'bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100'
+                          : 'bg-surface border-border text-primary-dim hover:text-primary'
                       }`}
                       title={project.featured ? 'Unmark featured' : 'Mark featured'}
                       aria-label="Toggle featured"
@@ -332,7 +332,7 @@ export const ProjectsManager: React.FC<ProjectsManagerProps> = ({
                         href={`#/project/${project.slug}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-2 rounded bg-surface hover:bg-surface-elevated border border-border text-primary-muted hover:text-white transition-colors"
+                        className="p-2 rounded bg-surface hover:bg-surface-elevated border border-border text-primary-muted hover:text-primary transition-colors"
                         title="View public page in new tab"
                         aria-label="View public page"
                       >
@@ -342,7 +342,7 @@ export const ProjectsManager: React.FC<ProjectsManagerProps> = ({
 
                     <button
                       onClick={() => onEditProject(project)}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded bg-surface hover:bg-surface-elevated border border-border text-xs font-mono font-semibold text-primary hover:text-white transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded bg-surface hover:bg-surface-elevated border border-border text-xs font-mono font-semibold text-primary hover:text-primary transition-colors"
                     >
                       <Edit2 className="w-3.5 h-3.5 text-accent-light" />
                       <span>EDIT / PREVIEW</span>
@@ -350,7 +350,7 @@ export const ProjectsManager: React.FC<ProjectsManagerProps> = ({
 
                     <button
                       onClick={() => setDeletingProject(project)}
-                      className="p-2 rounded bg-red-950/30 hover:bg-red-950/60 border border-red-800/40 text-red-400 hover:text-red-200 transition-colors"
+                      className="p-2 rounded bg-red-50 hover:bg-red-50 border border-red-200 text-red-400 hover:text-red-200 transition-colors"
                       title="Delete project"
                       aria-label={`Delete ${project.title}`}
                     >

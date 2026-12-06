@@ -22,7 +22,7 @@ export const Experience: React.FC<ExperienceProps> = ({ experienceList }) => {
           <Briefcase className="w-3.5 h-3.5" />
           <span>04 / CAREER TIMELINE</span>
         </div>
-        <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tightest uppercase">
+        <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-primary tracking-tightest uppercase">
           EXPERIENCE
         </h2>
         <p className="mt-3 text-sm sm:text-base text-primary-muted max-w-xl font-normal leading-relaxed">
@@ -79,7 +79,7 @@ export const Experience: React.FC<ExperienceProps> = ({ experienceList }) => {
 
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                 <div>
-                  <h3 className="text-xl sm:text-2xl font-bold text-white mb-1 group-hover:text-accent-light transition-colors">
+                  <h3 className="text-xl sm:text-2xl font-bold text-primary mb-1 group-hover:text-accent-light transition-colors">
                     {item.role}
                   </h3>
                   <div className="text-sm sm:text-base font-semibold text-accent-light">
@@ -117,7 +117,7 @@ export const Experience: React.FC<ExperienceProps> = ({ experienceList }) => {
                 {item.technologies.map((tech) => (
                   <span
                     key={tech}
-                    className="px-2.5 py-1 text-xs font-mono bg-surface-elevated text-primary-dim hover:text-white rounded border border-border transition-colors"
+                    className="px-2.5 py-1 text-xs font-mono bg-surface-elevated text-primary-dim hover:text-primary rounded border border-border transition-colors"
                   >
                     {tech}
                   </span>

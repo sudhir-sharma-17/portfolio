@@ -28,7 +28,7 @@ export const SkillItem: React.FC<{ name: string; index?: number }> = ({ name, in
       whileInView={{ opacity: 1, scale: 1 }}
       viewport={{ once: true }}
       transition={{ duration: shouldReduceMotion ? 0.01 : 0.3, delay: (index * 0.03) }}
-      className="inline-flex items-center px-3 py-1.5 rounded-lg bg-surface-elevated/70 hover:bg-surface-elevated text-primary hover:text-white border border-border hover:border-accent/40 text-xs font-medium font-mono transition-all duration-150 group/item cursor-default"
+      className="inline-flex items-center px-3 py-1.5 rounded-lg bg-surface-elevated/70 hover:bg-surface-elevated text-primary hover:text-primary border border-border hover:border-accent/40 text-xs font-medium font-mono transition-all duration-150 group/item cursor-default"
     >
       <span className="w-1.5 h-1.5 rounded-full bg-accent/60 group-hover/item:bg-accent-light transition-colors mr-2" />
       <span>{name}</span>
@@ -44,12 +44,12 @@ export const SkillGroup: React.FC<{ category: SkillCategory; index: number }> = 
       case 'ai-ml':
         return <Sparkles className="w-4 h-4 text-accent-light group-hover:rotate-12 transition-transform duration-300" />;
       case 'development':
-        return <Code className="w-4 h-4 text-cyan-400 group-hover:-rotate-6 transition-transform duration-300" />;
+        return <Code className="w-4 h-4 text-cyan-600 group-hover:-rotate-6 transition-transform duration-300" />;
       case 'embedded':
-        return <Cpu className="w-4 h-4 text-purple-400 group-hover:scale-110 transition-transform duration-300" />;
+        return <Cpu className="w-4 h-4 text-purple-600 group-hover:scale-110 transition-transform duration-300" />;
       case 'tools':
       default:
-        return <Wrench className="w-4 h-4 text-amber-400 group-hover:rotate-12 transition-transform duration-300" />;
+        return <Wrench className="w-4 h-4 text-amber-600 group-hover:rotate-12 transition-transform duration-300" />;
     }
   };
 
@@ -74,7 +74,7 @@ export const SkillGroup: React.FC<{ category: SkillCategory; index: number }> = 
             <div className="p-2 rounded-lg bg-surface-elevated border border-border group-hover:border-accent/40 transition-colors">
               {getCategoryIcon(category.id)}
             </div>
-            <h3 className="text-lg sm:text-xl font-bold text-white group-hover:text-accent-light transition-colors">
+            <h3 className="text-lg sm:text-xl font-bold text-primary group-hover:text-accent-light transition-colors">
               {category.category}
             </h3>
           </div>
@@ -134,7 +134,7 @@ export const CertificationCard: React.FC<{
         </div>
 
         {/* Title */}
-        <h4 className="text-base sm:text-lg font-bold text-white group-hover:text-accent-light transition-colors leading-snug">
+        <h4 className="text-base sm:text-lg font-bold text-primary group-hover:text-accent-light transition-colors leading-snug">
           {cert.name}
         </h4>
 
@@ -196,7 +196,7 @@ export const CertificationCard: React.FC<{
             href={cert.credentialUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-xs text-primary-muted hover:text-white transition-colors"
+            className="inline-flex items-center gap-1 text-xs text-primary-muted hover:text-primary transition-colors"
             aria-label={`Verify credential for ${cert.name}`}
           >
             <span>Verify</span>
@@ -219,7 +219,7 @@ export const Skills: React.FC<SkillsProps> = ({ categories, certifications = [] 
           <Layers className="w-3.5 h-3.5" />
           <span>03 / CAPABILITIES</span>
         </div>
-        <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tightest uppercase">
+        <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-primary tracking-tightest uppercase">
           SKILLS &amp; EXPERTISE
         </h2>
         <p className="mt-3 text-sm sm:text-base text-primary-muted max-w-xl font-normal leading-relaxed">
@@ -243,11 +243,11 @@ export const Skills: React.FC<SkillsProps> = ({ categories, certifications = [] 
         <div className="mt-20 pt-16 border-t border-border">
           {/* Subsection Header */}
           <ScrollReveal className="mb-10 text-left">
-            <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold tracking-[0.18em] text-emerald-400 uppercase mb-2.5">
+            <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold tracking-[0.18em] text-emerald-600 uppercase mb-2.5">
               <Award className="w-3.5 h-3.5" />
               <span>VERIFIED CREDENTIALS</span>
             </div>
-            <h3 className="text-2xl sm:text-3xl font-bold text-white tracking-tight uppercase">
+            <h3 className="text-2xl sm:text-3xl font-bold text-primary tracking-tight uppercase">
               CERTIFICATIONS
             </h3>
             <p className="mt-2 text-xs sm:text-sm text-primary-muted max-w-lg font-normal font-mono">
@@ -291,13 +291,13 @@ export const Skills: React.FC<SkillsProps> = ({ categories, certifications = [] 
                   <span className="text-xs font-mono text-accent-light uppercase">
                     {lightboxCert.issuer} · {lightboxCert.issueDate}
                   </span>
-                  <h3 className="text-base sm:text-lg font-bold text-white">
+                  <h3 className="text-base sm:text-lg font-bold text-primary">
                     {lightboxCert.name}
                   </h3>
                 </div>
                 <button
                   onClick={() => setLightboxCert(null)}
-                  className="p-1.5 rounded-lg bg-surface-elevated hover:bg-border text-primary-muted hover:text-white transition-colors"
+                  className="p-1.5 rounded-lg bg-surface-elevated hover:bg-border text-primary-muted hover:text-primary transition-colors"
                   aria-label="Close Preview"
                 >
                   <X className="w-5 h-5" />

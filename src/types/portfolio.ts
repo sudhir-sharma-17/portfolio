@@ -1,3 +1,9 @@
+export interface AboutHighlight {
+  title: string;
+  desc: string;
+  steps: [string, string, string];
+}
+
 export interface Profile {
   id?: string;
   name: string;
@@ -10,10 +16,24 @@ export interface Profile {
   phone?: string;
   whatsapp?: string;
   profileImageUrl?: string;
+  heroImageUrl?: string;
+  heroImageSize?: number;
+  heroImageWidth?: number;
+  heroImageOffsetX?: number;
+  heroImageOffsetY?: number;
+  heroImageFade?: number;
+  heroContentOffsetX?: number;
+  heroContentOffsetY?: number;
+  heroContentScale?: number;
   resumeUrl?: string;
   github?: string;
   linkedin?: string;
   status: string;
+  aboutEyebrow?: string;
+  aboutHeading?: string;
+  aboutDescription?: string;
+  aboutOpenFor?: string;
+  aboutHighlights?: AboutHighlight[];
 }
 
 export interface ArchitectureStep {

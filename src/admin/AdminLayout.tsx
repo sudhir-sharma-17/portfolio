@@ -79,14 +79,14 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
             SS
           </div>
           <div>
-            <span className="text-sm font-bold tracking-wider text-white">SUDHIR CMS</span>
+            <span className="text-sm font-bold tracking-wider text-primary">SUDHIR CMS</span>
             <span className="text-[10px] font-mono text-primary-dim block">ADMIN DASHBOARD</span>
           </div>
         </div>
 
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="p-2 rounded bg-surface-elevated border border-border text-primary-muted hover:text-white"
+          className="p-2 rounded bg-surface-elevated border border-border text-primary-muted hover:text-primary"
           aria-label="Toggle navigation"
         >
           {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -107,7 +107,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                 SS
               </div>
               <div>
-                <h1 className="text-xs font-extrabold tracking-wider text-white uppercase leading-tight">
+                <h1 className="text-xs font-extrabold tracking-wider text-primary uppercase leading-tight">
                   SUDHIR CMS
                 </h1>
                 <span className="text-[9px] font-mono text-primary-dim uppercase tracking-widest block">
@@ -119,7 +119,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
             {/* Mobile close button */}
             <button
               onClick={() => setMobileMenuOpen(false)}
-              className="md:hidden text-primary-muted hover:text-white p-1"
+              className="md:hidden text-primary-muted hover:text-primary p-1"
             >
               <X className="w-4 h-4" />
             </button>
@@ -132,11 +132,11 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
               <span className="text-primary-dim text-[10px]">Backend:</span>
             </div>
             {supabaseConnected ? (
-              <span className="inline-flex items-center gap-1 text-[10px] text-emerald-400">
+              <span className="inline-flex items-center gap-1 text-[10px] text-emerald-600">
                 <CheckCircle2 className="w-3 h-3" /> Live DB
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 text-[10px] text-amber-400" title="Using local mock/storage mode. Configure .env with Supabase credentials for live sync.">
+              <span className="inline-flex items-center gap-1 text-[10px] text-amber-600" title="Using local mock/storage mode. Configure .env with Supabase credentials for live sync.">
                 <AlertCircle className="w-3 h-3" /> Fallback Mode
               </span>
             )}
@@ -153,7 +153,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                   className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-md text-[11px] font-semibold tracking-wider transition-all uppercase text-left ${
                     active
                       ? 'bg-accent/20 text-white border border-accent/40 shadow-sm'
-                      : 'text-primary-muted hover:text-white hover:bg-surface-elevated'
+                      : 'text-primary-muted hover:text-primary hover:bg-surface-elevated'
                   }`}
                 >
                   <span className={active ? 'text-accent-light' : 'text-primary-dim'}>
@@ -170,7 +170,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
         <div className="p-3 border-t border-border space-y-2.5 bg-surface-subtle shrink-0">
           <button
             onClick={onViewSite}
-            className="w-full flex items-center justify-between px-2.5 py-1.5 rounded bg-surface border border-border text-[11px] font-mono text-primary-muted hover:text-white hover:border-primary-dim transition-colors"
+            className="w-full flex items-center justify-between px-2.5 py-1.5 rounded bg-surface border border-border text-[11px] font-mono text-primary-muted hover:text-primary hover:border-primary-dim transition-colors"
           >
             <span className="flex items-center gap-1.5">
               <span>VIEW WEBSITE</span>
@@ -181,14 +181,14 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
           <div className="pt-2 border-t border-border/40 flex items-center justify-between text-xs">
             <div className="truncate pr-2">
               <span className="text-[9px] font-mono text-primary-dim block uppercase leading-none">Logged in as</span>
-              <span className="text-[11px] font-mono text-white truncate block max-w-[130px] mt-0.5" title={userEmail}>
+              <span className="text-[11px] font-mono text-primary truncate block max-w-[130px] mt-0.5" title={userEmail}>
                 {userEmail || 'Admin'}
               </span>
             </div>
 
             <button
               onClick={onLogout}
-              className="p-1.5 rounded bg-red-950/40 border border-red-800/40 text-red-400 hover:bg-red-900/60 hover:text-red-200 transition-colors"
+              className="p-1.5 rounded bg-red-50 border border-red-200 text-red-400 hover:bg-red-100 hover:text-red-200 transition-colors"
               title="Log out"
               aria-label="Log out"
             >
@@ -219,7 +219,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
           <div className="flex items-center gap-4">
             <button
               onClick={onViewSite}
-              className="inline-flex items-center gap-1.5 text-xs font-mono tracking-wider text-primary hover:text-white bg-surface hover:bg-surface-elevated border border-border px-3 py-1.5 rounded-md transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-mono tracking-wider text-primary hover:text-primary bg-surface hover:bg-surface-elevated border border-border px-3 py-1.5 rounded-md transition-colors"
             >
               <span>OPEN PUBLIC SITE</span>
               <ExternalLink className="w-3 h-3 text-accent-light" />

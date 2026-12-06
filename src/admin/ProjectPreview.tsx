@@ -25,7 +25,7 @@ export const ProjectPreview: React.FC<ProjectPreviewProps> = ({
             <Eye className="w-4 h-4" />
           </div>
           <div>
-            <span className="text-xs font-mono font-bold text-white uppercase tracking-wider block">
+            <span className="text-xs font-mono font-bold text-primary uppercase tracking-wider block">
               PREVIEW MODE — PUBLIC CASE STUDY LAYOUT
             </span>
             <span className="text-[10px] font-mono text-primary-dim">
@@ -38,8 +38,8 @@ export const ProjectPreview: React.FC<ProjectPreviewProps> = ({
           <span
             className={`px-2.5 py-0.5 rounded text-[10px] font-mono font-semibold uppercase ${
               isDraft
-                ? 'bg-amber-950/60 border border-amber-800/40 text-amber-300'
-                : 'bg-emerald-950/60 border border-emerald-800/40 text-emerald-300'
+                ? 'bg-amber-50 border border-amber-200 text-amber-700'
+                : 'bg-emerald-50 border border-emerald-200 text-emerald-700'
             }`}
           >
             {isDraft ? '○ Draft Project' : '● Published Project'}

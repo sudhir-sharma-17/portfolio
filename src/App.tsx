@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback, Suspense } from 'react';
 import { portfolioService } from './services/portfolioService';
+import { profileService } from './services/profileService';
 import { customSectionService, getInitialCustomSections } from './services/customSectionService';
+import { sectionOrderService, SectionKey } from './services/sectionOrderService';
 import { Profile, Project, SkillCategory, Certification, Experience, Education, SocialLink, HeroModule, CustomSection } from './types/portfolio';
 import { Navbar } from './components/navigation/Navbar';
 import { Footer } from './components/layout/Footer';
@@ -152,6 +154,10 @@ export const App: React.FC = () => {
   const [customSections, setCustomSections] = useState<CustomSection[]>(getInitialCustomSections);
   
   const [heroKey, setHeroKey] = useState(0);
+  const [sectionOrder, setSectionOrder] = useState<SectionKey[]>(() =>
+    sectionOrderService.getSectionOrder()
+  );
+  const [isEditingHeroLayout, setIsEditingHeroLayout] = useState(false);
   const [currentRoute, setCurrentRoute] = useState<'home' | 'project' | 'admin'>(getInitialRoute);
   const [selectedProjectSlug, setSelectedProjectSlug] = useState<string | null>(getInitialProjectSlug);
 
@@ -186,6 +192,11 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     loadData();
+    const handleOrderChange = () => {
+      setSectionOrder(sectionOrderService.getSectionOrder());
+    };
+    window.addEventListener('portfolio-section-order-changed', handleOrderChange);
+    return () => window.removeEventListener('portfolio-section-order-changed', handleOrderChange);
   }, [loadData]);
 
   // Hash/History Navigation Listener
@@ -214,23 +225,38 @@ export const App: React.FC = () => {
         setCurrentRoute('home');
         setSelectedProjectSlug(null);
 
-        // If hash points to an in-page section (e.g., #work, #about, #skills, #experience, #contact)
+        // On browser Back/Forward, jump to section if hash points to one
         if (hash && hash.startsWith('#') && !hash.startsWith('#/')) {
           const sectionId = hash.replace('#', '');
-          setTimeout(() => {
-            const el = document.getElementById(sectionId);
-            if (el) {
-              const headerOffset = sectionId === 'contact' ? 80 : 70;
-              const elementPosition = el.getBoundingClientRect().top;
-              const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-              window.scrollTo({ top: Math.max(0, offsetPosition), behavior: 'smooth' });
-            }
-          }, 100);
+          if (['work', 'about', 'skills', 'experience', 'education', 'contact'].includes(sectionId)) {
+            setTimeout(() => {
+              const el = document.getElementById(sectionId);
+              if (el) {
+                const headerOffset = sectionId === 'contact' ? 80 : 70;
+                const offsetPosition = el.getBoundingClientRect().top + window.pageYOffset - headerOffset;
+                window.scrollTo({ top: Math.max(0, offsetPosition), behavior: 'auto' });
+              }
+            }, 60);
+            return;
+          }
         }
       }
     };
 
-    handlePopState();
+    // On initial page load / browser refresh, always reset section hash back to Home screen
+    const initialHash = window.location.hash;
+    if (
+      initialHash &&
+      initialHash.startsWith('#') &&
+      !initialHash.startsWith('#/') &&
+      ['work', 'about', 'skills', 'experience', 'education', 'contact'].includes(initialHash.replace('#', ''))
+    ) {
+      window.history.replaceState(null, '', '#/');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    } else {
+      handlePopState();
+    }
+
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
@@ -264,32 +290,31 @@ export const App: React.FC = () => {
       const hash = sectionId && sectionId !== 'hero' ? `#${sectionId}` : '#/';
       window.history.pushState(null, '', hash);
 
-      const scrollToTarget = () => {
+      const jumpToTarget = () => {
         if (sectionId && sectionId !== 'hero') {
           const el = document.getElementById(sectionId);
           if (el) {
             const headerOffset = sectionId === 'contact' ? 80 : 70;
-            const elementPosition = el.getBoundingClientRect().top;
-            const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+            const offsetPosition = el.getBoundingClientRect().top + window.pageYOffset - headerOffset;
             window.scrollTo({
               top: Math.max(0, offsetPosition),
-              behavior: 'smooth',
+              behavior: 'auto',
             });
           }
         } else {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          window.scrollTo({ top: 0, behavior: 'auto' });
         }
       };
 
       if (isSwitchingRoute) {
-        setTimeout(scrollToTarget, 80);
+        setTimeout(jumpToTarget, 60);
       } else {
-        scrollToTarget();
+        jumpToTarget();
       }
     } else if (route === 'admin') {
       setCurrentRoute('admin');
       window.history.pushState(null, '', '#/admin');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
     }
   };
 
@@ -297,7 +322,7 @@ export const App: React.FC = () => {
     setSelectedProjectSlug(project.slug);
     setCurrentRoute('project');
     window.history.pushState(null, '', `#/project/${project.slug}`);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const handleBackToWork = () => {
@@ -308,19 +333,19 @@ export const App: React.FC = () => {
       const el = document.getElementById('work');
       if (el) {
         const headerOffset = 70;
-        const elementPosition = el.getBoundingClientRect().top;
-        const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-        window.scrollTo({ top: Math.max(0, offsetPosition), behavior: 'smooth' });
+        const offsetPosition = el.getBoundingClientRect().top + window.pageYOffset - headerOffset;
+        window.scrollTo({ top: Math.max(0, offsetPosition), behavior: 'auto' });
       }
-    }, 80);
+    }, 60);
   };
 
   const handleBackToHome = () => {
     setCurrentRoute('home');
     setSelectedProjectSlug(null);
     setHeroKey((k) => k + 1);
+    setSectionOrder(sectionOrderService.getSectionOrder());
     window.history.pushState(null, '', '#/');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
     loadData();
   };
 
@@ -345,7 +370,16 @@ export const App: React.FC = () => {
             </div>
           }
         >
-          <AdminApp onViewSite={handleBackToHome} />
+          <AdminApp
+            onViewSite={handleBackToHome}
+            onOpenHeroLayoutEditor={() => {
+              loadData();
+              setCurrentRoute('home');
+              setIsEditingHeroLayout(true);
+              window.history.pushState(null, '', '#/');
+              window.scrollTo({ top: 0, behavior: 'auto' });
+            }}
+          />
         </Suspense>
       </ErrorBoundary>
     );
@@ -362,6 +396,7 @@ export const App: React.FC = () => {
         <Navbar
           profile={profile}
           currentRoute={currentRoute}
+          sectionOrder={sectionOrder}
           onNavigate={handleNavigate}
         />
 
@@ -377,7 +412,24 @@ export const App: React.FC = () => {
               socialLinks={socialLinks}
               heroModules={heroModules}
               customSections={customSections}
+              sectionOrder={sectionOrder}
               heroKey={heroKey}
+              isEditingHeroLayout={isEditingHeroLayout}
+              onUpdateHeroProfile={(updated) => setProfile(updated)}
+              onSaveHeroProfile={async (updated) => {
+                const res = await profileService.updateProfile(updated);
+                if (res.success) {
+                  setProfile(updated);
+                  setIsEditingHeroLayout(false);
+                }
+                return res;
+              }}
+              onCloseHeroLayoutEditor={() => {
+                setIsEditingHeroLayout(false);
+                loadData();
+                setCurrentRoute('admin');
+                window.history.pushState(null, '', '#/admin/profile');
+              }}
               onSelectProject={handleSelectProject}
               onNavigate={handleNavigate}
             />
@@ -391,7 +443,7 @@ export const App: React.FC = () => {
           ) : (
             <div className="min-h-[60vh] flex items-center justify-center p-8 text-center">
               <div className="space-y-4">
-                <h2 className="text-xl font-bold text-white uppercase">Project Not Found</h2>
+                <h2 className="text-xl font-bold text-primary uppercase">Project Not Found</h2>
                 <p className="text-xs text-primary-muted font-mono">
                   The requested case study could not be located or is in draft mode.
                 </p>

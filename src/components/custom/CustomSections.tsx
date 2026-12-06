@@ -47,7 +47,7 @@ export const CustomSections: React.FC<CustomSectionsProps> = ({ sections }) => {
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{section.eyebrow || `SECTION ${String(sIdx + 1).padStart(2, '0')}`}</span>
               </div>
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tightest uppercase">
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-primary tracking-tightest uppercase">
                 {section.title}
               </h2>
               {section.subtitle && (
@@ -101,7 +101,7 @@ export const CustomSections: React.FC<CustomSectionsProps> = ({ sections }) => {
                           </span>
                         </div>
 
-                        <h3 className="text-xl font-bold text-white group-hover:text-accent-light transition-colors leading-snug">
+                        <h3 className="text-xl font-bold text-primary group-hover:text-accent-light transition-colors leading-snug">
                           {item.title}
                         </h3>
 
@@ -128,7 +128,7 @@ export const CustomSections: React.FC<CustomSectionsProps> = ({ sections }) => {
 
                     {href && (
                       <div className="px-6 pb-5 pt-2">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold tracking-wider text-white group-hover:text-accent-light uppercase transition-colors">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold tracking-wider text-primary group-hover:text-accent-light uppercase transition-colors">
                           <span>{item.linkLabel || 'VIEW DETAILS'}</span>
                           <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                         </span>
