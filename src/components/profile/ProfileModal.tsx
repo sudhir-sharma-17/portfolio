@@ -171,7 +171,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
               {/* Status Badge */}
               {profile.status && (
-                <div className="p-3 rounded-xl bg-surface-elevated/70 border border-border/80 flex items-center gap-2.5 text-xs font-mono text-primary-muted">
+                <div className="p-3 rounded-xl bg-[#1E1E22] border border-border flex items-center gap-2.5 text-xs font-mono text-zinc-200">
                   <Sparkles className="w-4 h-4 text-emerald-400 flex-shrink-0" />
                   <span className="leading-snug">{profile.status}</span>
                 </div>

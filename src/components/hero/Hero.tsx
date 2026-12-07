@@ -106,7 +106,16 @@ export const Hero: React.FC<HeroProps> = ({
     leftSecondary: profile?.heroLineColors?.leftSecondary || lc || '#10B981',
     rightPrimary: profile?.heroLineColors?.rightPrimary || lc || '#0EA5E9',
     rightSecondary: profile?.heroLineColors?.rightSecondary || lc || '#8B5CF6',
-    bridges: profile?.heroLineColors?.bridges || lc || '#10B981',
+    topBridge:
+      profile?.heroLineColors?.topBridge ||
+      profile?.heroLineColors?.bridges ||
+      lc ||
+      '#10B981',
+    bottomBridge:
+      profile?.heroLineColors?.bottomBridge ||
+      profile?.heroLineColors?.bridges ||
+      lc ||
+      '#10B981',
   };
 
   // Typewriter + backspace cycling effect for Hero headline
@@ -311,15 +320,15 @@ export const Hero: React.FC<HeroProps> = ({
               <stop offset="100%" stopColor={lineColors.rightPrimary} stopOpacity="0.55" />
             </linearGradient>
             <linearGradient id="grad-top-fade-center" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor={lineColors.bridges} stopOpacity="0.75" />
-              <stop offset="10%" stopColor={lineColors.bridges} stopOpacity="0.5" />
-              <stop offset="25%" stopColor={lineColors.bridges} stopOpacity="0.25" />
-              <stop offset="40%" stopColor={lineColors.bridges} stopOpacity="0.08" />
-              <stop offset="50%" stopColor={lineColors.bridges} stopOpacity="0.05" />
-              <stop offset="60%" stopColor={lineColors.bridges} stopOpacity="0.08" />
-              <stop offset="75%" stopColor={lineColors.bridges} stopOpacity="0.25" />
-              <stop offset="90%" stopColor={lineColors.bridges} stopOpacity="0.5" />
-              <stop offset="100%" stopColor={lineColors.bridges} stopOpacity="0.75" />
+              <stop offset="0%" stopColor={lineColors.topBridge} stopOpacity="0.75" />
+              <stop offset="10%" stopColor={lineColors.topBridge} stopOpacity="0.5" />
+              <stop offset="25%" stopColor={lineColors.topBridge} stopOpacity="0.25" />
+              <stop offset="40%" stopColor={lineColors.topBridge} stopOpacity="0.08" />
+              <stop offset="50%" stopColor={lineColors.topBridge} stopOpacity="0.05" />
+              <stop offset="60%" stopColor={lineColors.topBridge} stopOpacity="0.08" />
+              <stop offset="75%" stopColor={lineColors.topBridge} stopOpacity="0.25" />
+              <stop offset="90%" stopColor={lineColors.topBridge} stopOpacity="0.5" />
+              <stop offset="100%" stopColor={lineColors.topBridge} stopOpacity="0.75" />
             </linearGradient>
             <filter id="glow-light" x="-20%" y="-20%" width="140%" height="140%">
               <feGaussianBlur stdDeviation="3" result="blur" />
@@ -479,7 +488,7 @@ export const Hero: React.FC<HeroProps> = ({
             {/* Bottom Clean Bridge (runner behind scroll indicator) */}
             <path
               d="M 230,680 L 350,760 L 1090,760 L 1200,680"
-              stroke={lineColors.bridges}
+              stroke={lineColors.bottomBridge}
               strokeOpacity="0.55"
               strokeWidth="1.3"
               strokeDasharray="6 6"
@@ -503,7 +512,7 @@ export const Hero: React.FC<HeroProps> = ({
           <circle cx="1320" cy="520" r="2.5" fill={lineColors.rightSecondary}>
             <animate attributeName="opacity" values="1;0.4;1" dur="1.9s" repeatCount="indefinite" />
           </circle>
-          <circle cx="180" cy="680" r="3" fill={lineColors.bridges}>
+          <circle cx="180" cy="680" r="3" fill={lineColors.bottomBridge}>
             <animate attributeName="opacity" values="0.4;1;0.4" dur="2.3s" repeatCount="indefinite" />
           </circle>
           <circle cx="1260" cy="680" r="3" fill={lineColors.rightPrimary}>
@@ -943,14 +952,15 @@ export const Hero: React.FC<HeroProps> = ({
                     </button>
                   </div>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2">
                   {(
                     [
                       { key: 'leftPrimary', label: 'Left Outer' },
                       { key: 'leftSecondary', label: 'Left Inner' },
                       { key: 'rightPrimary', label: 'Right Outer' },
                       { key: 'rightSecondary', label: 'Right Inner' },
-                      { key: 'bridges', label: 'Top & Bottom' },
+                      { key: 'topBridge', label: 'Top Line' },
+                      { key: 'bottomBridge', label: 'Bottom Line' },
                     ] as const
                   ).map((item) => {
                     const currentVal = lineColors[item.key];

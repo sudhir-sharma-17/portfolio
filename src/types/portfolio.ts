@@ -33,6 +33,8 @@ export interface Profile {
     rightPrimary?: string;
     rightSecondary?: string;
     bridges?: string;
+    topBridge?: string;
+    bottomBridge?: string;
   };
   showWebAnimation?: boolean;
   resumeUrl?: string;
