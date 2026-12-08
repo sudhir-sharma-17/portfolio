@@ -437,6 +437,85 @@
   background: #fff;
 }
 
+/* Circle pop-out portrait (Hero) */
+.pop-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.pop-t {
+  font: 11px ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pop-marchr {
+  animation: pop-marchr 6.5s linear infinite;
+}
+
+@keyframes pop-marchr {
+  to {
+    stroke-dashoffset: 28;
+  }
+}
+
+.pop-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop-spin 75s linear infinite;
+}
+
+.pop-spinr {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop-spin 52s linear infinite reverse;
+}
+
+@keyframes pop-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pop-bob {
+  animation: pop-bob 3.4s ease-in-out infinite alternate;
+}
+
+@keyframes pop-bob {
+  from {
+    transform: translateY(4px);
+  }
+  to {
+    transform: translateY(-5px);
+  }
+}
+
+.pop-glow {
+  animation: pop-glow 2.6s ease-in-out infinite;
+}
+
+@keyframes pop-glow {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pop-marchr,
+  .pop-spin,
+  .pop-spinr,
+  .pop-bob,
+  .pop-glow {
+    animation: none;
+  }
+}
+
 /* Motion reduction support */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {

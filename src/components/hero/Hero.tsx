@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { Profile, HeroModule } from '../../types/portfolio';
 import { defaultHeroModules } from '../../data/heroModules';
+import { HeroPortalPortrait } from './HeroPortalPortrait';
 
 interface HeroProps {
   profile: Profile;
@@ -607,26 +608,23 @@ export const Hero: React.FC<HeroProps> = ({
         }`}
       >
         <div className="flex flex-col items-center w-full">
-          {/* Optional Background-Free Hero Photo */}
-          {profile?.heroImageUrl && (
+          {/* Portrait rising from circle frame (fixed-height slot so resizing never shifts other elements) */}
+          {(profile?.heroImageUrl || profile?.profileImageUrl) && (
             <motion.div
               variants={createStaggerVariant(0.32)}
               initial="hidden"
               animate="visible"
-              className="-mb-1 sm:-mb-2"
+              className="relative w-full h-[285px] mb-2 sm:mb-3 flex items-center justify-center overflow-visible pointer-events-none select-none"
             >
-              <img
-                src={profile.heroImageUrl}
-                alt={name}
-                className="w-auto object-contain mx-auto bg-transparent pointer-events-none select-none"
-                style={{
-                  height: `${profile.heroImageSize ?? 280}px`,
-                  maxWidth: '90vw',
-                  transform: `translate(${profile.heroImageOffsetX ?? 0}px, ${profile.heroImageOffsetY ?? 0}px)`,
-                  maskImage: `linear-gradient(to bottom, black ${profile.heroImageFade ?? 62}%, transparent 100%)`,
-                  WebkitMaskImage: `linear-gradient(to bottom, black ${profile.heroImageFade ?? 62}%, transparent 100%)`,
-                }}
-              />
+              <div className="absolute inset-0 flex items-center justify-center overflow-visible pointer-events-none">
+                <HeroPortalPortrait
+                  imageUrl={profile?.heroImageUrl || profile?.profileImageUrl || ''}
+                  name={name}
+                  size={profile?.heroImageSize ?? 280}
+                  offsetX={profile?.heroImageOffsetX ?? 0}
+                  offsetY={profile?.heroImageOffsetY ?? 0}
+                />
+              </div>
             </motion.div>
           )}
 
