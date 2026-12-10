@@ -144,6 +144,7 @@ export interface Experience {
 export interface Education {
   id: string;
   institution: string;
+  institutionUrl?: string;
   degree: string;
   period: string;
   startDate?: string;

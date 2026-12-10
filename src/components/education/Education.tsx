@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { GraduationCap, Calendar, Award } from 'lucide-react';
+import { GraduationCap, Calendar, Award, ExternalLink } from 'lucide-react';
 import { Education as EducationType } from '../../types/portfolio';
 import { ScrollReveal } from '../common/ScrollReveal';
 
@@ -49,9 +49,21 @@ export const Education: React.FC<EducationProps> = ({ educationList }) => {
                 <h3 className="text-xl sm:text-2xl font-bold text-primary mb-1 group-hover:text-accent-light transition-colors">
                   {item.degree}
                 </h3>
-                <div className="text-sm sm:text-base font-semibold text-accent-light">
-                  {item.institution}
-                </div>
+                {item.institutionUrl ? (
+                  <a
+                    href={item.institutionUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-sm sm:text-base font-semibold text-accent-light hover:text-white transition-colors"
+                  >
+                    <span>{item.institution}</span>
+                    <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+                  </a>
+                ) : (
+                  <div className="text-sm sm:text-base font-semibold text-accent-light">
+                    {item.institution}
+                  </div>
+                )}
               </div>
 
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-elevated border border-border text-xs font-mono text-primary-dim self-start sm:self-auto">

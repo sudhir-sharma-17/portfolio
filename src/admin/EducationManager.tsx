@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Plus, Edit2, Trash2, GraduationCap, Check } from 'lucide-react';
 import { Education } from '../types/portfolio';
 import { educationService } from '../services/educationService';
+import { isValidUrl } from '../services/validation';
 import { ConfirmModal } from '../components/common/ConfirmModal';
 import { useToast } from '../components/common/Toast';
 
@@ -28,6 +29,7 @@ export const EducationManager: React.FC<EducationManagerProps> = ({
     setEditingItem({
       id: `edu-${Date.now()}`,
       institution: '',
+      institutionUrl: '',
       degree: '',
       period: '2020 — 2024',
       startDate: '2020',
@@ -66,6 +68,9 @@ export const EducationManager: React.FC<EducationManagerProps> = ({
     if (!editingItem.institution.trim()) newErrors.institution = 'Institution is required.';
     if (!editingItem.period.trim()) newErrors.period = 'Period label is required.';
     if (!editingItem.description.trim()) newErrors.description = 'Description is required.';
+    if (editingItem.institutionUrl?.trim() && !isValidUrl(editingItem.institutionUrl.trim())) {
+      newErrors.institutionUrl = 'Please enter a valid URL (https://...).';
+    }
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -211,6 +216,24 @@ export const EducationManager: React.FC<EducationManagerProps> = ({
               {errors.period && <span className="text-[11px] text-red-400 font-mono mt-1 block">{errors.period}</span>}
             </div>
 
+            <div>
+              <label className="block text-xs font-mono font-medium text-primary-muted mb-2 uppercase">
+                Institution URL (Optional)
+              </label>
+              <input
+                type="url"
+                value={editingItem.institutionUrl || ''}
+                onChange={(e) => setEditingItem({ ...editingItem, institutionUrl: e.target.value })}
+                placeholder="https://university.edu"
+                className={`w-full px-3.5 py-2 rounded-lg bg-surface-elevated border text-primary text-sm font-mono ${
+                  errors.institutionUrl ? 'border-red-500' : 'border-border'
+                }`}
+              />
+              {errors.institutionUrl && (
+                <span className="text-[11px] text-red-400 font-mono mt-1 block">{errors.institutionUrl}</span>
+              )}
+            </div>
+
             <div className="md:col-span-2">
               <label className="block text-xs font-mono font-medium text-primary-muted mb-2 uppercase">
                 Description / Coursework Summary *
@@ -337,7 +360,19 @@ export const EducationManager: React.FC<EducationManagerProps> = ({
                   </div>
                   <div>
                     <h3 className="text-base font-bold text-primary">{edu.degree}</h3>
-                    <p className="text-xs font-mono text-accent-light uppercase">{edu.institution}</p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-xs font-mono text-accent-light uppercase">{edu.institution}</p>
+                      {edu.institutionUrl && (
+                        <a
+                          href={edu.institutionUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[10px] font-mono text-primary-dim hover:text-primary underline"
+                        >
+                          {edu.institutionUrl}
+                        </a>
+                      )}
+                    </div>
                   </div>
                   <span className="ml-auto md:ml-0 px-2.5 py-0.5 text-xs font-mono text-primary-dim bg-surface-elevated rounded border border-border">
                     {edu.period}

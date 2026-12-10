@@ -300,7 +300,7 @@ export const Hero: React.FC<HeroProps> = ({
         <svg
           className="w-full h-full"
           viewBox="0 100 1440 710"
-          preserveAspectRatio="xMidYMid meet"
+          preserveAspectRatio="none"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
         >
@@ -363,7 +363,7 @@ export const Hero: React.FC<HeroProps> = ({
           <g>
             {/* Left Primary PCB Bus (45-degree chamfered geometry) */}
             <path
-              d="M 180,240 L 180,380 L 120,440 L 120,540 L 180,600 L 180,680"
+              d="M 180,200 L 180,380 L 120,440 L 120,540 L 180,600 L 180,680"
               stroke="url(#grad-indigo-blue)"
               strokeWidth="1.3"
               strokeDasharray="8 6"
@@ -373,7 +373,7 @@ export const Hero: React.FC<HeroProps> = ({
 
             {/* Left Secondary Bus (Parallel High-Throughput Track) */}
             <path
-              d="M 230,240 L 230,360 L 170,420 L 170,560 L 230,620 L 230,680"
+              d="M 230,200 L 230,360 L 170,420 L 170,560 L 230,620 L 230,680"
               stroke={lineColors.leftSecondary}
               strokeOpacity="0.6"
               strokeWidth="1.2"
@@ -394,8 +394,8 @@ export const Hero: React.FC<HeroProps> = ({
             />
 
             {/* Left Circuit Hardware Via Pins & Logic Nodes */}
-            <circle cx="180" cy="240" r="3.5" fill={lineColors.leftPrimary} />
-            <circle cx="180" cy="240" r="6.5" fill="none" stroke={lineColors.leftPrimary} strokeWidth="1" opacity="0.65" />
+            <circle cx="180" cy="200" r="3.5" fill={lineColors.leftPrimary} />
+            <circle cx="180" cy="200" r="6.5" fill="none" stroke={lineColors.leftPrimary} strokeWidth="1" opacity="0.65" />
             
             <circle cx="120" cy="440" r="3" fill={lineColors.leftPrimary} />
             <circle cx="120" cy="540" r="3" fill={lineColors.leftSecondary} />
@@ -420,7 +420,7 @@ export const Hero: React.FC<HeroProps> = ({
           <g>
             {/* Right Primary Highway (Stepped Chamfer Route) */}
             <path
-              d="M 1260,240 L 1260,340 L 1320,400 L 1320,520 L 1260,580 L 1260,680"
+              d="M 1260,200 L 1260,340 L 1320,400 L 1320,520 L 1260,580 L 1260,680"
               stroke="url(#grad-cyan-teal)"
               strokeWidth="1.3"
               strokeDasharray="8 6"
@@ -430,7 +430,7 @@ export const Hero: React.FC<HeroProps> = ({
 
             {/* Right Inner Bus Interconnecting NLP & Core */}
             <path
-              d="M 1200,240 L 1200,360 L 1260,420 L 1260,550 L 1200,610 L 1200,680"
+              d="M 1200,200 L 1200,360 L 1260,420 L 1260,550 L 1200,610 L 1200,680"
               stroke={lineColors.rightSecondary}
               strokeOpacity="0.6"
               strokeWidth="1.3"
@@ -451,8 +451,8 @@ export const Hero: React.FC<HeroProps> = ({
             />
 
             {/* Right Via Pins & Data Points */}
-            <circle cx="1260" cy="240" r="3.5" fill={lineColors.rightPrimary} />
-            <circle cx="1260" cy="240" r="6.5" fill="none" stroke={lineColors.rightPrimary} strokeWidth="1" opacity="0.65" />
+            <circle cx="1260" cy="200" r="3.5" fill={lineColors.rightPrimary} />
+            <circle cx="1260" cy="200" r="6.5" fill="none" stroke={lineColors.rightPrimary} strokeWidth="1" opacity="0.65" />
 
             <circle cx="1320" cy="400" r="3" fill={lineColors.rightPrimary} />
             <circle cx="1260" cy="420" r="3.5" fill={lineColors.rightSecondary} />
@@ -478,7 +478,7 @@ export const Hero: React.FC<HeroProps> = ({
           <g>
             {/* Top Clean Bridge (Visible on left & right flanks, fading in the center) */}
             <path
-              d="M 230,240 L 350,160 L 1090,160 L 1200,240"
+              d="M 230,200 L 350,155 L 1090,155 L 1200,200"
               stroke="url(#grad-top-fade-center)"
               strokeWidth="1.3"
               strokeDasharray="6 6"
@@ -501,13 +501,13 @@ export const Hero: React.FC<HeroProps> = ({
           {/* ===================================================================== */}
           {/* 5. FLOWING DATA PACKETS & ENERGY PULSES                               */}
           {/* ===================================================================== */}
-          <circle cx="180" cy="240" r="3" fill={lineColors.leftPrimary}>
+          <circle cx="180" cy="200" r="3" fill={lineColors.leftPrimary}>
             <animate attributeName="opacity" values="0.3;1;0.3" dur="2s" repeatCount="indefinite" />
           </circle>
           <circle cx="120" cy="440" r="2.5" fill={lineColors.leftSecondary}>
             <animate attributeName="opacity" values="1;0.4;1" dur="1.7s" repeatCount="indefinite" />
           </circle>
-          <circle cx="1260" cy="240" r="3" fill={lineColors.rightPrimary}>
+          <circle cx="1260" cy="200" r="3" fill={lineColors.rightPrimary}>
             <animate attributeName="opacity" values="0.3;1;0.3" dur="2.1s" repeatCount="indefinite" />
           </circle>
           <circle cx="1320" cy="520" r="2.5" fill={lineColors.rightSecondary}>

@@ -232,7 +232,7 @@ export const App: React.FC = () => {
             setTimeout(() => {
               const el = document.getElementById(sectionId);
               if (el) {
-                const headerOffset = sectionId === 'contact' ? 80 : 70;
+                const headerOffset = sectionId === 'contact' ? 80 : 10;
                 const offsetPosition = el.getBoundingClientRect().top + window.pageYOffset - headerOffset;
                 window.scrollTo({ top: Math.max(0, offsetPosition), behavior: 'auto' });
               }
@@ -294,7 +294,7 @@ export const App: React.FC = () => {
         if (sectionId && sectionId !== 'hero') {
           const el = document.getElementById(sectionId);
           if (el) {
-            const headerOffset = sectionId === 'contact' ? 80 : 70;
+            const headerOffset = sectionId === 'contact' ? 80 : 10;
             const offsetPosition = el.getBoundingClientRect().top + window.pageYOffset - headerOffset;
             window.scrollTo({
               top: Math.max(0, offsetPosition),
@@ -332,7 +332,7 @@ export const App: React.FC = () => {
     setTimeout(() => {
       const el = document.getElementById('work');
       if (el) {
-        const headerOffset = 70;
+        const headerOffset = 10;
         const offsetPosition = el.getBoundingClientRect().top + window.pageYOffset - headerOffset;
         window.scrollTo({ top: Math.max(0, offsetPosition), behavior: 'auto' });
       }
