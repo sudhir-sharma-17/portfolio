@@ -155,14 +155,12 @@ export const Navbar: React.FC<NavbarProps> = ({
     };
   }, [mobileMenuOpen]);
 
-  // Intro slide-out from divider + dock-style hover magnification
+  // Intro slide-out from divider (line first, then text, then line vanishes)
   useEffect(() => {
-    const nav = navRef.current;
     const wrap = wrapRef.current;
-    if (!nav || !wrap) return;
+    if (!wrap) return;
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const canHover = window.matchMedia('(hover: hover)').matches;
     const links = Array.from(wrap.querySelectorAll<HTMLAnchorElement>('a.nv-l'));
     const introLines = Array.from(wrap.querySelectorAll<HTMLSpanElement>('a.nv-l span.nv-intro-line'));
     const labels = Array.from(wrap.querySelectorAll<HTMLSpanElement>('a.nv-l span.nv-txt'));
@@ -237,31 +235,8 @@ export const Navbar: React.FC<NavbarProps> = ({
       });
     }
 
-    // 2. Dock-style magnification on hover (desktop only)
-    const handleMouseMove = (e: MouseEvent) => {
-      labels.forEach((el) => {
-        const r = el.getBoundingClientRect();
-        const dist = Math.abs(e.clientX - (r.left + r.width / 2));
-        const scale = 1 + 0.45 * Math.max(0, 1 - dist / 100);
-        el.style.transform = `scale(${scale.toFixed(2)})`;
-      });
-    };
-
-    const handleMouseLeave = () => {
-      labels.forEach((el) => {
-        el.style.transform = 'scale(1)';
-      });
-    };
-
-    if (canHover && !reduceMotion) {
-      nav.addEventListener('mousemove', handleMouseMove);
-      nav.addEventListener('mouseleave', handleMouseLeave);
-    }
-
     return () => {
       animations.forEach((anim) => anim.cancel());
-      nav.removeEventListener('mousemove', handleMouseMove);
-      nav.removeEventListener('mouseleave', handleMouseLeave);
     };
   }, [sectionOrder]);
 

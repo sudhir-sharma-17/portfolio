@@ -124,7 +124,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
     skills: {
       id: 'skills',
       navKey: 'skills',
-      title: 'ACTIVE SKILLS',
+      title: 'TECH STACK',
       navLabel: `NAV: ${navLabels.skills}`,
       value: totalSkillsCount,
       subtitle: `Across ${skills.length} categories`,

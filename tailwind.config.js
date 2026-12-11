@@ -10,25 +10,25 @@ export default {
       colors: {
         background: '#0A0A0A',
         surface: {
-          DEFAULT: '#121214',
-          subtle: '#17171A',
-          elevated: '#1E1E22',
+          DEFAULT: '#141418',
+          subtle: '#1A1A20',
+          elevated: '#222229',
         },
         border: {
-          subtle: '#222226',
-          DEFAULT: '#2A2A30',
-          strong: '#3A3A42',
+          subtle: '#2E2E36',
+          DEFAULT: '#383842',
+          strong: '#4C4C58',
         },
         primary: {
           DEFAULT: '#F4F4F5',
-          muted: '#A1A1AA',
-          dim: '#71717A',
+          muted: '#C4C4CC',
+          dim: '#9898A4',
         },
         accent: {
           DEFAULT: '#27272A',
           hover: '#3F3F46',
-          light: '#D4D4D8',
-          subtle: 'rgba(255, 255, 255, 0.08)',
+          light: '#E4E4E7',
+          subtle: 'rgba(255, 255, 255, 0.1)',
         },
       },
       fontFamily: {

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { SkillCategory, Certification } from '../../types/portfolio';
 import { ScrollReveal } from '../common/ScrollReveal';
+import { TechBadgeIcon } from '../../utils/techIcons';
 
 interface SkillsProps {
   categories: SkillCategory[];
@@ -30,7 +31,7 @@ export const SkillItem: React.FC<{ name: string; index?: number }> = ({ name, in
       transition={{ duration: shouldReduceMotion ? 0.01 : 0.3, delay: (index * 0.03) }}
       className="inline-flex items-center px-3 py-1.5 rounded-lg bg-surface-elevated/70 hover:bg-surface-elevated text-primary hover:text-primary border border-border hover:border-accent/40 text-xs font-medium font-mono transition-all duration-150 group/item cursor-default"
     >
-      <span className="w-1.5 h-1.5 rounded-full bg-accent/60 group-hover/item:bg-accent-light transition-colors mr-2" />
+      <TechBadgeIcon name={name} className="w-3.5 h-3.5 mr-2 flex-shrink-0" />
       <span>{name}</span>
     </motion.div>
   );
@@ -217,13 +218,13 @@ export const Skills: React.FC<SkillsProps> = ({ categories, certifications = [] 
       <ScrollReveal className="mb-14 text-left">
         <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold tracking-[0.18em] text-accent-light uppercase mb-2.5">
           <Layers className="w-3.5 h-3.5" />
-          <span>03 / CAPABILITIES</span>
+          <span>03 / TECH STACK</span>
         </div>
         <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tightest uppercase text-gradient-mono">
-          SKILLS &amp; EXPERTISE
+          TECH STACK
         </h2>
         <p className="mt-3 text-sm sm:text-base text-primary-muted max-w-xl font-normal leading-relaxed">
-          Grouped technical proficiencies across machine learning, full-stack software development, embedded electronics, and tooling.
+          Core technologies, AI/ML frameworks, full-stack tools, and embedded hardware platforms I build with.
         </p>
       </ScrollReveal>
 

@@ -5,15 +5,15 @@
 @layer base {
   :root {
     --bg-color: #0A0A0A;
-    --surface-color: #121214;
-    --surface-2-color: #17171A;
-    --surface-3-color: #1E1E22;
-    --border-color: #2A2A30;
-    --border-subtle: #222226;
+    --surface-color: #141418;
+    --surface-2-color: #1A1A20;
+    --surface-3-color: #222229;
+    --border-color: #383842;
+    --border-subtle: #2E2E36;
     --text-primary: #F4F4F5;
-    --text-muted: #A1A1AA;
-    --accent-color: #3F3F46;
-    --accent-glow: rgba(255, 255, 255, 0.08);
+    --text-muted: #C4C4CC;
+    --accent-color: #52525B;
+    --accent-glow: rgba(255, 255, 255, 0.1);
   }
 
   html {
@@ -44,31 +44,31 @@
     background-color: #0A0A0A;
   }
   .bg-surface {
-    background-color: #121214;
+    background-color: #141418;
   }
   .bg-surface-subtle {
-    background-color: #17171A;
+    background-color: #1A1A20;
   }
   .bg-surface-elevated {
-    background-color: #1E1E22;
+    background-color: #222229;
   }
   .border-border {
-    border-color: #2A2A30;
+    border-color: #383842;
   }
   .border-border-subtle {
-    border-color: #222226;
+    border-color: #2E2E36;
   }
   .border-border-strong {
-    border-color: #3A3A42;
+    border-color: #4C4C58;
   }
   .text-primary {
     color: #F4F4F5;
   }
   .text-primary-muted {
-    color: #A1A1AA;
+    color: #C4C4CC;
   }
   .text-primary-dim {
-    color: #71717A;
+    color: #9898A4;
   }
 }
 
@@ -269,7 +269,7 @@
 }
 
 .text-gradient-mono {
-  background-image: linear-gradient(90deg, #FFFFFF 0%, #D4D4D8 38%, #71717A 76%, #3F3F46 100%);
+  background-image: linear-gradient(90deg, #FFFFFF 0%, #E4E4E7 45%, #A1A1AA 80%, #71717A 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -326,6 +326,8 @@
 /* Dock-style Navbar Intro & Hover */
 .nv-lw {
   display: flex;
+  align-items: center;
+  gap: 6px;
   overflow: hidden;
   padding: 16px 0 16px 18px;
   margin: -16px 0 -16px -18px;
@@ -337,15 +339,14 @@
   font: 11px/1 ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #D4D4D8;
+  color: #E4E4E7;
   text-decoration: none;
   cursor: pointer;
-  transition: color 0.8s ease;
+  transition: color 0.35s ease, font-weight 0.2s ease;
 }
 
 .nv-l span.nv-txt {
   display: inline-block;
-  transition: transform 0.6s ease-out;
 }
 
 .nv-l .nv-intro-line {
@@ -379,6 +380,7 @@
 
 .nv-l:hover {
   color: #fff;
+  font-weight: 700;
   transition: color 0.25s ease;
 }
 
@@ -390,6 +392,7 @@
 
 .nv-l.active {
   color: #fff;
+  font-weight: 700;
 }
 
 .nv-l.active::after {
@@ -399,7 +402,7 @@
 .nv-dv {
   width: 1px;
   height: 18px;
-  background: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.36);
   margin: 0 14px 0 0;
   flex: none;
 }
@@ -417,8 +420,8 @@
 }
 
 .nv-rs {
-  border: 0.5px solid rgba(255, 255, 255, 0.28);
-  color: #e8e8e8;
+  border: 0.5px solid rgba(255, 255, 255, 0.38);
+  color: #F4F4F5;
   margin-right: 8px;
 }
 

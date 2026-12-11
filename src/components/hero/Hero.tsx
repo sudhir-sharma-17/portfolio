@@ -662,7 +662,7 @@ export const Hero: React.FC<HeroProps> = ({
             className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-tightest uppercase mb-2.5 leading-none select-none bg-clip-text text-transparent"
             style={{
               backgroundImage:
-                'linear-gradient(90deg, #FFFFFF 0%, #D4D4D8 35%, #71717A 72%, #27272A 100%)',
+                'linear-gradient(90deg, #FFFFFF 0%, #E4E4E7 42%, #A1A1AA 76%, #71717A 100%)',
             }}
           >
             {name}

@@ -23,7 +23,7 @@ export const DEFAULT_DASHBOARD_CARD_ORDER: string[] = [
 export const DEFAULT_NAV_LABELS: Record<SectionKey, string> = {
   work: 'WORK',
   about: 'ABOUT',
-  skills: 'SKILLS',
+  skills: 'TECH STACK',
   experience: 'EXPERIENCE',
   education: 'EDUCATION',
   contact: 'CONTACT',
@@ -107,7 +107,11 @@ export const sectionOrderService = {
           for (const key of DEFAULT_SECTION_ORDER) {
             const val = parsed[key];
             if (typeof val === 'string' && val.trim()) {
-              merged[key] = val.trim();
+              if (key === 'skills' && val.trim().toUpperCase() === 'SKILLS') {
+                merged[key] = DEFAULT_NAV_LABELS.skills;
+              } else {
+                merged[key] = val.trim();
+              }
             }
           }
           return merged;

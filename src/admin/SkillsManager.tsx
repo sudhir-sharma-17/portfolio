@@ -4,6 +4,7 @@ import { SkillCategory } from '../types/portfolio';
 import { skillService } from '../services/skillService';
 import { useToast } from '../components/common/Toast';
 import { ConfirmModal } from '../components/common/ConfirmModal';
+import { TechBadgeIcon, getCustomTechLogos, saveCustomTechLogo } from '../utils/techIcons';
 
 interface SkillsManagerProps {
   categories: SkillCategory[];
@@ -19,6 +20,8 @@ export const SkillsManager: React.FC<SkillsManagerProps> = ({
   const [newCatName, setNewCatName] = useState('');
   const [newCatDesc, setNewCatDesc] = useState('');
   const [skillInputs, setSkillInputs] = useState<{ [catId: string]: string }>({});
+  const [logoInputs, setLogoInputs] = useState<{ [catId: string]: string }>({});
+  const [customLogos, setCustomLogos] = useState<Record<string, string>>(() => getCustomTechLogos());
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [deletingCat, setDeletingCat] = useState<SkillCategory | null>(null);
 
@@ -52,6 +55,12 @@ export const SkillsManager: React.FC<SkillsManagerProps> = ({
   const handleAddSkillToCat = (catId: string) => {
     const text = (skillInputs[catId] || '').trim();
     if (!text) return;
+    const customLogo = (logoInputs[catId] || '').trim();
+
+    if (customLogo) {
+      saveCustomTechLogo(text, customLogo);
+      setCustomLogos(getCustomTechLogos());
+    }
 
     setCategories((prev) =>
       prev.map((c) => {
@@ -67,6 +76,7 @@ export const SkillsManager: React.FC<SkillsManagerProps> = ({
     );
 
     setSkillInputs((prev) => ({ ...prev, [catId]: '' }));
+    setLogoInputs((prev) => ({ ...prev, [catId]: '' }));
   };
 
   const handleRemoveSkillFromCat = (catId: string, skillName: string) => {
@@ -87,7 +97,7 @@ export const SkillsManager: React.FC<SkillsManagerProps> = ({
       const res = await skillService.saveSkillCategories(categories);
       if (res.success) {
         setSaveState('saved');
-        toast.success('Skills and categories saved to Supabase!');
+        toast.success('Tech stack and categories saved!');
         onRefresh();
 
         setTimeout(() => {
@@ -109,10 +119,10 @@ export const SkillsManager: React.FC<SkillsManagerProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl sm:text-2xl font-extrabold text-primary tracking-tight uppercase">
-            Skills &amp; Technical Capabilities
+            Tech Stack &amp; Capabilities
           </h2>
           <p className="text-xs text-primary-dim font-mono mt-1">
-            Categorize technologies, language toolchains, and embedded hardware proficiencies
+            Categorize technologies, frameworks, AI tools, and embedded hardware (logos auto-apply on add)
           </p>
         </div>
 
@@ -138,7 +148,7 @@ export const SkillsManager: React.FC<SkillsManagerProps> = ({
             </>
           )}
           {saveState === 'idle' && (
-            <span>SAVE SKILLS CHANGES</span>
+            <span>SAVE TECH STACK CHANGES</span>
           )}
         </button>
       </div>
@@ -178,7 +188,7 @@ export const SkillsManager: React.FC<SkillsManagerProps> = ({
               <div className="flex flex-wrap gap-2 pt-3">
                 {cat.skills.length === 0 ? (
                   <span className="text-xs text-primary-dim font-mono italic">
-                    No skills in this category yet.
+                    No tech items in this category yet.
                   </span>
                 ) : (
                   cat.skills.map((skill) => (
@@ -186,6 +196,7 @@ export const SkillsManager: React.FC<SkillsManagerProps> = ({
                       key={skill}
                       className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-surface-elevated text-xs font-mono text-primary border border-border hover:border-primary-dim transition-colors"
                     >
+                      <TechBadgeIcon name={skill} customLogos={customLogos} className="w-3.5 h-3.5" />
                       <span>{skill}</span>
                       <button
                         type="button"
@@ -201,30 +212,60 @@ export const SkillsManager: React.FC<SkillsManagerProps> = ({
               </div>
             </div>
 
-            {/* Add Skill Input */}
-            <div className="pt-3 border-t border-border/60 flex items-center gap-2">
-              <input
-                type="text"
-                value={skillInputs[cat.id] || ''}
-                onChange={(e) =>
-                  setSkillInputs((prev) => ({ ...prev, [cat.id]: e.target.value }))
-                }
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    handleAddSkillToCat(cat.id);
+            {/* Add Tech Input + Auto/Custom Logo */}
+            <div className="pt-3 border-t border-border/60 space-y-2">
+              <div className="flex items-center gap-2">
+                <div
+                  className="w-8 h-8 rounded bg-surface-elevated border border-border flex items-center justify-center flex-shrink-0"
+                  title="Auto-detected or custom logo preview"
+                >
+                  <TechBadgeIcon
+                    name={skillInputs[cat.id] || ''}
+                    customLogos={
+                      (logoInputs[cat.id] || '').trim() && (skillInputs[cat.id] || '').trim()
+                        ? {
+                            ...customLogos,
+                            [(skillInputs[cat.id] || '').trim().toLowerCase()]: (
+                              logoInputs[cat.id] || ''
+                            ).trim(),
+                          }
+                        : customLogos
+                    }
+                    className="w-4 h-4"
+                  />
+                </div>
+                <input
+                  type="text"
+                  value={skillInputs[cat.id] || ''}
+                  onChange={(e) =>
+                    setSkillInputs((prev) => ({ ...prev, [cat.id]: e.target.value }))
                   }
-                }}
-                placeholder={`Add skill to ${cat.category}...`}
-                className="flex-1 px-3 py-1.5 rounded bg-surface-elevated border border-border text-xs font-mono text-primary"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleAddSkillToCat(cat.id);
+                    }
+                  }}
+                  placeholder={`Add tech to ${cat.category} (e.g. Docker, PyTorch)...`}
+                  className="flex-1 px-3 py-1.5 rounded bg-surface-elevated border border-border text-xs font-mono text-primary"
+                />
+                <button
+                  type="button"
+                  onClick={() => handleAddSkillToCat(cat.id)}
+                  className="px-3 py-1.5 rounded bg-surface-elevated hover:bg-border text-xs font-mono font-semibold text-primary border border-border"
+                >
+                  + ADD
+                </button>
+              </div>
+              <input
+                type="url"
+                value={logoInputs[cat.id] || ''}
+                onChange={(e) =>
+                  setLogoInputs((prev) => ({ ...prev, [cat.id]: e.target.value }))
+                }
+                placeholder="Optional custom logo URL (auto-detected if left blank)"
+                className="w-full px-3 py-1 rounded bg-[#0D0D0F] border border-border/70 text-[11px] font-mono text-primary-muted placeholder:text-primary-dim"
               />
-              <button
-                type="button"
-                onClick={() => handleAddSkillToCat(cat.id)}
-                className="px-3 py-1.5 rounded bg-surface-elevated hover:bg-border text-xs font-mono font-semibold text-primary border border-border"
-              >
-                + ADD
-              </button>
             </div>
           </div>
         ))}
@@ -234,7 +275,7 @@ export const SkillsManager: React.FC<SkillsManagerProps> = ({
       <div className="card-silver-beam bg-surface-subtle border border-dashed border-border rounded-xl p-6 space-y-4 max-w-xl">
         <h3 className="text-xs font-mono font-semibold text-primary-muted uppercase flex items-center gap-2">
           <Layers className="w-4 h-4 text-accent-light" />
-          <span>Add New Skill Category</span>
+          <span>Add New Tech Stack Category</span>
         </h3>
 
         <div className="space-y-3">

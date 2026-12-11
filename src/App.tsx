@@ -234,7 +234,7 @@ export const App: React.FC = () => {
               if (el) {
                 const headerOffset = sectionId === 'contact' ? 80 : 10;
                 const offsetPosition = el.getBoundingClientRect().top + window.pageYOffset - headerOffset;
-                window.scrollTo({ top: Math.max(0, offsetPosition), behavior: 'auto' });
+                window.scrollTo({ top: Math.max(0, offsetPosition), behavior: 'instant' as ScrollBehavior });
               }
             }, 60);
             return;
@@ -298,11 +298,11 @@ export const App: React.FC = () => {
             const offsetPosition = el.getBoundingClientRect().top + window.pageYOffset - headerOffset;
             window.scrollTo({
               top: Math.max(0, offsetPosition),
-              behavior: 'auto',
+              behavior: 'instant' as ScrollBehavior,
             });
           }
         } else {
-          window.scrollTo({ top: 0, behavior: 'auto' });
+          window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
         }
       };
 
@@ -334,7 +334,7 @@ export const App: React.FC = () => {
       if (el) {
         const headerOffset = 10;
         const offsetPosition = el.getBoundingClientRect().top + window.pageYOffset - headerOffset;
-        window.scrollTo({ top: Math.max(0, offsetPosition), behavior: 'auto' });
+        window.scrollTo({ top: Math.max(0, offsetPosition), behavior: 'instant' as ScrollBehavior });
       }
     }, 60);
   };
