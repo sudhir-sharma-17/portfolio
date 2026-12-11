@@ -3,6 +3,16 @@ import { projectsData } from '../data/projects';
 import { supabase } from './supabase';
 import { withTimeout } from './serviceUtils';
 
+const PROJECT_CATEGORIES_KEY = 'portfolio_project_categories';
+const DEFAULT_PROJECT_CATEGORIES = [
+  'AI / NLP / Legal Tech',
+  'Full-Stack / Automation / FinTech',
+  'AI / Deep Learning / Audio DSP',
+  'AI / Software',
+  'Embedded Systems',
+  'Web Application',
+];
+
 const getCachedOrFallbackProjects = (includeDrafts: boolean): Project[] => {
   const local = localStorage.getItem('portfolio_local_projects');
   let dataset: Project[] = projectsData.map((p) => ({
@@ -49,28 +59,34 @@ export const projectService = {
           return fallback;
         }
 
-        const mapped: Project[] = data.map((item: any): Project => ({
-          id: item.id,
-          slug: item.slug,
-          title: item.title,
-          category: item.category,
-          shortDescription: item.short_description || '',
-          technologies: Array.isArray(item.technologies) ? item.technologies : [],
-          coverImageUrl: item.cover_image_url || undefined,
-          githubUrl: item.github_url || undefined,
-          demoUrl: item.demo_url || undefined,
-          featured: item.featured ?? false,
-          displayOrder: item.display_order ?? 0,
-          status: (item.status === 'draft' ? 'draft' : 'published') as ProjectStatus,
-          type: item.type || 'generic',
-          accentColor: item.accent_color || '#6366F1',
-          overview: item.overview || '',
-          problem: item.problem || '',
-          approach: item.approach || '',
-          implementation: Array.isArray(item.implementation) ? item.implementation : [],
-          keyOutcomes: Array.isArray(item.key_outcomes) ? item.key_outcomes : [],
-          architectureFlow: Array.isArray(item.architecture_flow) ? item.architecture_flow : undefined,
-        }));
+        const mapped: Project[] = data.map((item: any): Project => {
+          const cached = fallback.find((f) => f.id === item.id);
+          return {
+            id: item.id,
+            slug: item.slug,
+            title: item.title,
+            category: item.category,
+            shortDescription: item.short_description || '',
+            technologies: Array.isArray(item.technologies) ? item.technologies : [],
+            coverImageUrl: item.cover_image_url || undefined,
+            galleryUrls: Array.isArray(item.gallery_urls)
+              ? item.gallery_urls
+              : cached?.galleryUrls || [],
+            githubUrl: item.github_url || undefined,
+            demoUrl: item.demo_url || undefined,
+            featured: item.featured ?? false,
+            displayOrder: item.display_order ?? 0,
+            status: (item.status === 'draft' ? 'draft' : 'published') as ProjectStatus,
+            type: item.type || 'generic',
+            accentColor: item.accent_color || '#6366F1',
+            overview: item.overview || '',
+            problem: item.problem || '',
+            approach: item.approach || '',
+            implementation: Array.isArray(item.implementation) ? item.implementation : [],
+            keyOutcomes: Array.isArray(item.key_outcomes) ? item.key_outcomes : [],
+            architectureFlow: Array.isArray(item.architecture_flow) ? item.architecture_flow : undefined,
+          };
+        });
 
         mapped.sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
         return mapped;
@@ -119,22 +135,20 @@ export const projectService = {
       status: project.status || 'published',
     };
 
+    const current = getCachedOrFallbackProjects(true);
+    const existingIdx = current.findIndex((p) => p.id === safeProject.id);
+    const updated =
+      existingIdx >= 0
+        ? current.map((p, i) => (i === existingIdx ? safeProject : p))
+        : [...current, safeProject];
+    localStorage.setItem('portfolio_local_projects', JSON.stringify(updated));
+
     if (!supabase) {
-      const current = await projectService.getProjects(true);
-      const existingIdx = current.findIndex((p) => p.id === safeProject.id);
-      let updated: Project[];
-      if (existingIdx >= 0) {
-        updated = [...current];
-        updated[existingIdx] = safeProject;
-      } else {
-        updated = [...current, safeProject];
-      }
-      localStorage.setItem('portfolio_local_projects', JSON.stringify(updated));
       return { success: true };
     }
 
     try {
-      const dbRecord = {
+      const dbRecord: Record<string, any> = {
         id: safeProject.id,
         slug: safeProject.slug,
         title: safeProject.title,
@@ -142,6 +156,7 @@ export const projectService = {
         short_description: safeProject.shortDescription,
         technologies: safeProject.technologies,
         cover_image_url: safeProject.coverImageUrl || null,
+        gallery_urls: safeProject.galleryUrls || [],
         github_url: safeProject.githubUrl || null,
         demo_url: safeProject.demoUrl || null,
         featured: safeProject.featured ?? false,
@@ -160,7 +175,14 @@ export const projectService = {
 
       const { error } = await supabase.from('projects').upsert(dbRecord);
       if (error) {
-        return { success: false, error: error.message };
+        if (error.message.includes('column') || error.code === 'PGRST204') {
+          const fallbackRecord = { ...dbRecord };
+          delete fallbackRecord.gallery_urls;
+          const retry = await supabase.from('projects').upsert(fallbackRecord);
+          if (retry.error) return { success: false, error: retry.error.message };
+        } else {
+          return { success: false, error: error.message };
+        }
       }
 
       // If sections were provided, sync sections
@@ -239,5 +261,47 @@ export const projectService = {
     } catch (err: any) {
       return { success: false, error: err.message || 'Failed to reorder projects' };
     }
+  },
+
+  getProjectCategories: (projects: Project[] = []): string[] => {
+    let saved: string[] | null = null;
+    if (typeof window !== 'undefined') {
+      try {
+        const raw = localStorage.getItem(PROJECT_CATEGORIES_KEY);
+        if (raw !== null) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            saved = parsed.filter((c): c is string => typeof c === 'string' && c.trim().length > 0);
+          }
+        }
+      } catch {}
+    }
+    const base = saved !== null ? saved : DEFAULT_PROJECT_CATEGORIES;
+    const fromProjects = projects.map((p) => p.category).filter(Boolean);
+    return Array.from(new Set([...base, ...fromProjects]));
+  },
+
+  addProjectCategory: (category: string): string[] => {
+    const trimmed = category.trim();
+    const current = projectService.getProjectCategories();
+    if (!trimmed) return current;
+    const next = Array.from(new Set([...current, trimmed]));
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem(PROJECT_CATEGORIES_KEY, JSON.stringify(next));
+      } catch {}
+    }
+    return next;
+  },
+
+  removeProjectCategory: (category: string): string[] => {
+    const current = projectService.getProjectCategories();
+    const next = current.filter((c) => c !== category);
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem(PROJECT_CATEGORIES_KEY, JSON.stringify(next));
+      } catch {}
+    }
+    return next;
   },
 };

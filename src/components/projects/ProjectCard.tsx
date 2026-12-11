@@ -1,219 +1,115 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Sparkles, Layers, Star } from 'lucide-react';
+import { MousePointerClick, Star } from 'lucide-react';
 import { Project } from '../../types/portfolio';
-import { ProjectVisualMockup } from './ProjectVisualMockup';
+import { TechBadgeIcon } from '../../utils/techIcons';
+import { ScrollDepth } from '../common/ScrollDepth';
 
 interface ProjectCardProps {
   project: Project;
   onSelect: (project: Project) => void;
   index: number;
-  isPrimaryFeatured?: boolean;
 }
 
 export const ProjectCard: React.FC<ProjectCardProps> = ({
   project,
   onSelect,
-  index,
-  isPrimaryFeatured = false,
+  index: _index,
 }) => {
   const shouldReduceMotion = useReducedMotion();
   const allTech = project.technologies || [];
-  const maxChips = isPrimaryFeatured ? 6 : 4;
+  const maxChips = 5;
   const displayTech = allTech.slice(0, maxChips);
   const remainingCount = allTech.length - maxChips;
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 26 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-50px' }}
-      transition={{
-        duration: shouldReduceMotion ? 0.01 : 0.55,
-        delay: index * 0.08,
-        ease: [0.16, 1, 0.3, 1],
-      }}
-      whileHover={
-        shouldReduceMotion
-          ? {}
-          : { y: -5, transition: { duration: 0.25, ease: 'easeOut' } }
-      }
-      whileTap={shouldReduceMotion ? {} : { scale: 0.985 }}
-      className={`group relative card-silver-beam bg-surface border border-border rounded-xl overflow-hidden transition-all duration-300 shadow-md hover:shadow-2xl ${
-        isPrimaryFeatured
-          ? 'grid grid-cols-1 lg:grid-cols-12 gap-0'
-          : 'flex flex-col justify-between'
-      }`}
-    >
-      {/* Subtle Top Edge Accent Sweep on Hover */}
+    <ScrollDepth className="h-full">
+      <motion.div
+        whileHover={
+          shouldReduceMotion
+            ? {}
+            : { y: -4, transition: { duration: 0.2, ease: 'easeOut' } }
+        }
+        whileTap={shouldReduceMotion ? {} : { scale: 0.985 }}
+        className="relative h-full pb-2 pr-2"
+      >
+      {/* Layered stacked back sheets matching reference card depth */}
       <div
-        className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-accent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+        className="absolute top-0 left-0 bottom-2 right-2 translate-x-2 translate-y-2 rounded-2xl bg-[#18181D]/65 border border-border/50 pointer-events-none"
+        aria-hidden="true"
+      />
+      <div
+        className="absolute top-0 left-0 bottom-2 right-2 translate-x-1 translate-y-1 rounded-2xl bg-[#141418]/85 border border-border/75 pointer-events-none"
         aria-hidden="true"
       />
 
-      {/* Top Visual Area / Left Visual for Primary Featured */}
-      <div
-        className={`bg-[#0D0D0D] border-border overflow-hidden ${
-          isPrimaryFeatured
-            ? 'lg:col-span-7 p-3 sm:p-4 lg:p-5 border-b lg:border-b-0 lg:border-r flex items-center justify-center'
-            : 'p-2 sm:p-2.5 border-b'
-        }`}
-      >
-        {project.coverImageUrl ? (
-          <div
-            className={`w-full rounded-lg overflow-hidden border border-border bg-black ${
-              isPrimaryFeatured ? 'aspect-[16/10]' : 'aspect-[2/1]'
-            }`}
-          >
-            <img
-              src={project.coverImageUrl}
-              alt={`${project.title} Preview`}
-              loading="lazy"
-              className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
-            />
-          </div>
-        ) : (
-          <div className="w-full transform group-hover:scale-[1.02] transition-transform duration-300">
-            <ProjectVisualMockup project={project} />
-          </div>
-        )}
-      </div>
-
-      {/* Content Area */}
-      <div
-        className={`flex flex-col justify-between ${
-          isPrimaryFeatured
-            ? 'lg:col-span-5 p-5 sm:p-6'
-            : 'flex-1 p-3.5 sm:p-4'
-        }`}
+      {/* Main Front Card */}
+      <article
+        role="button"
+        tabIndex={0}
+        onClick={() => onSelect(project)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onSelect(project);
+          }
+        }}
+        className="group relative card-silver-beam bg-[#0E0E11] border border-border rounded-2xl p-6 sm:p-7 h-full flex flex-col justify-between gap-5 cursor-pointer overflow-hidden shadow-xl transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         <div>
-          {/* Category & Meta */}
-          <div
-            className={`flex flex-wrap items-center justify-between gap-2 ${
-              isPrimaryFeatured ? 'mb-2' : 'mb-1.5'
-            }`}
-          >
-            <div className="flex items-center gap-2">
-              <span
-                className={`inline-flex items-center gap-1.5 font-mono font-medium tracking-wider text-accent-light uppercase ${
-                  isPrimaryFeatured ? 'text-xs' : 'text-[11px]'
-                }`}
-              >
-                <Sparkles className={isPrimaryFeatured ? 'w-3 h-3' : 'w-2.5 h-2.5'} />
-                {project.category}
-              </span>
-              {project.featured && (
-                <span
-                  className={`inline-flex items-center gap-1 font-mono font-semibold bg-accent/15 text-accent-light border border-accent/30 rounded uppercase ${
-                    isPrimaryFeatured
-                      ? 'px-2 py-0.5 text-[10px]'
-                      : 'px-1.5 py-0.5 text-[9px]'
-                  }`}
-                >
-                  <Star className={isPrimaryFeatured ? 'w-2.5 h-2.5 fill-accent-light' : 'w-2 h-2 fill-accent-light'} />
-                  <span>Featured</span>
-                </span>
-              )}
-            </div>
-
-            <span
-              className={`font-mono text-primary-dim uppercase ${
-                isPrimaryFeatured ? 'text-xs' : 'text-[10px]'
-              }`}
-            >
-              0{index + 1}
+          {/* Top Category Pill + Featured Star */}
+          <div className="flex items-center justify-between gap-2 mb-4">
+            <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-[#16161B] border border-border text-[11px] font-mono text-primary-muted tracking-wide">
+              {project.category}
             </span>
+
+            {project.featured && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-elevated border border-border text-[10px] font-mono font-semibold text-primary uppercase">
+                <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
+                <span>Featured</span>
+              </span>
+            )}
           </div>
 
           {/* Title */}
-          <h3
-            className={`font-bold text-primary group-hover:text-accent-light transition-colors leading-snug ${
-              isPrimaryFeatured
-                ? 'text-xl sm:text-2xl mb-2'
-                : 'text-base sm:text-lg mb-1.5'
-            }`}
-          >
+          <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight leading-snug mb-2.5 group-hover:text-zinc-100 transition-colors">
             {project.title}
           </h3>
 
-          {/* Short Description */}
-          <p
-            className={`text-primary-muted leading-relaxed font-normal ${
-              isPrimaryFeatured
-                ? 'text-xs sm:text-sm mb-3.5'
-                : 'text-xs sm:text-[13px] mb-2.5'
-            }`}
-          >
+          {/* Small Description */}
+          <p className="text-xs sm:text-sm text-primary-muted leading-relaxed line-clamp-3 font-normal">
             {project.shortDescription}
           </p>
+        </div>
 
-          {/* Technology Badges */}
-          <div
-            className={`flex flex-wrap ${
-              isPrimaryFeatured ? 'gap-1.5 mb-4' : 'gap-1 mb-3'
-            }`}
-          >
+        {/* Bottom Row: Tech Stack inside same card + Circular Click Indicator */}
+        <div className="flex items-end justify-between gap-3 pt-3 border-t border-border/60">
+          <div className="flex flex-wrap gap-1.5 flex-1 min-w-0">
             {displayTech.map((tech) => (
               <span
                 key={tech}
-                className={`font-mono bg-surface-elevated text-primary-muted hover:text-primary rounded border border-border transition-colors ${
-                  isPrimaryFeatured
-                    ? 'px-2 py-0.5 text-xs'
-                    : 'px-1.5 py-0.5 text-[10.5px]'
-                }`}
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-surface-elevated border border-border text-[10.5px] font-mono text-primary-muted"
               >
-                {tech}
+                <TechBadgeIcon name={tech} className="w-3 h-3 flex-shrink-0" />
+                <span>{tech}</span>
               </span>
             ))}
             {remainingCount > 0 && (
-              <span
-                className={`font-mono bg-surface-subtle text-primary-dim rounded border border-border ${
-                  isPrimaryFeatured
-                    ? 'px-1.5 py-0.5 text-xs'
-                    : 'px-1.5 py-0.5 text-[10.5px]'
-                }`}
-              >
+              <span className="inline-flex items-center px-2 py-1 rounded-md bg-surface-subtle border border-border text-[10.5px] font-mono text-primary-dim">
                 +{remainingCount}
               </span>
             )}
           </div>
-        </div>
-
-        {/* Action Button */}
-        <div
-          className={`border-t border-border flex items-center justify-between ${
-            isPrimaryFeatured ? 'pt-3' : 'pt-2.5'
-          }`}
-        >
-          <button
-            onClick={() => onSelect(project)}
-            className={`inline-flex items-center gap-1.5 font-semibold font-mono tracking-wider text-primary group-hover:text-accent-light transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm py-0.5 ${
-              isPrimaryFeatured ? 'text-xs sm:text-sm' : 'text-[11px]'
-            }`}
-            aria-label={`View Case Study for ${project.title}`}
-          >
-            <span>VIEW CASE STUDY</span>
-            <ArrowRight
-              className={`transform group-hover:translate-x-1.5 transition-transform duration-200 text-accent-light ${
-                isPrimaryFeatured ? 'w-3.5 h-3.5' : 'w-3 h-3'
-              }`}
-            />
-          </button>
 
           <span
-            className={`font-mono text-primary-dim hidden sm:inline-flex items-center gap-1 ${
-              isPrimaryFeatured ? 'text-xs' : 'text-[11px]'
-            }`}
+            className="w-10 h-10 rounded-full bg-[#16161B] border border-border group-hover:border-white/50 group-hover:bg-white/10 flex items-center justify-center text-primary-muted group-hover:text-white transition-all flex-shrink-0"
+            aria-hidden="true"
           >
-            <Layers className={isPrimaryFeatured ? 'w-3.5 h-3.5' : 'w-3 h-3'} /> Case Study
+            <MousePointerClick className="w-4 h-4 group-hover:scale-110 transition-transform" />
           </span>
         </div>
-      </div>
-    </motion.article>
+      </article>
+      </motion.div>
+    </ScrollDepth>
   );
 };
-
-
-
-

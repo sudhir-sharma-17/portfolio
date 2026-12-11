@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { User, MapPin, Sparkles, Code2, Cpu, Zap, ArrowRight, FileText, ArrowUpRight } from 'lucide-react';
 import { Profile } from '../../types/portfolio';
 import { ScrollReveal } from '../common/ScrollReveal';
+import { ScrollDepth } from '../common/ScrollDepth';
 
 interface AboutProps {
   profile: Profile;
@@ -142,23 +143,24 @@ export const About: React.FC<AboutProps> = ({ profile }) => {
         {/* Right Column: Focus Pillars */}
         <div className="lg:col-span-6 grid grid-cols-1 gap-4 pt-2">
           {highlights.map((item, idx) => (
-            <motion.div
-              key={idx}
-              initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-40px' }}
-              transition={{
-                duration: shouldReduceMotion ? 0.01 : 0.5,
-                delay: idx * 0.1,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              whileHover={
-                shouldReduceMotion
-                  ? {}
-                  : { y: -4, transition: { duration: 0.2, ease: 'easeOut' } }
-              }
-              className="card-silver-beam bg-surface border border-border rounded-xl p-6 transition-all duration-300 group shadow-md hover:shadow-xl shadow-black/10 relative overflow-hidden"
-            >
+            <ScrollDepth key={idx}>
+              <div className="relative pb-2 pr-2">
+                <div
+                  className="absolute top-0 left-0 bottom-2 right-2 translate-x-2 translate-y-2 rounded-xl bg-[#18181D]/65 border border-border/50 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <div
+                  className="absolute top-0 left-0 bottom-2 right-2 translate-x-1 translate-y-1 rounded-xl bg-[#141418]/85 border border-border/75 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <motion.div
+                  whileHover={
+                    shouldReduceMotion
+                      ? {}
+                      : { y: -4, transition: { duration: 0.2, ease: 'easeOut' } }
+                  }
+                  className="card-silver-beam bg-surface border border-border rounded-xl p-6 transition-all duration-300 group shadow-md hover:shadow-xl shadow-black/10 relative overflow-hidden"
+                >
               {/* Subtle top edge glow */}
               <div
                 className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-accent/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
@@ -184,7 +186,9 @@ export const About: React.FC<AboutProps> = ({ profile }) => {
                   {item.indicator}
                 </div>
               </div>
-            </motion.div>
+                </motion.div>
+              </div>
+            </ScrollDepth>
           ))}
         </div>
       </div>

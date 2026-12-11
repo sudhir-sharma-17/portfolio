@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { SkillCategory, Certification } from '../../types/portfolio';
 import { ScrollReveal } from '../common/ScrollReveal';
+import { ScrollDepth } from '../common/ScrollDepth';
 import { TechBadgeIcon } from '../../utils/techIcons';
 
 interface SkillsProps {
@@ -37,7 +38,7 @@ export const SkillItem: React.FC<{ name: string; index?: number }> = ({ name, in
   );
 };
 
-export const SkillGroup: React.FC<{ category: SkillCategory; index: number }> = ({ category, index }) => {
+export const SkillGroup: React.FC<{ category: SkillCategory; index: number }> = ({ category, index: _index }) => {
   const shouldReduceMotion = useReducedMotion();
 
   const getCategoryIcon = (id: string) => {
@@ -55,14 +56,20 @@ export const SkillGroup: React.FC<{ category: SkillCategory; index: number }> = 
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-40px' }}
-      transition={{ duration: shouldReduceMotion ? 0.01 : 0.45, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
-      whileHover={shouldReduceMotion ? {} : { y: -4, transition: { duration: 0.2, ease: 'easeOut' } }}
-      className="group card-silver-beam bg-surface border border-border rounded-xl p-6 sm:p-8 flex flex-col justify-between transition-all duration-300 shadow-md hover:shadow-xl shadow-black/10 relative overflow-hidden"
-    >
+    <ScrollDepth className="h-full">
+      <div className="relative h-full pb-2 pr-2">
+        <div
+          className="absolute top-0 left-0 bottom-2 right-2 translate-x-2 translate-y-2 rounded-xl bg-[#18181D]/65 border border-border/50 pointer-events-none"
+          aria-hidden="true"
+        />
+        <div
+          className="absolute top-0 left-0 bottom-2 right-2 translate-x-1 translate-y-1 rounded-xl bg-[#141418]/85 border border-border/75 pointer-events-none"
+          aria-hidden="true"
+        />
+        <motion.div
+          whileHover={shouldReduceMotion ? {} : { y: -4, transition: { duration: 0.2, ease: 'easeOut' } }}
+          className="group h-full card-silver-beam bg-surface border border-border rounded-xl p-6 sm:p-8 flex flex-col justify-between transition-all duration-300 shadow-md hover:shadow-xl shadow-black/10 relative overflow-hidden"
+        >
       {/* Subtle top edge glow */}
       <div
         className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-accent/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
@@ -96,7 +103,9 @@ export const SkillGroup: React.FC<{ category: SkillCategory; index: number }> = 
           ))}
         </div>
       </div>
-    </motion.div>
+      </motion.div>
+      </div>
+    </ScrollDepth>
   );
 };
 
@@ -104,18 +113,24 @@ export const CertificationCard: React.FC<{
   cert: Certification;
   index: number;
   onPreviewImage: (cert: Certification) => void;
-}> = ({ cert, index, onPreviewImage }) => {
+}> = ({ cert, index: _index, onPreviewImage }) => {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-30px' }}
-      transition={{ duration: shouldReduceMotion ? 0.01 : 0.45, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
-      whileHover={shouldReduceMotion ? {} : { y: -4, transition: { duration: 0.2, ease: 'easeOut' } }}
-      className="card-silver-beam bg-surface border border-border rounded-xl p-6 flex flex-col justify-between transition-all duration-300 shadow-md hover:shadow-xl shadow-black/10 group relative overflow-hidden"
-    >
+    <ScrollDepth className="h-full">
+      <div className="relative h-full pb-2 pr-2">
+        <div
+          className="absolute top-0 left-0 bottom-2 right-2 translate-x-2 translate-y-2 rounded-xl bg-[#18181D]/65 border border-border/50 pointer-events-none"
+          aria-hidden="true"
+        />
+        <div
+          className="absolute top-0 left-0 bottom-2 right-2 translate-x-1 translate-y-1 rounded-xl bg-[#141418]/85 border border-border/75 pointer-events-none"
+          aria-hidden="true"
+        />
+        <motion.div
+          whileHover={shouldReduceMotion ? {} : { y: -4, transition: { duration: 0.2, ease: 'easeOut' } }}
+          className="h-full card-silver-beam bg-surface border border-border rounded-xl p-6 flex flex-col justify-between transition-all duration-300 shadow-md hover:shadow-xl shadow-black/10 group relative overflow-hidden"
+        >
       {/* Subtle top edge glow */}
       <div
         className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
@@ -205,7 +220,9 @@ export const CertificationCard: React.FC<{
           </a>
         )}
       </div>
-    </motion.div>
+      </motion.div>
+      </div>
+    </ScrollDepth>
   );
 };
 

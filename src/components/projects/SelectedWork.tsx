@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useMemo } from 'react';
 import { Project } from '../../types/portfolio';
 import { ProjectCard } from './ProjectCard';
 import { Sparkles, FolderGit2 } from 'lucide-react';
@@ -10,16 +10,24 @@ interface SelectedWorkProps {
 }
 
 export const SelectedWork: React.FC<SelectedWorkProps> = ({ projects, onSelectProject }) => {
-  // Sort projects strictly by CMS display order
-  const sortedProjects = [...projects].sort(
-    (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)
+  const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
+
+  const sortedProjects = useMemo(
+    () => [...projects].sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)),
+    [projects]
   );
 
-  // Purely data-driven: if any project is marked featured, the first featured project in CMS display order receives the hero showcase card
-  const primaryFeatured = sortedProjects.find((p) => p.featured) || null;
-  const secondaryProjects = primaryFeatured
-    ? sortedProjects.filter((p) => p.id !== primaryFeatured.id)
-    : sortedProjects;
+  const categories = useMemo(() => {
+    const unique = Array.from(
+      new Set(sortedProjects.map((p) => p.category).filter(Boolean))
+    );
+    return ['ALL', ...unique];
+  }, [sortedProjects]);
+
+  const filteredProjects = useMemo(() => {
+    if (selectedCategory === 'ALL') return sortedProjects;
+    return sortedProjects.filter((p) => p.category === selectedCategory);
+  }, [sortedProjects, selectedCategory]);
 
   return (
     <section id="work" className="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative">
@@ -30,7 +38,7 @@ export const SelectedWork: React.FC<SelectedWorkProps> = ({ projects, onSelectPr
       />
 
       {/* Section Header */}
-      <ScrollReveal className="mb-14 text-left relative z-10">
+      <ScrollReveal className="mb-10 text-left relative z-10">
         <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold tracking-[0.18em] text-accent-light uppercase mb-2.5">
           <Sparkles className="w-3.5 h-3.5" />
           <span>01 / SELECTED WORK</span>
@@ -41,6 +49,29 @@ export const SelectedWork: React.FC<SelectedWorkProps> = ({ projects, onSelectPr
         <p className="mt-3 text-sm sm:text-base text-primary-muted max-w-xl font-normal leading-relaxed">
           Selected projects exploring AI, software development, embedded systems, and practical technology.
         </p>
+
+        {/* Category Filter Bar */}
+        {categories.length > 2 && (
+          <div className="flex flex-wrap items-center gap-2 mt-6">
+            {categories.map((cat) => {
+              const isActive = selectedCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`px-3 py-1.5 rounded-lg text-[11px] font-mono uppercase tracking-wider border transition-colors ${
+                    isActive
+                      ? 'bg-white text-zinc-950 border-white font-bold'
+                      : 'bg-surface border-border text-primary-muted hover:text-white hover:border-border-strong'
+                  }`}
+                >
+                  {cat}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </ScrollReveal>
 
       {/* Projects Grid or Empty State */}
@@ -55,36 +86,17 @@ export const SelectedWork: React.FC<SelectedWorkProps> = ({ projects, onSelectPr
           </p>
         </div>
       ) : (
-        <div className="space-y-8 lg:space-y-10 relative z-10">
-          {/* Primary Featured Showcase (if exists) */}
-          {primaryFeatured && (
-            <div className="w-full">
-              <ProjectCard
-                project={primaryFeatured}
-                index={0}
-                onSelect={onSelectProject}
-                isPrimaryFeatured
-              />
-            </div>
-          )}
-
-          {/* Secondary / Supporting Grid */}
-          {secondaryProjects.length > 0 && (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-7">
-              {secondaryProjects.map((project, index) => (
-                <ProjectCard
-                  key={project.id}
-                  project={project}
-                  index={primaryFeatured ? index + 1 : index}
-                  onSelect={onSelectProject}
-                />
-              ))}
-            </div>
-          )}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 lg:gap-8 relative z-10 items-stretch">
+          {filteredProjects.map((project, index) => (
+            <ProjectCard
+              key={project.id}
+              project={project}
+              index={index}
+              onSelect={onSelectProject}
+            />
+          ))}
         </div>
       )}
     </section>
   );
 };
-
-

@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import React, { useEffect, useState } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   ArrowLeft,
   Github,
@@ -9,7 +9,10 @@ import {
   Terminal,
   ArrowRight,
   Layers,
-  ArrowUpRight
+  ArrowUpRight,
+  Image as ImageIcon,
+  Maximize2,
+  X
 } from 'lucide-react';
 import { Project } from '../types/portfolio';
 import { ProjectVisualMockup } from '../components/projects/ProjectVisualMockup';
@@ -30,6 +33,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
   allProjects = [],
 }) => {
   const shouldReduceMotion = useReducedMotion();
+  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -133,7 +137,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
                 href={project.demoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-accent text-white font-semibold text-xs sm:text-sm font-mono tracking-wider uppercase hover:bg-zinc-200 transition-all shadow-md active:scale-[0.98]"
+                className="group inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-accent text-white font-semibold text-xs sm:text-sm font-mono tracking-wider uppercase hover:bg-zinc-200 hover:text-zinc-950 transition-all shadow-md active:scale-[0.98]"
               >
                 <span>LIVE DEMO</span>
                 <ExternalLink className="w-3.5 h-3.5 transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
@@ -173,6 +177,72 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
           )}
         </div>
       </ScrollReveal>
+
+      {/* Project Snapshots Gallery (if uploaded in CMS) */}
+      {project.galleryUrls && project.galleryUrls.length > 0 && (
+        <ScrollReveal className="mb-16">
+          <div className="flex items-center gap-2 text-xs font-mono font-semibold tracking-[0.18em] text-accent-light uppercase mb-2.5">
+            <ImageIcon className="w-3.5 h-3.5" />
+            <span>SNAPSHOTS GALLERY</span>
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-bold text-primary mb-5">Project Screenshots</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {project.galleryUrls.map((url, idx) => (
+              <button
+                key={`${url}-${idx}`}
+                type="button"
+                onClick={() => setLightboxUrl(url)}
+                className="group/gal relative aspect-[16/10] rounded-xl overflow-hidden border border-border bg-surface hover:border-border-strong transition-all shadow-lg text-left"
+              >
+                <img
+                  src={url}
+                  alt={`${project.title} Snapshot ${idx + 1}`}
+                  loading="lazy"
+                  className="w-full h-full object-cover group-hover/gal:scale-105 transition-transform duration-300"
+                />
+                <div className="absolute inset-0 bg-black/0 group-hover/gal:bg-black/35 transition-colors flex items-center justify-center opacity-0 group-hover/gal:opacity-100">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#121214]/90 border border-border text-xs font-mono text-white">
+                    <Maximize2 className="w-3.5 h-3.5" />
+                    <span>View</span>
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </ScrollReveal>
+      )}
+
+      {/* Gallery Lightbox Modal */}
+      <AnimatePresence>
+        {lightboxUrl && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setLightboxUrl(null)}
+            className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-w-5xl w-full rounded-2xl overflow-hidden border border-border bg-[#0A0A0A] shadow-2xl"
+            >
+              <button
+                type="button"
+                onClick={() => setLightboxUrl(null)}
+                className="absolute top-3 right-3 z-10 p-2 rounded-full bg-black/75 border border-border text-zinc-300 hover:text-white"
+                aria-label="Close snapshot preview"
+              >
+                <X className="w-4 h-4" />
+              </button>
+              <img
+                src={lightboxUrl}
+                alt="Project Snapshot Full View"
+                className="w-full max-h-[85vh] object-contain"
+              />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* 2. Overview */}
       {project.overview && (

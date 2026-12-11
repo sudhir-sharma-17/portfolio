@@ -139,25 +139,45 @@ export const CustomSections: React.FC<CustomSectionsProps> = ({ sections }) => {
 
                 if (href) {
                   return (
-                    <a
-                      key={item.id}
-                      href={href}
-                      target={openInNewTab ? '_blank' : undefined}
-                      rel={openInNewTab ? 'noopener noreferrer' : undefined}
-                      className="card-silver-beam bg-surface border border-border rounded-xl overflow-hidden flex flex-col justify-between transition-all duration-300 group cursor-pointer"
-                    >
-                      {cardContent}
-                    </a>
+                    <ScrollReveal key={item.id} delay={idx * 0.08} className="h-full">
+                      <div className="relative h-full pb-2 pr-2">
+                        <div
+                          className="absolute top-0 left-0 bottom-2 right-2 translate-x-2 translate-y-2 rounded-xl bg-[#18181D]/65 border border-border/50 pointer-events-none"
+                          aria-hidden="true"
+                        />
+                        <div
+                          className="absolute top-0 left-0 bottom-2 right-2 translate-x-1 translate-y-1 rounded-xl bg-[#141418]/85 border border-border/75 pointer-events-none"
+                          aria-hidden="true"
+                        />
+                        <a
+                          href={href}
+                          target={openInNewTab ? '_blank' : undefined}
+                          rel={openInNewTab ? 'noopener noreferrer' : undefined}
+                          className="relative h-full card-silver-beam bg-surface border border-border rounded-xl overflow-hidden flex flex-col justify-between transition-all duration-300 group cursor-pointer"
+                        >
+                          {cardContent}
+                        </a>
+                      </div>
+                    </ScrollReveal>
                   );
                 }
 
                 return (
-                  <div
-                    key={item.id}
-                    className="card-silver-beam bg-surface border border-border rounded-xl overflow-hidden flex flex-col justify-between transition-all duration-300 group"
-                  >
-                    {cardContent}
-                  </div>
+                  <ScrollReveal key={item.id} delay={idx * 0.08} className="h-full">
+                    <div className="relative h-full pb-2 pr-2">
+                      <div
+                        className="absolute top-0 left-0 bottom-2 right-2 translate-x-2 translate-y-2 rounded-xl bg-[#18181D]/65 border border-border/50 pointer-events-none"
+                        aria-hidden="true"
+                      />
+                      <div
+                        className="absolute top-0 left-0 bottom-2 right-2 translate-x-1 translate-y-1 rounded-xl bg-[#141418]/85 border border-border/75 pointer-events-none"
+                        aria-hidden="true"
+                      />
+                      <div className="relative h-full card-silver-beam bg-surface border border-border rounded-xl overflow-hidden flex flex-col justify-between transition-all duration-300 group">
+                        {cardContent}
+                      </div>
+                    </div>
+                  </ScrollReveal>
                 );
               })}
             </div>

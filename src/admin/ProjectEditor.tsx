@@ -9,7 +9,8 @@ import {
   ChevronUp,
   ChevronDown,
   Eye,
-  Check
+  Check,
+  Image as ImageIcon
 } from 'lucide-react';
 import { Project, ProjectSection, ProjectStatus } from '../types/portfolio';
 import { projectService } from '../services/projectService';
@@ -64,6 +65,12 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
   const [implInput, setImplInput] = useState('');
   const [outcomeInput, setOutcomeInput] = useState('');
   const [uploadingCover, setUploadingCover] = useState(false);
+  const [uploadingGallery, setUploadingGallery] = useState(false);
+  const [galleryUrlInput, setGalleryUrlInput] = useState('');
+  const [availableCategories, setAvailableCategories] = useState<string[]>(() =>
+    projectService.getProjectCategories(initialProject ? [initialProject] : [])
+  );
+  const [newCategoryInput, setNewCategoryInput] = useState('');
   
   // 3-state save button: 'idle' | 'saving' | 'saved'
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle');
@@ -235,6 +242,65 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
   const handleRemoveCover = () => {
     handleFieldChange('coverImageUrl', '');
     toast.info('Cover image removed.');
+  };
+
+  const handleAddCategory = () => {
+    const trimmed = newCategoryInput.trim();
+    if (!trimmed) return;
+    const updated = projectService.addProjectCategory(trimmed);
+    setAvailableCategories(updated);
+    handleFieldChange('category', trimmed);
+    setNewCategoryInput('');
+    toast.success(`Category "${trimmed}" added!`);
+  };
+
+  const handleGalleryUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+
+    setUploadingGallery(true);
+    const uploadedUrls: string[] = [];
+
+    for (const file of files) {
+      const { url, error } = await storageService.uploadFile(file, {
+        folder: 'projects',
+        maxSizeMB: 5,
+        allowedTypes: ['jpg', 'jpeg', 'png', 'webp', 'gif'],
+      });
+      if (url) {
+        uploadedUrls.push(url);
+      } else {
+        toast.error(error || `Failed to upload ${file.name}`);
+      }
+    }
+
+    setUploadingGallery(false);
+    e.target.value = '';
+
+    if (uploadedUrls.length > 0) {
+      setProject((prev) => ({
+        ...prev,
+        galleryUrls: [...(prev.galleryUrls || []), ...uploadedUrls],
+      }));
+      toast.success(`Added ${uploadedUrls.length} snapshot${uploadedUrls.length > 1 ? 's' : ''} to gallery!`);
+    }
+  };
+
+  const handleAddGalleryUrl = () => {
+    const url = galleryUrlInput.trim();
+    if (!url) return;
+    setProject((prev) => ({
+      ...prev,
+      galleryUrls: [...(prev.galleryUrls || []), url],
+    }));
+    setGalleryUrlInput('');
+  };
+
+  const handleRemoveGalleryImage = (index: number) => {
+    setProject((prev) => ({
+      ...prev,
+      galleryUrls: (prev.galleryUrls || []).filter((_, i) => i !== index),
+    }));
   };
 
   // Form Submit Handler
@@ -453,20 +519,48 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
               )}
             </div>
 
-            <div>
-              <label className="block text-xs font-mono font-medium text-primary-muted mb-2 uppercase">
+            <div className="space-y-2">
+              <label className="block text-xs font-mono font-medium text-primary-muted uppercase">
                 Category *
               </label>
-              <input
-                type="text"
-                required
+              <select
                 value={project.category}
                 onChange={(e) => handleFieldChange('category', e.target.value)}
-                placeholder="e.g. AI / NLP / Generative AI"
                 className={`w-full px-3.5 py-2.5 rounded-lg bg-surface-elevated border text-primary text-sm ${
                   fieldErrors.category ? 'border-red-500' : 'border-border focus:border-accent'
                 }`}
-              />
+              >
+                {!availableCategories.includes(project.category) && project.category && (
+                  <option value={project.category}>{project.category}</option>
+                )}
+                {availableCategories.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+              <div className="flex items-center gap-2 pt-1">
+                <input
+                  type="text"
+                  value={newCategoryInput}
+                  onChange={(e) => setNewCategoryInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleAddCategory();
+                    }
+                  }}
+                  placeholder="Add new category (e.g. Robotics, SaaS)..."
+                  className="flex-1 px-3 py-1.5 rounded-lg bg-[#0D0D0F] border border-border text-xs font-mono text-primary placeholder:text-primary-dim"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddCategory}
+                  className="px-3 py-1.5 rounded-lg bg-surface-elevated hover:bg-border border border-border text-[11px] font-mono font-semibold text-primary uppercase"
+                >
+                  + Add
+                </button>
+              </div>
             </div>
 
             <div>
@@ -716,6 +810,86 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
                   />
                 </div>
               )}
+            </div>
+
+            {/* Project Snapshots Gallery (Multiple Images) */}
+            <div className="md:col-span-2 space-y-3 pt-4 border-t border-border/70">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <label className="block text-xs font-mono font-medium text-primary-muted uppercase flex items-center gap-1.5">
+                    <ImageIcon className="w-3.5 h-3.5 text-accent-light" />
+                    <span>Project Snapshots Gallery (Multiple Images)</span>
+                  </label>
+                  <p className="text-[11px] text-primary-dim font-mono mt-0.5">
+                    Upload multiple UI screenshots or snapshots displayed inside the full project detail page.
+                  </p>
+                </div>
+                <span className="text-[11px] font-mono text-primary-dim">
+                  {(project.galleryUrls || []).length} snapshot{(project.galleryUrls || []).length === 1 ? '' : 's'}
+                </span>
+              </div>
+
+              {(project.galleryUrls || []).length > 0 && (
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                  {(project.galleryUrls || []).map((url, idx) => (
+                    <div
+                      key={`${url}-${idx}`}
+                      className="group/snap relative aspect-[16/10] rounded-lg overflow-hidden border border-border bg-[#0D0D0F]"
+                    >
+                      <img
+                        src={url}
+                        alt={`Snapshot ${idx + 1}`}
+                        className="w-full h-full object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveGalleryImage(idx)}
+                        className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/80 border border-border text-zinc-300 hover:text-red-400 flex items-center justify-center text-xs font-bold"
+                        title="Remove snapshot"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <label className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-surface-elevated hover:bg-border border border-border text-xs font-mono text-primary cursor-pointer transition-colors">
+                  <Upload className="w-3.5 h-3.5 text-accent-light" />
+                  <span>{uploadingGallery ? 'Uploading...' : 'Upload Multiple Snapshots'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    disabled={uploadingGallery}
+                    onChange={handleGalleryUpload}
+                    className="hidden"
+                  />
+                </label>
+                <div className="flex-1 flex items-center gap-2">
+                  <input
+                    type="url"
+                    value={galleryUrlInput}
+                    onChange={(e) => setGalleryUrlInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddGalleryUrl();
+                      }
+                    }}
+                    placeholder="Or paste snapshot image URL..."
+                    className="flex-1 px-3.5 py-2 rounded-lg bg-surface-elevated border border-border text-xs font-mono text-primary-muted"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddGalleryUrl}
+                    className="px-3.5 py-2 rounded-lg bg-surface-elevated hover:bg-border border border-border text-xs font-mono font-semibold text-primary uppercase"
+                  >
+                    + Add
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>

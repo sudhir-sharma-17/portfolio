@@ -10,6 +10,7 @@ import { Home } from './pages/Home';
 import { ProjectDetail } from './pages/ProjectDetail';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { AmbientBackground } from './components/common/AmbientBackground';
+import { ScrollProgress } from './components/common/ScrollProgress';
 import { profileData } from './data/profile';
 import { projectsData } from './data/projects';
 import { skillsData } from './data/skills';
@@ -392,6 +393,7 @@ export const App: React.FC = () => {
       <div className="min-h-screen bg-background text-primary flex flex-col justify-between selection:bg-accent/30 selection:text-white relative">
         {/* Multi-Layered Technical Background Atmosphere */}
         <AmbientBackground showWebAnimation={profile.showWebAnimation !== false} />
+        <ScrollProgress />
 
         <Navbar
           profile={profile}

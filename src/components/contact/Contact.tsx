@@ -73,7 +73,16 @@ export const Contact: React.FC<ContactProps> = ({ profile, socialLinks }) => {
       className="pt-6 sm:pt-10 pb-16 sm:pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative scroll-mt-20"
     >
       <ScrollReveal>
-        <div className="relative card-silver-beam bg-surface border border-border rounded-2xl p-6 sm:p-9 lg:p-11 overflow-hidden shadow-2xl transition-all duration-300">
+        <div className="relative pb-2 pr-2">
+          <div
+            className="absolute top-0 left-0 bottom-2 right-2 translate-x-2 translate-y-2 rounded-2xl bg-[#18181D]/65 border border-border/50 pointer-events-none"
+            aria-hidden="true"
+          />
+          <div
+            className="absolute top-0 left-0 bottom-2 right-2 translate-x-1 translate-y-1 rounded-2xl bg-[#141418]/85 border border-border/75 pointer-events-none"
+            aria-hidden="true"
+          />
+          <div className="relative card-silver-beam bg-surface border border-border rounded-2xl p-6 sm:p-9 lg:p-11 overflow-hidden shadow-2xl transition-all duration-300">
           {/* Inner technical grid */}
           <div
             className="absolute inset-0 bg-tech-grid mask-radial-faded pointer-events-none opacity-70"
@@ -274,6 +283,7 @@ export const Contact: React.FC<ContactProps> = ({ profile, socialLinks }) => {
                 </div>
               </div>
             </div>
+          </div>
           </div>
         </div>
       </ScrollReveal>

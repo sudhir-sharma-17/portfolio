@@ -1,5 +1,11 @@
-import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import React, { useRef } from 'react';
+import {
+  motion,
+  useScroll,
+  useSpring,
+  useTransform,
+  useReducedMotion,
+} from 'framer-motion';
 
 interface ScrollRevealProps {
   children: React.ReactNode;
@@ -8,22 +14,37 @@ interface ScrollRevealProps {
   yOffset?: number;
   className?: string;
   margin?: string;
+  once?: boolean;
 }
 
 /**
  * ScrollReveal
- * Reusable scroll-triggered reveal wrapper with smooth cubic-bezier easing
- * and full accessibility support for prefers-reduced-motion.
+ * Continuous scroll-linked 3D depth reveal for section headers and containers.
+ * Smoothly un-tilts, rises, and fades in sync with scroll position.
  */
 export const ScrollReveal: React.FC<ScrollRevealProps> = ({
   children,
-  delay = 0,
-  duration = 0.55,
-  yOffset = 24,
+  yOffset = 26,
   className = '',
-  margin = '-50px',
 }) => {
+  const ref = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start 98%', 'start 62%'],
+  });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 160,
+    damping: 26,
+    restDelta: 0.001,
+  });
+
+  const opacity = useTransform(smoothProgress, [0, 1], [0.25, 1]);
+  const y = useTransform(smoothProgress, [0, 1], [yOffset, 0]);
+  const scale = useTransform(smoothProgress, [0, 1], [0.97, 1]);
+  const rotateX = useTransform(smoothProgress, [0, 1], [5, 0]);
 
   if (shouldReduceMotion) {
     return <div className={className}>{children}</div>;
@@ -31,13 +52,14 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: yOffset }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin }}
-      transition={{
-        duration,
-        delay,
-        ease: [0.16, 1, 0.3, 1], // Smooth deceleration curve
+      ref={ref}
+      style={{
+        opacity,
+        y,
+        scale,
+        rotateX,
+        transformPerspective: 1000,
+        transformOrigin: 'center bottom',
       }}
       className={className}
     >
@@ -45,4 +67,3 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
     </motion.div>
   );
 };
-

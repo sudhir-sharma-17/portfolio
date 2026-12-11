@@ -79,6 +79,7 @@ export interface Project {
   shortDescription: string;
   technologies: string[];
   coverImageUrl?: string;
+  galleryUrls?: string[];
   featured?: boolean;
   displayOrder?: number;
   status?: ProjectStatus;

@@ -1,8 +1,9 @@
-import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import React, { useRef } from 'react';
+import { motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
 import { Briefcase, Calendar, ChevronRight } from 'lucide-react';
 import { Experience as ExperienceType } from '../../types/portfolio';
 import { ScrollReveal } from '../common/ScrollReveal';
+import { ScrollDepth } from '../common/ScrollDepth';
 
 interface ExperienceProps {
   experienceList: ExperienceType[];
@@ -10,6 +11,16 @@ interface ExperienceProps {
 
 export const Experience: React.FC<ExperienceProps> = ({ experienceList }) => {
   const shouldReduceMotion = useReducedMotion();
+  const timelineRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: timelineRef,
+    offset: ['start 82%', 'end 65%'],
+  });
+  const lineScaleY = useSpring(scrollYProgress, {
+    stiffness: 160,
+    damping: 26,
+    restDelta: 0.001,
+  });
 
   return (
     <section
@@ -31,30 +42,16 @@ export const Experience: React.FC<ExperienceProps> = ({ experienceList }) => {
       </ScrollReveal>
 
       {/* Timeline List */}
-      <div className="space-y-8 relative">
-        {/* Animated progressive vertical line for desktop timeline */}
+      <div ref={timelineRef} className="space-y-8 relative">
+        {/* Scroll-linked progressive vertical line for desktop timeline */}
         <motion.div
-          initial={{ scaleY: 0, opacity: 0 }}
-          whileInView={{ scaleY: 1, opacity: 1 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{
-            duration: shouldReduceMotion ? 0.01 : 0.85,
-            ease: [0.16, 1, 0.3, 1],
-          }}
-          className="hidden md:block absolute left-8 top-4 bottom-4 w-[2px] origin-top bg-gradient-to-b from-accent via-accent/50 to-transparent"
+          style={shouldReduceMotion ? undefined : { scaleY: lineScaleY }}
+          className="hidden md:block absolute left-8 top-4 bottom-4 w-[2px] origin-top bg-gradient-to-b from-accent via-accent/60 to-transparent"
         />
 
-        {experienceList.map((item, index) => (
-          <motion.div
+        {experienceList.map((item) => (
+          <ScrollDepth
             key={item.id}
-            initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 26 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-50px' }}
-            transition={{
-              duration: shouldReduceMotion ? 0.01 : 0.55,
-              delay: index * 0.1,
-              ease: [0.16, 1, 0.3, 1],
-            }}
             className="relative md:pl-20 group"
           >
             {/* Timeline node icon on desktop */}
@@ -63,14 +60,23 @@ export const Experience: React.FC<ExperienceProps> = ({ experienceList }) => {
             </div>
 
             {/* Card Content */}
-            <motion.div
-              whileHover={
-                shouldReduceMotion
-                  ? {}
-                  : { y: -4, transition: { duration: 0.2, ease: 'easeOut' } }
-              }
-              className="card-silver-beam bg-surface border border-border rounded-xl p-6 sm:p-8 transition-all duration-300 shadow-md hover:shadow-2xl shadow-black/15 relative overflow-hidden"
-            >
+            <div className="relative pb-2 pr-2">
+              <div
+                className="absolute top-0 left-0 bottom-2 right-2 translate-x-2 translate-y-2 rounded-xl bg-[#18181D]/65 border border-border/50 pointer-events-none"
+                aria-hidden="true"
+              />
+              <div
+                className="absolute top-0 left-0 bottom-2 right-2 translate-x-1 translate-y-1 rounded-xl bg-[#141418]/85 border border-border/75 pointer-events-none"
+                aria-hidden="true"
+              />
+              <motion.div
+                whileHover={
+                  shouldReduceMotion
+                    ? {}
+                    : { y: -4, transition: { duration: 0.2, ease: 'easeOut' } }
+                }
+                className="card-silver-beam bg-surface border border-border rounded-xl p-6 sm:p-8 transition-all duration-300 shadow-md hover:shadow-2xl shadow-black/15 relative overflow-hidden"
+              >
               {/* Subtle top edge glow */}
               <div
                 className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-accent/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
@@ -123,8 +129,9 @@ export const Experience: React.FC<ExperienceProps> = ({ experienceList }) => {
                   </span>
                 ))}
               </div>
-            </motion.div>
-          </motion.div>
+              </motion.div>
+            </div>
+          </ScrollDepth>
         ))}
       </div>
     </section>
