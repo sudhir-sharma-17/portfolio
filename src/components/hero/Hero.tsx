@@ -95,6 +95,17 @@ export const Hero: React.FC<HeroProps> = ({
   onCloseLayoutEditor,
 }) => {
   const shouldReduceMotion = useReducedMotion();
+  const [isDesktop, setIsDesktop] = React.useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 768px)').matches : true
+  );
+
+  React.useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
   const [savingLayout, setSavingLayout] = React.useState(false);
   const [isEditorCollapsed, setIsEditorCollapsed] = React.useState(false);
   const [activeControl, setActiveControl] = React.useState<
@@ -245,7 +256,7 @@ export const Hero: React.FC<HeroProps> = ({
     <section
       id="hero"
       aria-label="Hero Introduction"
-      className="relative min-h-screen w-full flex flex-col items-center justify-between pt-14 sm:pt-16 pb-2 sm:pb-3 px-4 sm:px-6 lg:px-8 overflow-x-clip bg-transparent"
+      className="relative min-h-screen w-full flex flex-col items-center justify-between pt-20 pb-6 md:pt-16 md:pb-3 px-4 sm:px-6 lg:px-8 overflow-x-clip bg-transparent"
     >
       <React.Fragment key={activeAnimKey}>
       {/* ========================================================================= */}
@@ -294,7 +305,7 @@ export const Hero: React.FC<HeroProps> = ({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.55, delay: 0.08, ease: 'easeOut' }}
-        className="absolute inset-0 w-full h-full pointer-events-none select-none z-0"
+        className="hidden md:block absolute inset-0 w-full h-full pointer-events-none select-none z-0"
         aria-hidden="true"
       >
         <svg
@@ -604,38 +615,39 @@ export const Hero: React.FC<HeroProps> = ({
       {/* ========================================================================= */}
       <div
         className={`relative max-w-4xl mx-auto w-full text-center flex flex-col items-center z-20 my-auto ${
-          profile?.heroImageUrl ? 'pt-0 pb-1' : 'pt-8 sm:pt-12 pb-2'
+          profile?.heroImageUrl ? 'pt-0 pb-1' : 'pt-4 md:pt-12 pb-2'
         }`}
       >
         <div className="flex flex-col items-center w-full">
-          {/* Portrait rising from circle frame (fixed-height slot so resizing never shifts other elements) */}
+          {/* Portrait rising from circle frame (centered on mobile; desktop uses visual editor offsets) */}
           {(profile?.heroImageUrl || profile?.profileImageUrl) && (
             <motion.div
               variants={createStaggerVariant(0.32)}
               initial="hidden"
               animate="visible"
-              className="relative w-full h-[285px] mb-2 sm:mb-3 flex items-center justify-center overflow-visible pointer-events-none select-none"
+              className="relative w-full py-2 md:py-0 md:h-[285px] mb-4 md:mb-3 flex items-center justify-center overflow-visible pointer-events-none select-none"
             >
-              <div className="absolute inset-0 flex items-center justify-center overflow-visible pointer-events-none">
+              <div className="relative md:absolute md:inset-0 flex items-center justify-center overflow-visible pointer-events-none">
                 <HeroPortalPortrait
                   imageUrl={profile?.heroImageUrl || profile?.profileImageUrl || ''}
                   name={name}
-                  size={profile?.heroImageSize ?? 280}
-                  offsetX={profile?.heroImageOffsetX ?? 0}
-                  offsetY={profile?.heroImageOffsetY ?? 0}
+                  size={isDesktop ? (profile?.heroImageSize ?? 280) : Math.min(profile?.heroImageSize ?? 220, 220)}
+                  offsetX={isDesktop ? (profile?.heroImageOffsetX ?? 0) : 0}
+                  offsetY={isDesktop ? (profile?.heroImageOffsetY ?? 0) : 0}
                 />
               </div>
             </motion.div>
           )}
 
-          {/* Center Text & CTA Block (independently adjustable via CMS) */}
+          {/* Center Text & CTA Block (independently adjustable via CMS on desktop; centered on mobile) */}
           <div
             className="flex flex-col items-center w-full origin-top"
             style={{
               transform:
-                profile?.heroContentOffsetX ||
-                profile?.heroContentOffsetY ||
-                (profile?.heroContentScale && profile.heroContentScale !== 100)
+                isDesktop &&
+                (profile?.heroContentOffsetX ||
+                  profile?.heroContentOffsetY ||
+                  (profile?.heroContentScale && profile.heroContentScale !== 100))
                   ? `translate(${profile.heroContentOffsetX ?? 0}px, ${profile.heroContentOffsetY ?? 0}px) scale(${(profile.heroContentScale ?? 100) / 100})`
                   : undefined,
             }}
@@ -743,22 +755,6 @@ export const Hero: React.FC<HeroProps> = ({
             </span>
           </motion.div>
 
-          {/* Mobile Technical Domains Strip (Clean 2-Badge Grid for Mobile Viewports) */}
-          <motion.div
-            variants={createStaggerVariant(0.76)}
-            initial="hidden"
-            animate="visible"
-            className="grid grid-cols-2 gap-2 mt-4 w-full max-w-xs md:hidden"
-          >
-            <div className="p-2 rounded-lg bg-surface/80 border border-border/80 text-left">
-              <span className="text-[9px] font-mono text-accent-light uppercase">AI &amp; ML</span>
-              <div className="text-[11px] font-bold text-primary uppercase">Neural Systems</div>
-            </div>
-            <div className="p-2 rounded-lg bg-surface/80 border border-border/80 text-left">
-              <span className="text-[9px] font-mono text-emerald-400 uppercase">Embedded</span>
-              <div className="text-[11px] font-bold text-primary uppercase">DSP &amp; MCU</div>
-            </div>
-          </motion.div>
           </div>
         </div>
       </div>

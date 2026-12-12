@@ -390,7 +390,7 @@ export const App: React.FC = () => {
 
   return (
     <ErrorBoundary fallbackTitle="Portfolio Layout Error" fallbackMessage="An error occurred rendering this section.">
-      <div className="min-h-screen bg-background text-primary flex flex-col justify-between selection:bg-accent/30 selection:text-white relative">
+      <div className="min-h-screen bg-background text-primary flex flex-col justify-between selection:bg-accent/30 selection:text-white relative overflow-x-clip">
         {/* Multi-Layered Technical Background Atmosphere */}
         <AmbientBackground showWebAnimation={profile.showWebAnimation !== false} />
         <ScrollProgress />

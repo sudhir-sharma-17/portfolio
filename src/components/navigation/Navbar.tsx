@@ -252,18 +252,18 @@ export const Navbar: React.FC<NavbarProps> = ({
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.42, delay: 0.72, ease: [0.16, 1, 0.3, 1] }}
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          scrolled
-            ? 'bg-[#0A0A0A]/90 backdrop-blur-md border-b border-border py-4 shadow-sm'
-            : 'bg-transparent py-6 border-b border-transparent'
+          scrolled || mobileMenuOpen
+            ? 'bg-[#0A0A0A]/95 backdrop-blur-md border-b border-border py-3.5 md:py-4 shadow-sm'
+            : 'bg-[#0A0A0A]/75 md:bg-transparent backdrop-blur-sm md:backdrop-blur-none py-3.5 md:py-6 border-b border-border/40 md:border-transparent'
         }`}
       >
-        <div className="w-full px-5 sm:px-8 lg:px-12 flex items-center justify-between">
+        <div className="w-full px-4 sm:px-8 lg:px-12 flex items-center justify-between gap-2">
           {/* Logo / Avatar & Name */}
-          <div className="flex items-center gap-3 sm:gap-3.5">
+          <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
             {/* Avatar Button with enlarged popover trigger */}
             <button
               onClick={() => setProfileModalOpen(true)}
-              className="relative group p-0.5 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer"
+              className="relative flex-shrink-0 group p-0.5 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer"
               title="Click to view profile card & bio"
               aria-label="View profile card"
             >
@@ -290,13 +290,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Name / Title */}
             <button
               onClick={() => onNavigate('home', 'hero')}
-              className="group flex flex-col items-start text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
+              className="group flex flex-col items-start text-left min-w-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
               aria-label="Home"
             >
-              <span className="font-bold tracking-widest text-sm sm:text-base text-white group-hover:text-white transition-colors">
+              <span className="font-bold tracking-widest text-xs sm:text-base text-white group-hover:text-white transition-colors truncate max-w-[175px] sm:max-w-none">
                 {profile.name}
               </span>
-              <span className="text-[10px] sm:text-xs text-zinc-400 font-semibold tracking-wider group-hover:text-white transition-colors font-mono uppercase">
+              <span className="text-[9.5px] sm:text-xs text-zinc-400 font-semibold tracking-wider group-hover:text-white transition-colors font-mono uppercase truncate max-w-[175px] sm:max-w-none">
                 {profile.navSubtitle || (profile.headline ? `${profile.headline.split('&')[0].trim()} DEV` : 'AI DEV')}
               </span>
             </button>
@@ -470,18 +470,18 @@ export const Navbar: React.FC<NavbarProps> = ({
           </nav>
 
           {/* Mobile Menu Button */}
-          <div className="flex md:hidden items-center">
+          <div className="flex md:hidden items-center gap-2 flex-shrink-0">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="inline-flex items-center justify-center p-2 rounded-md text-primary-muted hover:text-primary hover:bg-surface border border-border-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-95 transition-all"
+              className="inline-flex items-center justify-center px-3 py-2 rounded-lg text-zinc-200 hover:text-white bg-zinc-900/80 hover:bg-zinc-800 border border-zinc-700/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-95 transition-all"
               aria-expanded={mobileMenuOpen}
               aria-label="Toggle Navigation Menu"
             >
               <span className="sr-only">Open main menu</span>
               {mobileMenuOpen ? (
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               ) : (
-                <span className="text-xs font-mono font-semibold tracking-widest flex items-center gap-1.5">
+                <span className="text-[11px] font-mono font-semibold tracking-widest flex items-center gap-1.5">
                   <Menu className="w-4 h-4" /> MENU
                 </span>
               )}
@@ -498,7 +498,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-x-0 top-[69px] z-40 bg-[#121214]/95 backdrop-blur-2xl border-b border-border shadow-2xl md:hidden px-6 py-8"
+            className="fixed inset-x-0 top-[64px] max-h-[calc(100vh-64px)] overflow-y-auto z-40 bg-[#0E0E11]/95 backdrop-blur-2xl border-b border-border shadow-2xl md:hidden px-5 py-6"
           >
             <nav className="flex flex-col space-y-4" aria-label="Mobile Navigation">
               {navItems.map((item) => (
