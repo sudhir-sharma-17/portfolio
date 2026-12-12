@@ -15,6 +15,7 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { Profile } from '../../types/portfolio';
+import { buildGmailComposeUrl } from '../../utils/email';
 
 interface ProfileModalProps {
   isOpen: boolean;
@@ -271,7 +272,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   )}
 
                   <a
-                    href={`mailto:${profile.email}`}
+                    href={buildGmailComposeUrl({ to: profile.email })}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     onClick={() => {
                       onClose();
                       if (onNavigateToContact) onNavigateToContact();

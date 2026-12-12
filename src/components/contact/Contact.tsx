@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Mail, Github, Linkedin, Copy, Check, ArrowUpRight, MessageSquare, Phone, PhoneCall } from 'lucide-react';
 import { Profile, SocialLink } from '../../types/portfolio';
 import { ScrollReveal } from '../common/ScrollReveal';
+import { buildGmailComposeUrl } from '../../utils/email';
 
 interface ContactProps {
   profile: Profile;
@@ -193,7 +194,12 @@ export const Contact: React.FC<ContactProps> = ({ profile, socialLinks }) => {
             {/* Primary Action Buttons: Email */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-6">
               <a
-                href={`mailto:${profile.email}?subject=Project%20Inquiry%20-%20Sudhir%20Sharma`}
+                href={buildGmailComposeUrl({
+                  to: profile.email,
+                  subject: `Project Inquiry - ${profile.name || 'Sudhir Sharma'}`,
+                })}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="group inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-accent text-white font-semibold text-xs font-mono tracking-wider uppercase hover:bg-zinc-200 transition-all duration-150 shadow-md shadow-white/5 hover:shadow-white/15 active:scale-[0.98]"
               >
                 <Mail className="w-3.5 h-3.5" />

@@ -9,6 +9,7 @@ import {
   sectionOrderService,
 } from '../../services/sectionOrderService';
 import { ProfileModal } from '../profile/ProfileModal';
+import { buildGmailComposeUrl } from '../../utils/email';
 
 interface NavbarProps {
   profile: Profile;
@@ -412,7 +413,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                     </a>
 
                     <a
-                      href={`mailto:?subject=${encodeURIComponent(shareTitle)}&body=${encodeURIComponent(shareMessage)}`}
+                      href={buildGmailComposeUrl({ subject: shareTitle, body: shareMessage })}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       onClick={() => setShareOpen(false)}
                       className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-mono text-primary hover:bg-[#1E1E22] transition-colors"
                     >
@@ -523,7 +526,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </a>
 
                 <a
-                  href={`mailto:${profile.email}`}
+                  href={buildGmailComposeUrl({ to: profile.email })}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="w-full text-center text-sm font-semibold tracking-wider text-white bg-accent hover:bg-accent-hover py-3 rounded-lg transition-colors flex items-center justify-center gap-2 font-mono active:scale-[0.98]"
                 >
                   <span>GET IN TOUCH</span>
@@ -549,7 +554,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <span>WhatsApp</span>
                   </a>
                   <a
-                    href={`mailto:?subject=${encodeURIComponent(shareTitle)}&body=${encodeURIComponent(shareMessage)}`}
+                    href={buildGmailComposeUrl({ subject: shareTitle, body: shareMessage })}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="py-2.5 px-2 rounded-lg bg-[#1E1E22] border border-border text-xs font-mono text-primary flex items-center justify-center gap-1.5"
                   >
                     <Mail className="w-3.5 h-3.5 text-cyan-400" />
