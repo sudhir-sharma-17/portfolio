@@ -260,7 +260,7 @@ export const Hero: React.FC<HeroProps> = ({
     <section
       id="hero"
       aria-label="Hero Introduction"
-      className="relative min-h-[100dvh] md:min-h-[min(100dvh,900px)] md:max-h-[940px] w-full flex flex-col items-center justify-between pt-20 pb-6 md:pt-16 md:pb-3 px-4 sm:px-6 lg:px-8 overflow-x-clip bg-transparent"
+      className="relative min-h-[100dvh] md:min-h-[min(100dvh,900px)] md:max-h-[940px] w-full flex flex-col items-center justify-center md:justify-between pt-16 pb-5 md:pt-16 md:pb-3 px-4 sm:px-6 lg:px-8 overflow-x-clip bg-transparent"
     >
       <React.Fragment key={activeAnimKey}>
       {/* ========================================================================= */}
@@ -618,7 +618,7 @@ export const Hero: React.FC<HeroProps> = ({
       {/* 4. CENTRAL HERO CONTENT (PRIMARY FOCAL POINT)                              */}
       {/* ========================================================================= */}
       <div
-        className={`relative max-w-4xl mx-auto w-full text-center flex flex-col items-center z-20 my-auto ${
+        className={`relative max-w-4xl mx-auto w-full text-center flex flex-col items-center z-20 my-0 md:my-auto ${
           profile?.heroImageUrl ? 'pt-0 pb-1' : 'pt-4 md:pt-12 pb-2'
         }`}
       >
@@ -629,7 +629,7 @@ export const Hero: React.FC<HeroProps> = ({
               variants={createStaggerVariant(0.32)}
               initial="hidden"
               animate="visible"
-              className="relative w-full py-2 md:py-0 md:h-[285px] mb-4 md:mb-3 flex items-center justify-center overflow-visible pointer-events-none select-none"
+              className="relative w-full py-0 md:h-[285px] mb-1 md:mb-3 flex items-center justify-center overflow-visible pointer-events-none select-none"
             >
               <div className="relative md:absolute md:inset-0 flex items-center justify-center overflow-visible pointer-events-none">
                 <HeroPortalPortrait
@@ -729,7 +729,7 @@ export const Hero: React.FC<HeroProps> = ({
             variants={createStaggerVariant(0.70)}
             initial="hidden"
             animate="visible"
-            className="flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full sm:w-auto mb-4 sm:mb-5"
+            className="flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-3.5 w-full max-w-[290px] sm:max-w-none sm:w-auto mb-3.5 sm:mb-5"
           >
             <button
               onClick={() => onNavigate('home', 'work')}
@@ -775,7 +775,7 @@ export const Hero: React.FC<HeroProps> = ({
         initial="hidden"
         animate="visible"
         onClick={() => onNavigate('home', 'work')}
-        className="relative z-20 flex flex-col items-center gap-1 text-zinc-300 hover:text-white transition-colors cursor-pointer group pb-2 focus:outline-none"
+        className="relative z-20 mt-4 md:mt-0 flex flex-col items-center gap-1 text-zinc-300 hover:text-white transition-colors cursor-pointer group pb-2 focus:outline-none"
         aria-label="Scroll to explore work"
       >
         <span className="text-[10px] font-mono font-medium tracking-[0.2em] uppercase">
