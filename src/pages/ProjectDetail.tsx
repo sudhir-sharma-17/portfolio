@@ -17,7 +17,6 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { Project } from '../types/portfolio';
-import { ProjectVisualMockup } from '../components/projects/ProjectVisualMockup';
 import { ArchitectureFlow } from '../components/projects/ArchitectureFlow';
 import { ScrollReveal } from '../components/common/ScrollReveal';
 import { TechBadgeIcon } from '../utils/techIcons';
@@ -179,11 +178,11 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
         )}
       </motion.header>
 
-      {/* 1. Project Visual Mockup / Hero Cover */}
-      <ScrollReveal className="mb-16">
-        <h2 className="sr-only">Project Visual Preview</h2>
-        <div className="p-4 sm:p-6 bg-surface rounded-2xl border border-border shadow-xl relative overflow-hidden">
-          {project.coverImageUrl ? (
+      {/* 1. Hero Cover (Only rendered when a cover image is uploaded) */}
+      {project.coverImageUrl && (
+        <ScrollReveal className="mb-16">
+          <h2 className="sr-only">Project Visual Preview</h2>
+          <div className="p-4 sm:p-6 bg-surface rounded-2xl border border-border shadow-xl relative overflow-hidden">
             <div className="w-full aspect-[16/9] rounded-xl overflow-hidden border border-border bg-black">
               <img
                 src={project.coverImageUrl}
@@ -192,11 +191,9 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
                 className="w-full h-full object-cover"
               />
             </div>
-          ) : (
-            <ProjectVisualMockup project={project} interactive />
-          )}
-        </div>
-      </ScrollReveal>
+          </div>
+        </ScrollReveal>
+      )}
 
       {/* Project Snapshots Gallery (Stacked Card + Lightbox Carousel) */}
       {gallery.length > 0 && (
