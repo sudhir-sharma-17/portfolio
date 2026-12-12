@@ -20,6 +20,7 @@ import { Project } from '../types/portfolio';
 import { ProjectVisualMockup } from '../components/projects/ProjectVisualMockup';
 import { ArchitectureFlow } from '../components/projects/ArchitectureFlow';
 import { ScrollReveal } from '../components/common/ScrollReveal';
+import { TechBadgeIcon } from '../utils/techIcons';
 
 interface ProjectDetailProps {
   project: Project;
@@ -139,9 +140,10 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
             {technologies.map((tech) => (
               <span
                 key={tech}
-                className="px-3 py-1 text-xs font-mono bg-surface-elevated text-primary rounded-md border border-border hover:border-accent/40 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono bg-surface-elevated text-primary rounded-md border border-border hover:border-accent/40 transition-colors"
               >
-                {tech}
+                <TechBadgeIcon name={tech} className="w-3.5 h-3.5 flex-shrink-0" />
+                <span>{tech}</span>
               </span>
             ))}
           </div>
@@ -210,7 +212,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
             </span>
           </div>
 
-          <div className="max-w-2xl">
+          <div className="max-w-md">
             <div className="relative pb-2.5 pr-2.5">
               {/* Stacked back-cards arranged behind the main card */}
               {gallery.length > 2 && (
