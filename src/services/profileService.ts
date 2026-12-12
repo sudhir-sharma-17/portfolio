@@ -160,7 +160,11 @@ export const profileService = {
             .upsert({ id: profile.id || 'primary-profile', ...fallbackRecord });
           if (!retryRes.error) {
             localStorage.setItem('portfolio_local_profile', JSON.stringify(profile));
-            return { success: true };
+            return {
+              success: false,
+              error:
+                'Base profile saved, but Supabase profiles table is missing hero_image_url/settings columns. Run the SQL migration in Supabase SQL Editor so changes sync across mobile and PC.',
+            };
           }
         }
         return { success: false, error: error.message };
