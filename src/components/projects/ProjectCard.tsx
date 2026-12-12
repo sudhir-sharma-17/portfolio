@@ -80,6 +80,22 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
           <p className="text-xs sm:text-sm text-primary-muted leading-relaxed line-clamp-3 font-normal">
             {project.shortDescription}
           </p>
+
+          {/* Compact Cover Preview Subcard */}
+          {project.coverImageUrl && (
+            <div className="mt-4 rounded-xl overflow-hidden border border-border/80 bg-[#141418] h-28 sm:h-32 relative">
+              <img
+                src={project.coverImageUrl}
+                alt={`${project.title} cover`}
+                className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                loading="lazy"
+              />
+              <div
+                className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent pointer-events-none"
+                aria-hidden="true"
+              />
+            </div>
+          )}
         </div>
 
         {/* Bottom Row: Tech Stack inside same card + Circular Click Indicator */}
