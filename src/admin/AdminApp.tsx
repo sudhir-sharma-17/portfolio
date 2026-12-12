@@ -99,7 +99,17 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onViewSite, onOpenHeroLayout
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
+  const [visitedTabs, setVisitedTabs] = useState<Set<AdminTab>>(() => new Set(['dashboard']));
   const [authView, setAuthView] = useState<AdminAuthView | null>('login');
+
+  useEffect(() => {
+    setVisitedTabs((prev) => {
+      if (prev.has(activeTab)) return prev;
+      const next = new Set(prev);
+      next.add(activeTab);
+      return next;
+    });
+  }, [activeTab]);
 
   // Sub-view for project editing
   const [editingProject, setEditingProject] = useState<Project | null>(null);
@@ -290,10 +300,13 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onViewSite, onOpenHeroLayout
   };
 
   const handleSelectTab = (tab: AdminTab) => {
+    // Clicking "Projects" while already on Projects returns to list; switching to another tab preserves unsaved ProjectEditor state
+    if (tab === 'projects' && activeTab === 'projects') {
+      setEditingProject(null);
+      setIsCreatingProject(false);
+    }
     setActiveTab(tab);
     setAuthView(null);
-    setEditingProject(null);
-    setIsCreatingProject(false);
     const newHash = tab === 'dashboard' ? '#/admin' : `#/admin/${tab}`;
     window.history.pushState(null, '', newHash);
   };
@@ -394,40 +407,46 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onViewSite, onOpenHeroLayout
           onViewSite={onViewSite}
           userEmail={currentUser.email}
         >
-          {activeTab === 'dashboard' && (
-            <DashboardOverview
-              profile={profile}
-              projects={projects}
-              skills={skills}
-              certifications={certifications}
-              experience={experience}
-              education={education}
-              customSections={customSections}
-              onNavigateTab={handleSelectTab}
-              onViewSite={onViewSite}
-              onEditProject={handleEditProject}
-              onNewProject={handleNewProject}
-            />
+          {visitedTabs.has('dashboard') && (
+            <div className={activeTab === 'dashboard' ? 'block' : 'hidden'}>
+              <DashboardOverview
+                profile={profile}
+                projects={projects}
+                skills={skills}
+                certifications={certifications}
+                experience={experience}
+                education={education}
+                customSections={customSections}
+                onNavigateTab={handleSelectTab}
+                onViewSite={onViewSite}
+                onEditProject={handleEditProject}
+                onNewProject={handleNewProject}
+              />
+            </div>
           )}
 
-          {activeTab === 'profile' && (
-            <ProfileEditor
-              initialProfile={profile}
-              onProfileUpdated={(updated) => {
-                setProfile(updated);
-              }}
-              onOpenVisualEditor={onOpenHeroLayoutEditor}
-            />
+          {visitedTabs.has('profile') && (
+            <div className={activeTab === 'profile' ? 'block' : 'hidden'}>
+              <ProfileEditor
+                initialProfile={profile}
+                onProfileUpdated={(updated) => {
+                  setProfile(updated);
+                }}
+                onOpenVisualEditor={onOpenHeroLayoutEditor}
+              />
+            </div>
           )}
 
-          {activeTab === 'hero-modules' && (
-            <HeroModulesManager
-              onRefresh={loadPortfolioData}
-            />
+          {visitedTabs.has('hero-modules') && (
+            <div className={activeTab === 'hero-modules' ? 'block' : 'hidden'}>
+              <HeroModulesManager
+                onRefresh={loadPortfolioData}
+              />
+            </div>
           )}
 
-          {activeTab === 'projects' && (
-            <>
+          {visitedTabs.has('projects') && (
+            <div className={activeTab === 'projects' ? 'block' : 'hidden'}>
               {editingProject !== null || isCreatingProject ? (
                 <ProjectEditor
                   initialProject={editingProject}
@@ -445,49 +464,61 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onViewSite, onOpenHeroLayout
                   onNewProject={handleNewProject}
                 />
               )}
-            </>
+            </div>
           )}
 
-          {activeTab === 'skills' && (
-            <SkillsManager
-              categories={skills}
-              onRefresh={loadPortfolioData}
-            />
+          {visitedTabs.has('skills') && (
+            <div className={activeTab === 'skills' ? 'block' : 'hidden'}>
+              <SkillsManager
+                categories={skills}
+                onRefresh={loadPortfolioData}
+              />
+            </div>
           )}
 
-          {activeTab === 'certifications' && (
-            <CertificationsManager
-              certifications={certifications}
-              onRefresh={loadPortfolioData}
-            />
+          {visitedTabs.has('certifications') && (
+            <div className={activeTab === 'certifications' ? 'block' : 'hidden'}>
+              <CertificationsManager
+                certifications={certifications}
+                onRefresh={loadPortfolioData}
+              />
+            </div>
           )}
 
-          {activeTab === 'experience' && (
-            <ExperienceManager
-              experienceList={experience}
-              onRefresh={loadPortfolioData}
-            />
+          {visitedTabs.has('experience') && (
+            <div className={activeTab === 'experience' ? 'block' : 'hidden'}>
+              <ExperienceManager
+                experienceList={experience}
+                onRefresh={loadPortfolioData}
+              />
+            </div>
           )}
 
-          {activeTab === 'education' && (
-            <EducationManager
-              educationList={education}
-              onRefresh={loadPortfolioData}
-            />
+          {visitedTabs.has('education') && (
+            <div className={activeTab === 'education' ? 'block' : 'hidden'}>
+              <EducationManager
+                educationList={education}
+                onRefresh={loadPortfolioData}
+              />
+            </div>
           )}
 
-          {activeTab === 'custom-sections' && (
-            <CustomSectionsManager
-              initialSections={customSections}
-              onSectionsUpdated={(updated) => setCustomSections(updated)}
-            />
+          {visitedTabs.has('custom-sections') && (
+            <div className={activeTab === 'custom-sections' ? 'block' : 'hidden'}>
+              <CustomSectionsManager
+                initialSections={customSections}
+                onSectionsUpdated={(updated) => setCustomSections(updated)}
+              />
+            </div>
           )}
 
-          {activeTab === 'social-links' && (
-            <SocialLinksManager
-              links={socialLinks}
-              onRefresh={loadPortfolioData}
-            />
+          {visitedTabs.has('social-links') && (
+            <div className={activeTab === 'social-links' ? 'block' : 'hidden'}>
+              <SocialLinksManager
+                links={socialLinks}
+                onRefresh={loadPortfolioData}
+              />
+            </div>
           )}
         </AdminLayout>
       </ErrorBoundary>
