@@ -95,17 +95,20 @@ export const Hero: React.FC<HeroProps> = ({
   onCloseLayoutEditor,
 }) => {
   const shouldReduceMotion = useReducedMotion();
-  const [isDesktop, setIsDesktop] = React.useState(() =>
-    typeof window !== 'undefined' ? window.matchMedia('(min-width: 768px)').matches : true
+  const [viewportWidth, setViewportWidth] = React.useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth : 1440
   );
 
   React.useEffect(() => {
-    const mq = window.matchMedia('(min-width: 768px)');
-    const update = () => setIsDesktop(mq.matches);
+    const update = () => setViewportWidth(window.innerWidth);
     update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
   }, []);
+
+  const isDesktop = viewportWidth >= 768;
+  // Scale desktop pixel offsets/sizes proportionally on narrow desktop / phone Desktop Mode (~980px)
+  const desktopScale = isDesktop ? Math.min(1, Math.max(0.62, viewportWidth / 1360)) : 1;
   const [savingLayout, setSavingLayout] = React.useState(false);
   const [isEditorCollapsed, setIsEditorCollapsed] = React.useState(false);
   const [activeControl, setActiveControl] = React.useState<
@@ -549,7 +552,7 @@ export const Hero: React.FC<HeroProps> = ({
                 delay: shouldReduceMotion ? 0 : domain.delay,
                 ease: [0.16, 1, 0.3, 1],
               }}
-              className={`absolute ${domain.positionClass} max-w-[195px] lg:max-w-[220px] pointer-events-auto group`}
+              className={`absolute ${domain.positionClass} md:max-w-[160px] lg:max-w-[195px] xl:max-w-[220px] pointer-events-auto group`}
             >
               <div
                 className="relative rounded-xl p-[1px] overflow-hidden transition-all duration-300 shadow-lg shadow-black/50 hover:shadow-xl hover:-translate-y-0.5"
@@ -631,9 +634,13 @@ export const Hero: React.FC<HeroProps> = ({
                 <HeroPortalPortrait
                   imageUrl={profile?.heroImageUrl || profile?.profileImageUrl || ''}
                   name={name}
-                  size={isDesktop ? (profile?.heroImageSize ?? 280) : Math.min(profile?.heroImageSize ?? 220, 220)}
-                  offsetX={isDesktop ? (profile?.heroImageOffsetX ?? 0) : 0}
-                  offsetY={isDesktop ? (profile?.heroImageOffsetY ?? 0) : 0}
+                  size={
+                    isDesktop
+                      ? Math.round((profile?.heroImageSize ?? 280) * Math.min(1, Math.max(0.72, desktopScale)))
+                      : Math.min(profile?.heroImageSize ?? 220, 220)
+                  }
+                  offsetX={isDesktop ? Math.round((profile?.heroImageOffsetX ?? 0) * desktopScale * 0.92) : 0}
+                  offsetY={isDesktop ? Math.round((profile?.heroImageOffsetY ?? 0) * desktopScale) : 0}
                 />
               </div>
             </motion.div>
@@ -648,7 +655,7 @@ export const Hero: React.FC<HeroProps> = ({
                 (profile?.heroContentOffsetX ||
                   profile?.heroContentOffsetY ||
                   (profile?.heroContentScale && profile.heroContentScale !== 100))
-                  ? `translate(${profile.heroContentOffsetX ?? 0}px, ${profile.heroContentOffsetY ?? 0}px) scale(${(profile.heroContentScale ?? 100) / 100})`
+                  ? `translate(${Math.round((profile.heroContentOffsetX ?? 0) * desktopScale)}px, ${Math.round((profile.heroContentOffsetY ?? 0) * desktopScale)}px) scale(${((profile.heroContentScale ?? 100) / 100) * Math.min(1, Math.max(0.84, desktopScale))})`
                   : undefined,
             }}
           >
