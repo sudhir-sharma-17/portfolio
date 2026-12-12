@@ -768,15 +768,15 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2">
-                    <label className="px-3 py-1.5 rounded bg-surface hover:bg-surface/80 border border-border text-xs font-mono text-primary hover:text-primary cursor-pointer transition-colors">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="relative px-3 py-2 sm:py-1.5 rounded bg-surface hover:bg-surface/80 border border-border text-xs font-mono text-primary hover:text-primary cursor-pointer touch-manipulation select-none transition-colors">
                       <span>{uploadingCover ? 'Uploading...' : 'Replace Image'}</span>
                       <input
                         type="file"
                         accept="image/*"
                         disabled={uploadingCover}
                         onChange={handleCoverUpload}
-                        className="hidden"
+                        className="sr-only"
                       />
                     </label>
                     <button
@@ -790,7 +790,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
                 </div>
               ) : (
                 <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                  <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-elevated hover:bg-surface-elevated/80 border border-border text-xs font-mono text-primary hover:text-primary cursor-pointer transition-colors">
+                  <label className="relative inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-elevated hover:bg-surface-elevated/80 border border-border text-xs font-mono text-primary hover:text-primary cursor-pointer touch-manipulation select-none transition-colors">
                     <Upload className="w-3.5 h-3.5 text-accent-light" />
                     <span>{uploadingCover ? 'Uploading...' : 'Upload Cover Image (Max 5MB)'}</span>
                     <input
@@ -798,7 +798,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
                       accept="image/*"
                       disabled={uploadingCover}
                       onChange={handleCoverUpload}
-                      className="hidden"
+                      className="sr-only"
                     />
                   </label>
                   <input
@@ -855,7 +855,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
               )}
 
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                <label className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-surface-elevated hover:bg-border border border-border text-xs font-mono text-primary cursor-pointer transition-colors">
+                <label className="relative inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-surface-elevated hover:bg-border border border-border text-xs font-mono text-primary cursor-pointer touch-manipulation select-none transition-colors">
                   <Upload className="w-3.5 h-3.5 text-accent-light" />
                   <span>{uploadingGallery ? 'Uploading...' : 'Upload Multiple Snapshots'}</span>
                   <input
@@ -864,7 +864,7 @@ export const ProjectEditor: React.FC<ProjectEditorProps> = ({
                     multiple
                     disabled={uploadingGallery}
                     onChange={handleGalleryUpload}
-                    className="hidden"
+                    className="sr-only"
                   />
                 </label>
                 <div className="flex-1 flex items-center gap-2">

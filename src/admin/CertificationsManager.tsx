@@ -289,7 +289,7 @@ export const CertificationsManager: React.FC<CertificationsManagerProps> = ({
                 Certificate Preview Image / Asset (Shown below Title)
               </label>
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-                <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-surface-elevated hover:bg-surface-elevated/80 border border-border text-xs font-mono text-primary hover:text-primary cursor-pointer transition-colors">
+                <label className="relative inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-surface-elevated hover:bg-surface-elevated/80 border border-border text-xs font-mono text-primary hover:text-primary cursor-pointer touch-manipulation select-none transition-colors">
                   <Upload className="w-3.5 h-3.5 text-accent-light" />
                   <span>{uploadingImage ? 'Uploading...' : 'Upload Certificate File'}</span>
                   <input
@@ -297,7 +297,7 @@ export const CertificationsManager: React.FC<CertificationsManagerProps> = ({
                     accept="image/*,.pdf"
                     disabled={uploadingImage}
                     onChange={handleImageUpload}
-                    className="hidden"
+                    className="sr-only"
                   />
                 </label>
                 <input
