@@ -12,7 +12,9 @@ import {
   ArrowUpRight,
   Image as ImageIcon,
   Maximize2,
-  X
+  X,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import { Project } from '../types/portfolio';
 import { ProjectVisualMockup } from '../components/projects/ProjectVisualMockup';
@@ -33,11 +35,27 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
   allProjects = [],
 }) => {
   const shouldReduceMotion = useReducedMotion();
-  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [previewIndex, setPreviewIndex] = useState(0);
+
+  const gallery = project.galleryUrls || [];
 
   useEffect(() => {
+    setPreviewIndex(0);
+    setLightboxIndex(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [project.id]);
+
+  useEffect(() => {
+    if (lightboxIndex === null || gallery.length === 0) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxIndex(null);
+      if (e.key === 'ArrowRight') setLightboxIndex((i) => (i === null ? 0 : (i + 1) % gallery.length));
+      if (e.key === 'ArrowLeft') setLightboxIndex((i) => (i === null ? 0 : (i - 1 + gallery.length) % gallery.length));
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [lightboxIndex, gallery.length]);
 
   const currentIndex = allProjects.findIndex((p) => p.id === project.id);
   const prevProject = currentIndex > 0 ? allProjects[currentIndex - 1] : null;
@@ -178,67 +196,243 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
         </div>
       </ScrollReveal>
 
-      {/* Project Snapshots Gallery (if uploaded in CMS) */}
-      {project.galleryUrls && project.galleryUrls.length > 0 && (
+      {/* Project Snapshots Gallery (Stacked Card + Lightbox Carousel) */}
+      {gallery.length > 0 && (
         <ScrollReveal className="mb-16">
           <div className="flex items-center gap-2 text-xs font-mono font-semibold tracking-[0.18em] text-accent-light uppercase mb-2.5">
             <ImageIcon className="w-3.5 h-3.5" />
             <span>SNAPSHOTS GALLERY</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-primary mb-5">Project Screenshots</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {project.galleryUrls.map((url, idx) => (
-              <button
-                key={`${url}-${idx}`}
-                type="button"
-                onClick={() => setLightboxUrl(url)}
-                className="group/gal relative aspect-[16/10] rounded-xl overflow-hidden border border-border bg-surface hover:border-border-strong transition-all shadow-lg text-left"
-              >
-                <img
-                  src={url}
-                  alt={`${project.title} Snapshot ${idx + 1}`}
-                  loading="lazy"
-                  className="w-full h-full object-cover group-hover/gal:scale-105 transition-transform duration-300"
-                />
-                <div className="absolute inset-0 bg-black/0 group-hover/gal:bg-black/35 transition-colors flex items-center justify-center opacity-0 group-hover/gal:opacity-100">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#121214]/90 border border-border text-xs font-mono text-white">
-                    <Maximize2 className="w-3.5 h-3.5" />
-                    <span>View</span>
-                  </span>
+          <div className="flex flex-wrap items-end justify-between gap-3 mb-5">
+            <h2 className="text-2xl sm:text-3xl font-bold text-primary">Project Screenshots</h2>
+            <span className="text-xs font-mono text-primary-dim">
+              {previewIndex + 1} / {gallery.length}
+            </span>
+          </div>
+
+          <div className="max-w-2xl">
+            <div className="relative pb-2.5 pr-2.5">
+              {/* Stacked back-cards arranged behind the main card */}
+              {gallery.length > 2 && (
+                <div
+                  className="absolute top-0 left-0 bottom-2.5 right-2.5 translate-x-2.5 translate-y-2.5 rounded-2xl bg-[#18181D]/70 border border-border/50 overflow-hidden pointer-events-none"
+                  aria-hidden="true"
+                >
+                  <img
+                    src={gallery[(previewIndex + 2) % gallery.length]}
+                    alt=""
+                    className="w-full h-full object-cover opacity-25"
+                  />
                 </div>
-              </button>
-            ))}
+              )}
+              {gallery.length > 1 && (
+                <div
+                  className="absolute top-0 left-0 bottom-2.5 right-2.5 translate-x-1.5 translate-y-1.5 rounded-2xl bg-[#141418]/90 border border-border/80 overflow-hidden pointer-events-none"
+                  aria-hidden="true"
+                >
+                  <img
+                    src={gallery[(previewIndex + 1) % gallery.length]}
+                    alt=""
+                    className="w-full h-full object-cover opacity-40"
+                  />
+                </div>
+              )}
+
+              {/* Front active screenshot card */}
+              <div className="group/gal relative card-silver-beam rounded-2xl overflow-hidden border border-border bg-[#0E0E11] shadow-2xl">
+                <button
+                  type="button"
+                  onClick={() => setLightboxIndex(previewIndex)}
+                  className="block w-full aspect-[16/10] relative text-left cursor-pointer focus:outline-none"
+                  aria-label="Open project screenshots gallery"
+                >
+                  <img
+                    src={gallery[previewIndex]}
+                    alt={`${project.title} Snapshot ${previewIndex + 1}`}
+                    className="w-full h-full object-cover group-hover/gal:scale-[1.02] transition-transform duration-300"
+                  />
+                  <div
+                    className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent"
+                    aria-hidden="true"
+                  />
+                  <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#121214]/90 border border-border text-xs font-mono text-white shadow-lg">
+                      <Maximize2 className="w-3.5 h-3.5 text-accent-light" />
+                      <span>
+                        {gallery.length > 1
+                          ? `View All ${gallery.length} Images`
+                          : 'View Full Image'}
+                      </span>
+                    </span>
+                  </div>
+                </button>
+
+                {/* Quick Previous / Next arrows on the card when multiple screenshots exist */}
+                {gallery.length > 1 && (
+                  <div className="flex items-center justify-between px-4 py-2.5 bg-[#111114] border-t border-border/80">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPreviewIndex((i) => (i - 1 + gallery.length) % gallery.length)
+                      }
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-elevated hover:bg-border border border-border text-xs font-mono text-primary transition-colors"
+                    >
+                      <ChevronLeft className="w-3.5 h-3.5" />
+                      <span>Previous</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setLightboxIndex(previewIndex)}
+                      className="text-[11px] font-mono text-accent-light hover:underline uppercase tracking-wider"
+                    >
+                      Open Gallery
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setPreviewIndex((i) => (i + 1) % gallery.length)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-elevated hover:bg-border border border-border text-xs font-mono text-primary transition-colors"
+                    >
+                      <span>Next</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         </ScrollReveal>
       )}
 
-      {/* Gallery Lightbox Modal */}
+      {/* Gallery Lightbox Modal with Stacked Card Feel + Next / Previous */}
       <AnimatePresence>
-        {lightboxUrl && (
+        {lightboxIndex !== null && gallery[lightboxIndex] && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={() => setLightboxUrl(null)}
-            className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8"
+            onClick={() => setLightboxIndex(null)}
+            className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-4 sm:p-8"
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="relative max-w-5xl w-full rounded-2xl overflow-hidden border border-border bg-[#0A0A0A] shadow-2xl"
+              className="relative max-w-5xl w-full flex flex-col gap-4"
             >
-              <button
-                type="button"
-                onClick={() => setLightboxUrl(null)}
-                className="absolute top-3 right-3 z-10 p-2 rounded-full bg-black/75 border border-border text-zinc-300 hover:text-white"
-                aria-label="Close snapshot preview"
-              >
-                <X className="w-4 h-4" />
-              </button>
-              <img
-                src={lightboxUrl}
-                alt="Project Snapshot Full View"
-                className="w-full max-h-[85vh] object-contain"
-              />
+              {/* Top Modal Header */}
+              <div className="flex items-center justify-between text-xs font-mono text-zinc-300">
+                <span>
+                  {project.title} — Snapshot {lightboxIndex + 1} of {gallery.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setLightboxIndex(null)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141418] border border-border text-zinc-200 hover:text-white transition-colors"
+                  aria-label="Close snapshot preview"
+                >
+                  <X className="w-4 h-4" />
+                  <span>Close</span>
+                </button>
+              </div>
+
+              {/* Stacked Card Frame */}
+              <div className="relative pb-2 pr-2">
+                {gallery.length > 1 && (
+                  <div
+                    className="absolute top-0 left-0 bottom-2 right-2 translate-x-2 translate-y-2 rounded-2xl bg-[#18181D]/70 border border-border/50 pointer-events-none"
+                    aria-hidden="true"
+                  />
+                )}
+                <div className="relative rounded-2xl overflow-hidden border border-border bg-[#0A0A0A] shadow-2xl">
+                  <img
+                    src={gallery[lightboxIndex]}
+                    alt={`${project.title} Snapshot ${lightboxIndex + 1}`}
+                    className="w-full max-h-[68vh] object-contain mx-auto"
+                  />
+
+                  {gallery.length > 1 && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setLightboxIndex((i) =>
+                            i === null ? 0 : (i - 1 + gallery.length) % gallery.length
+                          )
+                        }
+                        className="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/80 hover:bg-black border border-border text-white items-center justify-center transition-all"
+                        aria-label="Previous image"
+                      >
+                        <ChevronLeft className="w-5 h-5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setLightboxIndex((i) =>
+                            i === null ? 0 : (i + 1) % gallery.length
+                          )
+                        }
+                        className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/80 hover:bg-black border border-border text-white items-center justify-center transition-all"
+                        aria-label="Next image"
+                      >
+                        <ChevronRight className="w-5 h-5" />
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {/* Mobile & Desktop Prev / Next Bar + Thumbnails */}
+              {gallery.length > 1 && (
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center justify-between sm:justify-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLightboxIndex((i) =>
+                          i === null ? 0 : (i - 1 + gallery.length) % gallery.length
+                        )
+                      }
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#141418] hover:bg-[#1E1E24] border border-border text-xs font-mono text-white transition-colors"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                      <span>Previous</span>
+                    </button>
+                    <span className="text-xs font-mono text-zinc-400">
+                      {lightboxIndex + 1} / {gallery.length}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLightboxIndex((i) =>
+                          i === null ? 0 : (i + 1) % gallery.length
+                        )
+                      }
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#141418] hover:bg-[#1E1E24] border border-border text-xs font-mono text-white transition-colors"
+                    >
+                      <span>Next</span>
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                    {gallery.map((url, idx) => (
+                      <button
+                        key={`${url}-${idx}`}
+                        type="button"
+                        onClick={() => setLightboxIndex(idx)}
+                        className={`relative flex-shrink-0 w-16 h-11 rounded-lg overflow-hidden border transition-all ${
+                          idx === lightboxIndex
+                            ? 'border-white ring-2 ring-white/30'
+                            : 'border-border opacity-55 hover:opacity-90'
+                        }`}
+                        aria-label={`View snapshot ${idx + 1}`}
+                      >
+                        <img src={url} alt="" className="w-full h-full object-cover" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </motion.div>
         )}
