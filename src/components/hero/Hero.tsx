@@ -256,7 +256,7 @@ export const Hero: React.FC<HeroProps> = ({
     <section
       id="hero"
       aria-label="Hero Introduction"
-      className="relative min-h-screen w-full flex flex-col items-center justify-between pt-20 pb-6 md:pt-16 md:pb-3 px-4 sm:px-6 lg:px-8 overflow-x-clip bg-transparent"
+      className="relative min-h-[100dvh] md:min-h-[min(100dvh,900px)] md:max-h-[940px] w-full flex flex-col items-center justify-between pt-20 pb-6 md:pt-16 md:pb-3 px-4 sm:px-6 lg:px-8 overflow-x-clip bg-transparent"
     >
       <React.Fragment key={activeAnimKey}>
       {/* ========================================================================= */}
