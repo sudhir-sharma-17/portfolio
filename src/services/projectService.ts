@@ -180,6 +180,13 @@ export const projectService = {
           delete fallbackRecord.gallery_urls;
           const retry = await supabase.from('projects').upsert(fallbackRecord);
           if (retry.error) return { success: false, error: retry.error.message };
+          if (safeProject.galleryUrls && safeProject.galleryUrls.length > 0) {
+            return {
+              success: false,
+              error:
+                'Project saved, but Supabase projects table is missing the gallery_urls column. Run the SQL migration in Supabase SQL Editor so screenshots sync to mobile.',
+            };
+          }
         } else {
           return { success: false, error: error.message };
         }
