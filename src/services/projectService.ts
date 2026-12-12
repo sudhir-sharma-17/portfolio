@@ -55,7 +55,13 @@ export const projectService = {
 
         const { data, error } = await query;
 
-        if (error || !data || data.length === 0) {
+        if (error || !data) {
+          return fallback;
+        }
+
+        if (data.length === 0) {
+          const localRaw = localStorage.getItem('portfolio_local_projects');
+          if (localRaw === '[]') return [];
           return fallback;
         }
 
@@ -89,6 +95,9 @@ export const projectService = {
         });
 
         mapped.sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
+        if (includeDrafts) {
+          localStorage.setItem('portfolio_local_projects', JSON.stringify(mapped));
+        }
         return mapped;
       } catch (err) {
         return fallback;
@@ -204,14 +213,16 @@ export const projectService = {
   },
 
   deleteProject: async (id: string): Promise<{ success: boolean; error?: string }> => {
+    const current = getCachedOrFallbackProjects(true);
+    const updated = current.filter((p) => p.id !== id);
+    localStorage.setItem('portfolio_local_projects', JSON.stringify(updated));
+
     if (!supabase) {
-      const current = await projectService.getProjects(true);
-      const updated = current.filter((p) => p.id !== id);
-      localStorage.setItem('portfolio_local_projects', JSON.stringify(updated));
       return { success: true };
     }
 
     try {
+      await supabase.from('project_sections').delete().eq('project_id', id);
       const { error } = await supabase.from('projects').delete().eq('id', id);
       if (error) {
         return { success: false, error: error.message };

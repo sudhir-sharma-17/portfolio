@@ -160,7 +160,7 @@ export const ProjectsManager: React.FC<ProjectsManagerProps> = ({
     try {
       const res = await projectService.deleteProject(deletingProject.id);
       if (res.success) {
-        onRefreshProjects();
+        await onRefreshProjects();
         toast.success(`Deleted "${deletingProject.title}" and its case study.`);
       } else {
         toast.error(res.error || 'Failed to delete project.');
@@ -490,6 +490,7 @@ export const ProjectsManager: React.FC<ProjectsManagerProps> = ({
                         <span>EDIT</span>
                       </button>
                       <button
+                        type="button"
                         onClick={() => setDeletingProject(project)}
                         className="p-1.5 rounded-lg bg-red-950/40 border border-red-800/50 text-red-400 hover:text-red-200 transition-colors"
                         title="Delete project"
