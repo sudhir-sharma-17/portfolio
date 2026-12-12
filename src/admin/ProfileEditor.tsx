@@ -914,6 +914,60 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                   )}
                 </div>
               )}
+
+              {/* Web Background Animation Toggles (Website & Phone separately) */}
+              <div className="p-4 rounded-xl bg-surface-elevated border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <span className="block text-xs font-mono font-medium text-primary uppercase">
+                    Background Web Animation
+                  </span>
+                  <span className="block text-[11px] font-mono text-primary-dim mt-0.5">
+                    Turn the animated node-web background ON or OFF separately for Website (Desktop) and Phone (Mobile).
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => handleChange('showWebAnimation', profile.showWebAnimation === false ? true : false)}
+                    className={`px-3 py-1.5 rounded-lg border text-xs font-mono transition-all flex items-center gap-1.5 touch-manipulation ${
+                      profile.showWebAnimation !== false
+                        ? 'bg-emerald-950/70 text-emerald-300 border-emerald-700/70 hover:bg-emerald-900/70'
+                        : 'bg-zinc-900/75 text-zinc-400 border-zinc-700/70 hover:bg-zinc-800'
+                    }`}
+                  >
+                    <span
+                      className={`w-2 h-2 rounded-full ${
+                        profile.showWebAnimation !== false ? 'bg-emerald-400' : 'bg-zinc-500'
+                      }`}
+                    />
+                    <span className="uppercase">
+                      Website: {profile.showWebAnimation !== false ? 'ON' : 'OFF'}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleChange('showWebAnimationMobile', profile.showWebAnimationMobile === false ? true : false)
+                    }
+                    className={`px-3 py-1.5 rounded-lg border text-xs font-mono transition-all flex items-center gap-1.5 touch-manipulation ${
+                      profile.showWebAnimationMobile !== false
+                        ? 'bg-emerald-950/70 text-emerald-300 border-emerald-700/70 hover:bg-emerald-900/70'
+                        : 'bg-zinc-900/75 text-zinc-400 border-zinc-700/70 hover:bg-zinc-800'
+                    }`}
+                  >
+                    <span
+                      className={`w-2 h-2 rounded-full ${
+                        profile.showWebAnimationMobile !== false ? 'bg-emerald-400' : 'bg-zinc-500'
+                      }`}
+                    />
+                    <span className="uppercase">
+                      Phone: {profile.showWebAnimationMobile !== false ? 'ON' : 'OFF'}
+                    </span>
+                  </button>
+                </div>
+              </div>
             </div>
 
             {/* Resume Document */}

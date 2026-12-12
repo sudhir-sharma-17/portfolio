@@ -205,6 +205,7 @@ export const Hero: React.FC<HeroProps> = ({
       heroLinesColor: '',
       heroLineColors: undefined,
       showWebAnimation: true,
+      showWebAnimationMobile: true,
     });
   };
 
@@ -1144,7 +1145,7 @@ export const Hero: React.FC<HeroProps> = ({
                 <span className="uppercase">Lines Color</span>
               </button>
 
-              {/* Web Animation Toggle Pill */}
+              {/* Web Animation Toggle Pills (Website & Phone separately) */}
               <button
                 type="button"
                 onClick={() =>
@@ -1166,7 +1167,32 @@ export const Hero: React.FC<HeroProps> = ({
                   }`}
                 />
                 <span className="uppercase">
-                  Web BG: {profile.showWebAnimation !== false ? 'ON' : 'OFF'}
+                  Web (Site): {profile.showWebAnimation !== false ? 'ON' : 'OFF'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  onUpdateProfile &&
+                  onUpdateProfile({
+                    ...profile,
+                    showWebAnimationMobile: profile.showWebAnimationMobile === false ? true : false,
+                  })
+                }
+                className={`px-3 py-1.5 rounded-lg border text-[11px] font-mono transition-all flex items-center gap-1.5 ${
+                  profile.showWebAnimationMobile !== false
+                    ? 'bg-emerald-950/70 text-emerald-300 border-emerald-700/70 hover:bg-emerald-900/70'
+                    : 'bg-zinc-900/75 text-zinc-400 border-zinc-700/70 hover:bg-zinc-800'
+                }`}
+              >
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    profile.showWebAnimationMobile !== false ? 'bg-emerald-400' : 'bg-zinc-500'
+                  }`}
+                />
+                <span className="uppercase">
+                  Web (Phone): {profile.showWebAnimationMobile !== false ? 'ON' : 'OFF'}
                 </span>
               </button>
             </div>

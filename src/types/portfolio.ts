@@ -37,6 +37,7 @@ export interface Profile {
     bottomBridge?: string;
   };
   showWebAnimation?: boolean;
+  showWebAnimationMobile?: boolean;
   resumeUrl?: string;
   github?: string;
   linkedin?: string;
