@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback, Suspense } from 'react';
+import React, { useState, useEffect, useCallback, useRef, Suspense } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { portfolioService } from './services/portfolioService';
 import { profileService } from './services/profileService';
 import { customSectionService, getInitialCustomSections } from './services/customSectionService';
@@ -161,6 +162,9 @@ export const App: React.FC = () => {
   const [isEditingHeroLayout, setIsEditingHeroLayout] = useState(false);
   const [currentRoute, setCurrentRoute] = useState<'home' | 'project' | 'admin'>(getInitialRoute);
   const [selectedProjectSlug, setSelectedProjectSlug] = useState<string | null>(getInitialProjectSlug);
+  const [navTransitioning, setNavTransitioning] = useState(false);
+  const navTimerRef = useRef<number | null>(null);
+  const shouldReduceMotion = useReducedMotion();
   const [isMobileViewport, setIsMobileViewport] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
   );
@@ -289,40 +293,61 @@ export const App: React.FC = () => {
   }, [currentRoute, selectedProjectSlug, projects]);
 
   const handleNavigate = (route: string, sectionId?: string) => {
+    if (navTimerRef.current !== null) {
+      window.clearTimeout(navTimerRef.current);
+      navTimerRef.current = null;
+    }
+
     if (route === 'home') {
       const isSwitchingRoute = currentRoute !== 'home' || selectedProjectSlug !== null;
-      setCurrentRoute('home');
-      setSelectedProjectSlug(null);
 
-      if (!sectionId || sectionId === 'hero') {
-        setHeroKey((k) => k + 1);
-      }
+      const performNavigation = () => {
+        setCurrentRoute('home');
+        setSelectedProjectSlug(null);
 
-      const hash = sectionId && sectionId !== 'hero' ? `#${sectionId}` : '#/';
-      window.history.pushState(null, '', hash);
+        if (!sectionId || sectionId === 'hero') {
+          setHeroKey((k) => k + 1);
+        }
 
-      const jumpToTarget = () => {
-        if (sectionId && sectionId !== 'hero') {
-          const el = document.getElementById(sectionId);
-          if (el) {
-            const headerOffset = sectionId === 'contact' ? 80 : 10;
-            const offsetPosition = el.getBoundingClientRect().top + window.pageYOffset - headerOffset;
-            window.scrollTo({
-              top: Math.max(0, offsetPosition),
-              behavior: 'instant' as ScrollBehavior,
-            });
+        const hash = sectionId && sectionId !== 'hero' ? `#${sectionId}` : '#/';
+        window.history.pushState(null, '', hash);
+
+        const jumpToTarget = () => {
+          if (sectionId && sectionId !== 'hero') {
+            const el = document.getElementById(sectionId);
+            if (el) {
+              const headerOffset = sectionId === 'contact' ? 80 : 10;
+              const offsetPosition = el.getBoundingClientRect().top + window.pageYOffset - headerOffset;
+              window.scrollTo({
+                top: Math.max(0, offsetPosition),
+                behavior: 'instant' as ScrollBehavior,
+              });
+            }
+          } else {
+            window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
           }
+        };
+
+        if (isSwitchingRoute) {
+          setTimeout(jumpToTarget, 40);
         } else {
-          window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+          jumpToTarget();
         }
       };
 
-      if (isSwitchingRoute) {
-        setTimeout(jumpToTarget, 60);
-      } else {
-        jumpToTarget();
+      if (shouldReduceMotion) {
+        performNavigation();
+        return;
       }
+
+      setNavTransitioning(true);
+      navTimerRef.current = window.setTimeout(() => {
+        performNavigation();
+        requestAnimationFrame(() => setNavTransitioning(false));
+        navTimerRef.current = null;
+      }, 150);
     } else if (route === 'admin') {
+      setNavTransitioning(false);
       setCurrentRoute('admin');
       window.history.pushState(null, '', '#/admin');
       window.scrollTo({ top: 0, behavior: 'auto' });
@@ -418,7 +443,20 @@ export const App: React.FC = () => {
           onNavigate={handleNavigate}
         />
 
-        <div className="flex-1 relative z-10">
+        <motion.div
+          animate={
+            shouldReduceMotion
+              ? { opacity: 1, y: 0 }
+              : navTransitioning
+                ? { opacity: 0, y: -8 }
+                : { opacity: 1, y: 0 }
+          }
+          transition={{
+            duration: navTransitioning ? 0.14 : 0.28,
+            ease: [0.16, 1, 0.3, 1],
+          }}
+          className="flex-1 relative z-10"
+        >
           {currentRoute === 'home' ? (
             <Home
               profile={profile}
@@ -474,7 +512,7 @@ export const App: React.FC = () => {
               </div>
             </div>
           )}
-        </div>
+        </motion.div>
 
         <Footer
           profile={profile}
