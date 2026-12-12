@@ -35,13 +35,14 @@ export const profileService = {
 
         const cachedRaw = localStorage.getItem('portfolio_local_profile');
         const cachedProfile = cachedRaw ? JSON.parse(cachedRaw) : null;
+        const s = data.settings && typeof data.settings === 'object' ? data.settings : {};
 
         const profile: Profile = {
           id: data.id,
           name: data.name || profileData.name,
           headline: data.headline || profileData.headline,
-          heroHeadlines: cachedProfile?.heroHeadlines,
-          navSubtitle: data.nav_subtitle || cachedProfile?.navSubtitle || profileData.navSubtitle || 'AI DEV',
+          heroHeadlines: s.heroHeadlines ?? cachedProfile?.heroHeadlines,
+          navSubtitle: data.nav_subtitle || s.navSubtitle || cachedProfile?.navSubtitle || profileData.navSubtitle || 'AI DEV',
           supportingText: data.supporting_text || profileData.supportingText || '',
           bio: data.bio || profileData.bio,
           location: data.location || profileData.location,
@@ -49,32 +50,33 @@ export const profileService = {
           phone: data.phone || cachedProfile?.phone || profileData.phone || '',
           whatsapp: data.whatsapp || cachedProfile?.whatsapp || profileData.whatsapp || '',
           profileImageUrl: data.profile_image_url || '',
-          heroImageUrl: data.hero_image_url || cachedProfile?.heroImageUrl || '',
-          heroImageSize: cachedProfile?.heroImageSize ?? 280,
-          heroImageWidth: cachedProfile?.heroImageWidth ?? 0,
-          heroImageOffsetX: cachedProfile?.heroImageOffsetX ?? 0,
-          heroImageOffsetY: cachedProfile?.heroImageOffsetY ?? 0,
-          heroImageFade: cachedProfile?.heroImageFade ?? 62,
-          heroContentOffsetX: cachedProfile?.heroContentOffsetX ?? 0,
-          heroContentOffsetY: cachedProfile?.heroContentOffsetY ?? 0,
-          heroContentScale: cachedProfile?.heroContentScale ?? 100,
-          heroLinesColor: cachedProfile?.heroLinesColor || '',
-          heroLineColors: cachedProfile?.heroLineColors,
-          showWebAnimation: cachedProfile?.showWebAnimation ?? true,
+          heroImageUrl: data.hero_image_url || s.heroImageUrl || cachedProfile?.heroImageUrl || '',
+          heroImageSize: s.heroImageSize ?? cachedProfile?.heroImageSize ?? 280,
+          heroImageWidth: s.heroImageWidth ?? cachedProfile?.heroImageWidth ?? 0,
+          heroImageOffsetX: s.heroImageOffsetX ?? cachedProfile?.heroImageOffsetX ?? 0,
+          heroImageOffsetY: s.heroImageOffsetY ?? cachedProfile?.heroImageOffsetY ?? 0,
+          heroImageFade: s.heroImageFade ?? cachedProfile?.heroImageFade ?? 62,
+          heroContentOffsetX: s.heroContentOffsetX ?? cachedProfile?.heroContentOffsetX ?? 0,
+          heroContentOffsetY: s.heroContentOffsetY ?? cachedProfile?.heroContentOffsetY ?? 0,
+          heroContentScale: s.heroContentScale ?? cachedProfile?.heroContentScale ?? 100,
+          heroLinesColor: s.heroLinesColor ?? cachedProfile?.heroLinesColor ?? '',
+          heroLineColors: s.heroLineColors ?? cachedProfile?.heroLineColors,
+          showWebAnimation: s.showWebAnimation ?? cachedProfile?.showWebAnimation ?? true,
           resumeUrl: data.resume_url || '',
           github: data.github_url || profileData.github || '',
           linkedin: data.linkedin_url || profileData.linkedin || '',
           status: data.status || profileData.status || '',
-          isAvailable: cachedProfile?.isAvailable ?? true,
+          isAvailable: s.isAvailable ?? cachedProfile?.isAvailable ?? true,
           availabilityNote:
+            s.availabilityNote ??
             cachedProfile?.availabilityNote ??
             "I'm currently available for freelance work and full-time positions. If you need help with a project, feel free to reach out!",
-          availabilityBadge: cachedProfile?.availabilityBadge,
-          aboutEyebrow: cachedProfile?.aboutEyebrow,
-          aboutHeading: cachedProfile?.aboutHeading,
-          aboutDescription: cachedProfile?.aboutDescription,
-          aboutOpenFor: cachedProfile?.aboutOpenFor,
-          aboutHighlights: cachedProfile?.aboutHighlights,
+          availabilityBadge: s.availabilityBadge ?? cachedProfile?.availabilityBadge,
+          aboutEyebrow: s.aboutEyebrow ?? cachedProfile?.aboutEyebrow,
+          aboutHeading: s.aboutHeading ?? cachedProfile?.aboutHeading,
+          aboutDescription: s.aboutDescription ?? cachedProfile?.aboutDescription,
+          aboutOpenFor: s.aboutOpenFor ?? cachedProfile?.aboutOpenFor,
+          aboutHighlights: s.aboutHighlights ?? cachedProfile?.aboutHighlights,
         };
 
         // Update local cache
@@ -108,10 +110,35 @@ export const profileService = {
         phone: profile.phone ?? null,
         whatsapp: profile.whatsapp ?? null,
         profile_image_url: profile.profileImageUrl ?? null,
+        hero_image_url: profile.heroImageUrl ?? null,
         resume_url: profile.resumeUrl ?? null,
         github_url: profile.github ?? null,
         linkedin_url: profile.linkedin ?? null,
         status: profile.status ?? null,
+        settings: {
+          heroHeadlines: profile.heroHeadlines ?? null,
+          navSubtitle: profile.navSubtitle ?? null,
+          heroImageUrl: profile.heroImageUrl ?? null,
+          heroImageSize: profile.heroImageSize ?? 280,
+          heroImageWidth: profile.heroImageWidth ?? 0,
+          heroImageOffsetX: profile.heroImageOffsetX ?? 0,
+          heroImageOffsetY: profile.heroImageOffsetY ?? 0,
+          heroImageFade: profile.heroImageFade ?? 62,
+          heroContentOffsetX: profile.heroContentOffsetX ?? 0,
+          heroContentOffsetY: profile.heroContentOffsetY ?? 0,
+          heroContentScale: profile.heroContentScale ?? 100,
+          heroLinesColor: profile.heroLinesColor ?? '',
+          heroLineColors: profile.heroLineColors ?? null,
+          showWebAnimation: profile.showWebAnimation ?? true,
+          isAvailable: profile.isAvailable ?? true,
+          availabilityNote: profile.availabilityNote ?? null,
+          availabilityBadge: profile.availabilityBadge ?? null,
+          aboutEyebrow: profile.aboutEyebrow ?? null,
+          aboutHeading: profile.aboutHeading ?? null,
+          aboutDescription: profile.aboutDescription ?? null,
+          aboutOpenFor: profile.aboutOpenFor ?? null,
+          aboutHighlights: profile.aboutHighlights ?? null,
+        },
         updated_at: new Date().toISOString(),
       };
 
@@ -126,6 +153,8 @@ export const profileService = {
           delete fallbackRecord.phone;
           delete fallbackRecord.whatsapp;
           delete fallbackRecord.nav_subtitle;
+          delete fallbackRecord.hero_image_url;
+          delete fallbackRecord.settings;
           const retryRes = await supabase
             .from('profiles')
             .upsert({ id: profile.id || 'primary-profile', ...fallbackRecord });
