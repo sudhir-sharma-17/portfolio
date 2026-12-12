@@ -161,7 +161,14 @@ export const App: React.FC = () => {
   );
   const [isEditingHeroLayout, setIsEditingHeroLayout] = useState(false);
   const [currentRoute, setCurrentRoute] = useState<'home' | 'project' | 'admin'>(getInitialRoute);
+  const [hasVisitedAdmin, setHasVisitedAdmin] = useState(() => getInitialRoute() === 'admin');
   const [selectedProjectSlug, setSelectedProjectSlug] = useState<string | null>(getInitialProjectSlug);
+
+  useEffect(() => {
+    if (currentRoute === 'admin') {
+      setHasVisitedAdmin(true);
+    }
+  }, [currentRoute]);
   const [navTransitioning, setNavTransitioning] = useState(false);
   const navTimerRef = useRef<number | null>(null);
   const shouldReduceMotion = useReducedMotion();
@@ -390,42 +397,43 @@ export const App: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Dedicated Admin Portal View (Lazy Loaded)
-  if (currentRoute === 'admin') {
-    return (
-      <ErrorBoundary fallbackTitle="Admin Portal Error" fallbackMessage="An error occurred inside the Admin Portal.">
-        <Suspense
-          fallback={
-            <div className="min-h-screen bg-background flex items-center justify-center">
-              <div className="flex flex-col items-center gap-3">
-                <div className="w-8 h-8 rounded-full border-2 border-accent border-t-transparent animate-spin" />
-                <span className="text-xs font-mono text-primary-dim uppercase tracking-widest">
-                  Loading Admin Dashboard...
-                </span>
-              </div>
-            </div>
-          }
-        >
-          <AdminApp
-            onViewSite={handleBackToHome}
-            onOpenHeroLayoutEditor={() => {
-              loadData();
-              setCurrentRoute('home');
-              setIsEditingHeroLayout(true);
-              window.history.pushState(null, '', '#/');
-              window.scrollTo({ top: 0, behavior: 'auto' });
-            }}
-          />
-        </Suspense>
-      </ErrorBoundary>
-    );
-  }
-
   const selectedProject = projects.find((p) => p.slug === selectedProjectSlug) || projects[0];
 
   return (
-    <ErrorBoundary fallbackTitle="Portfolio Layout Error" fallbackMessage="An error occurred rendering this section.">
-      <div className="min-h-screen bg-background text-primary flex flex-col justify-between selection:bg-accent/30 selection:text-white relative overflow-x-clip">
+    <>
+      {hasVisitedAdmin && (
+        <div className={currentRoute === 'admin' ? 'block' : 'hidden'}>
+          <ErrorBoundary fallbackTitle="Admin Portal Error" fallbackMessage="An error occurred inside the Admin Portal.">
+            <Suspense
+              fallback={
+                <div className="min-h-screen bg-background flex items-center justify-center">
+                  <div className="flex flex-col items-center gap-3">
+                    <div className="w-8 h-8 rounded-full border-2 border-accent border-t-transparent animate-spin" />
+                    <span className="text-xs font-mono text-primary-dim uppercase tracking-widest">
+                      Loading Admin Dashboard...
+                    </span>
+                  </div>
+                </div>
+              }
+            >
+              <AdminApp
+                onViewSite={handleBackToHome}
+                onOpenHeroLayoutEditor={() => {
+                  loadData();
+                  setCurrentRoute('home');
+                  setIsEditingHeroLayout(true);
+                  window.history.pushState(null, '', '#/');
+                  window.scrollTo({ top: 0, behavior: 'auto' });
+                }}
+              />
+            </Suspense>
+          </ErrorBoundary>
+        </div>
+      )}
+
+      {currentRoute !== 'admin' && (
+        <ErrorBoundary fallbackTitle="Portfolio Layout Error" fallbackMessage="An error occurred rendering this section.">
+          <div className="min-h-screen bg-background text-primary flex flex-col justify-between selection:bg-accent/30 selection:text-white relative overflow-x-clip">
         {/* Multi-Layered Technical Background Atmosphere */}
         <AmbientBackground
           showWebAnimation={
@@ -522,5 +530,7 @@ export const App: React.FC = () => {
         />
       </div>
     </ErrorBoundary>
+      )}
+    </>
   );
 };
