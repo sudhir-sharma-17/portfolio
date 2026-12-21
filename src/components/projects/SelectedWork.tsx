@@ -29,6 +29,10 @@ export const SelectedWork: React.FC<SelectedWorkProps> = ({ projects, onSelectPr
     return sortedProjects.filter((p) => p.category === selectedCategory);
   }, [sortedProjects, selectedCategory]);
 
+  if (!projects || projects.length === 0) {
+    return null;
+  }
+
   return (
     <section id="work" className="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative">
       {/* Subtle Restrained Ambient Transition Light */}

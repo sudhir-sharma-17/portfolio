@@ -1,21 +1,23 @@
 import { Experience } from '../types/portfolio';
-import { experienceData } from '../data/experience';
 import { supabase } from './supabase';
 import { withTimeout } from './serviceUtils';
 
-const getCachedOrFallbackExperience = (): Experience[] => {
-  const local = localStorage.getItem('portfolio_local_experience');
+const STORAGE_KEY = 'portfolio_local_experience';
+
+const getCachedExperience = (): Experience[] => {
+  const local = localStorage.getItem(STORAGE_KEY);
   if (local) {
     try {
-      return JSON.parse(local);
+      const parsed = JSON.parse(local);
+      if (Array.isArray(parsed)) return parsed;
     } catch {}
   }
-  return experienceData;
+  return [];
 };
 
 export const experienceService = {
   getExperience: async (): Promise<Experience[]> => {
-    const fallback = getCachedOrFallbackExperience();
+    const fallback = getCachedExperience();
     const client = supabase;
     if (!client) {
       return fallback;
@@ -28,11 +30,11 @@ export const experienceService = {
           .select('*')
           .order('display_order', { ascending: true });
 
-        if (error || !data || data.length === 0) {
+        if (error || !data) {
           return fallback;
         }
 
-        return data.map((item: any) => ({
+        const mapped: Experience[] = data.map((item: any) => ({
           id: item.id,
           organization: item.organization,
           role: item.role,
@@ -44,7 +46,10 @@ export const experienceService = {
           technologies: Array.isArray(item.technologies) ? item.technologies : [],
           displayOrder: item.display_order ?? 0,
         }));
-      } catch (err) {
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(mapped));
+        return mapped;
+      } catch {
         return fallback;
       }
     };
@@ -91,10 +96,11 @@ export const experienceService = {
   },
 
   deleteExperience: async (id: string): Promise<{ success: boolean; error?: string }> => {
+    const current = getCachedExperience();
+    const updated = current.filter((e) => e.id !== id);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+
     if (!supabase) {
-      const current = await experienceService.getExperience();
-      const updated = current.filter((e) => e.id !== id);
-      localStorage.setItem('portfolio_local_experience', JSON.stringify(updated));
       return { success: true };
     }
 

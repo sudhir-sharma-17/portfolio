@@ -1,16 +1,18 @@
 import { SkillCategory, SkillItem } from '../types/portfolio';
-import { skillsData } from '../data/skills';
 import { supabase } from './supabase';
 import { withTimeout } from './serviceUtils';
 
+const STORAGE_KEY = 'portfolio_local_skills';
+
 const getCachedOrFallbackSkills = (): SkillCategory[] => {
-  const local = localStorage.getItem('portfolio_local_skills');
+  const local = localStorage.getItem(STORAGE_KEY);
   if (local) {
     try {
-      return JSON.parse(local);
+      const parsed = JSON.parse(local);
+      if (Array.isArray(parsed)) return parsed;
     } catch {}
   }
-  return skillsData;
+  return [];
 };
 
 export const skillService = {
@@ -28,7 +30,7 @@ export const skillService = {
           .select('*')
           .order('display_order', { ascending: true });
 
-        if (error || !data || data.length === 0) {
+        if (error || !data) {
           return fallback;
         }
 
@@ -57,8 +59,9 @@ export const skillService = {
           });
         });
 
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(result));
         return result;
-      } catch (err) {
+      } catch {
         return fallback;
       }
     };

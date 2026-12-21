@@ -1,8 +1,8 @@
 import { Project, ProjectSection, ProjectStatus } from '../types/portfolio';
-import { projectsData } from '../data/projects';
 import { supabase } from './supabase';
 import { withTimeout } from './serviceUtils';
 
+const STORAGE_KEY = 'portfolio_local_projects';
 const PROJECT_CATEGORIES_KEY = 'portfolio_project_categories';
 const DEFAULT_PROJECT_CATEGORIES = [
   'AI / NLP / Legal Tech',
@@ -14,15 +14,13 @@ const DEFAULT_PROJECT_CATEGORIES = [
 ];
 
 const getCachedOrFallbackProjects = (includeDrafts: boolean): Project[] => {
-  const local = localStorage.getItem('portfolio_local_projects');
-  let dataset: Project[] = projectsData.map((p) => ({
-    ...p,
-    status: p.status || 'published',
-  }));
+  const local = localStorage.getItem(STORAGE_KEY);
+  let dataset: Project[] = [];
 
   if (local) {
     try {
-      dataset = JSON.parse(local);
+      const parsed = JSON.parse(local);
+      if (Array.isArray(parsed)) dataset = parsed;
     } catch {}
   }
 
@@ -60,9 +58,10 @@ export const projectService = {
         }
 
         if (data.length === 0) {
-          const localRaw = localStorage.getItem('portfolio_local_projects');
-          if (localRaw === '[]') return [];
-          return fallback;
+          if (includeDrafts) {
+            localStorage.setItem(STORAGE_KEY, '[]');
+          }
+          return [];
         }
 
         const mapped: Project[] = data.map((item: any): Project => {

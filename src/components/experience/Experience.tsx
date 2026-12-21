@@ -22,6 +22,10 @@ export const Experience: React.FC<ExperienceProps> = ({ experienceList }) => {
     restDelta: 0.001,
   });
 
+  if (!experienceList || experienceList.length === 0) {
+    return null;
+  }
+
   return (
     <section
       id="experience"

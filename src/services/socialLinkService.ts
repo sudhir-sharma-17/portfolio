@@ -1,16 +1,18 @@
 import { SocialLink } from '../types/portfolio';
-import { socialLinksData } from '../data/socialLinks';
 import { supabase } from './supabase';
 import { withTimeout } from './serviceUtils';
 
+const STORAGE_KEY = 'portfolio_local_social_links';
+
 const getCachedOrFallbackSocialLinks = (): SocialLink[] => {
-  const local = localStorage.getItem('portfolio_local_social_links');
+  const local = localStorage.getItem(STORAGE_KEY);
   if (local) {
     try {
-      return JSON.parse(local);
+      const parsed = JSON.parse(local);
+      if (Array.isArray(parsed)) return parsed;
     } catch {}
   }
-  return socialLinksData;
+  return [];
 };
 
 export const socialLinkService = {
@@ -28,11 +30,11 @@ export const socialLinkService = {
           .select('*')
           .order('display_order', { ascending: true });
 
-        if (error || !data || data.length === 0) {
+        if (error || !data) {
           return fallback;
         }
 
-        return data.map((item: any) => ({
+        const mapped: SocialLink[] = data.map((item: any) => ({
           id: item.id,
           name: item.platform,
           label: item.label,
@@ -41,7 +43,10 @@ export const socialLinkService = {
           icon: item.icon,
           displayOrder: item.display_order ?? 0,
         }));
-      } catch (err) {
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(mapped));
+        return mapped;
+      } catch {
         return fallback;
       }
     };

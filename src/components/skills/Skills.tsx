@@ -229,36 +229,47 @@ export const CertificationCard: React.FC<{
 export const Skills: React.FC<SkillsProps> = ({ categories, certifications = [] }) => {
   const [lightboxCert, setLightboxCert] = useState<Certification | null>(null);
 
+  const hasSkills = categories && categories.length > 0;
+  const hasCerts = certifications && certifications.length > 0;
+
+  if (!hasSkills && !hasCerts) {
+    return null;
+  }
+
   return (
     <section id="skills" className="py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative">
-      {/* Section Header */}
-      <ScrollReveal className="mb-14 text-left">
-        <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold tracking-[0.18em] text-accent-light uppercase mb-2.5">
-          <Layers className="w-3.5 h-3.5" />
-          <span>03 / TECH STACK</span>
-        </div>
-        <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tightest uppercase text-gradient-mono">
-          TECH STACK
-        </h2>
-        <p className="mt-3 text-sm sm:text-base text-primary-muted max-w-xl font-normal leading-relaxed">
-          Core technologies, AI/ML frameworks, full-stack tools, and embedded hardware platforms I build with.
-        </p>
-      </ScrollReveal>
-
       {/* 1. Technical Skills Groups */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-        {categories.map((category, index) => (
-          <SkillGroup
-            key={category.id}
-            category={category}
-            index={index}
-          />
-        ))}
-      </div>
+      {hasSkills && (
+        <>
+          {/* Section Header */}
+          <ScrollReveal className="mb-14 text-left">
+            <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold tracking-[0.18em] text-accent-light uppercase mb-2.5">
+              <Layers className="w-3.5 h-3.5" />
+              <span>03 / TECH STACK</span>
+            </div>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tightest uppercase text-gradient-mono">
+              TECH STACK
+            </h2>
+            <p className="mt-3 text-sm sm:text-base text-primary-muted max-w-xl font-normal leading-relaxed">
+              Core technologies, AI/ML frameworks, full-stack tools, and embedded hardware platforms I build with.
+            </p>
+          </ScrollReveal>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+            {categories.map((category, index) => (
+              <SkillGroup
+                key={category.id}
+                category={category}
+                index={index}
+              />
+            ))}
+          </div>
+        </>
+      )}
 
       {/* 2. Subsection: Certifications & Credentials */}
-      {certifications.length > 0 && (
-        <div className="mt-20 pt-16 border-t border-border">
+      {hasCerts && (
+        <div className={hasSkills ? 'mt-20 pt-16 border-t border-border' : ''}>
           {/* Subsection Header */}
           <ScrollReveal className="mb-10 text-left">
             <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold tracking-[0.18em] text-emerald-400 uppercase mb-2.5">

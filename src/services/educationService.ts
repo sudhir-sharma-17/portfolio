@@ -1,16 +1,18 @@
 import { Education } from '../types/portfolio';
-import { educationData } from '../data/education';
 import { supabase } from './supabase';
 import { withTimeout } from './serviceUtils';
 
+const STORAGE_KEY = 'portfolio_local_education';
+
 const getCachedOrFallbackEducation = (): Education[] => {
-  const local = localStorage.getItem('portfolio_local_education');
+  const local = localStorage.getItem(STORAGE_KEY);
   if (local) {
     try {
-      return JSON.parse(local);
+      const parsed = JSON.parse(local);
+      if (Array.isArray(parsed)) return parsed;
     } catch {}
   }
-  return educationData;
+  return [];
 };
 
 export const educationService = {
@@ -28,11 +30,11 @@ export const educationService = {
           .select('*')
           .order('display_order', { ascending: true });
 
-        if (error || !data || data.length === 0) {
+        if (error || !data) {
           return fallback;
         }
 
-        return data.map((item: any) => {
+        const mapped: Education[] = data.map((item: any) => {
           const cachedItem = fallback.find((f) => f.id === item.id);
           return {
             id: item.id,
@@ -47,7 +49,10 @@ export const educationService = {
             displayOrder: item.display_order ?? 0,
           };
         });
-      } catch (err) {
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(mapped));
+        return mapped;
+      } catch {
         return fallback;
       }
     };

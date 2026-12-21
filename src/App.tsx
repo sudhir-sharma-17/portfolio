@@ -13,12 +13,6 @@ import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { AmbientBackground } from './components/common/AmbientBackground';
 import { ScrollProgress } from './components/common/ScrollProgress';
 import { profileData } from './data/profile';
-import { projectsData } from './data/projects';
-import { skillsData } from './data/skills';
-import { certificationsData } from './data/certifications';
-import { experienceData } from './data/experience';
-import { educationData } from './data/education';
-import { socialLinksData } from './data/socialLinks';
 import { defaultHeroModules } from './data/heroModules';
 
 // Code-split Admin CMS so visitors only download the lightweight portfolio bundle
@@ -39,65 +33,72 @@ const getInitialProfile = (): Profile => {
 
 const getInitialProjects = (): Project[] => {
   const cached = localStorage.getItem('portfolio_local_projects');
-  let list = projectsData.map((p) => ({ ...p, status: p.status || 'published' }));
   if (cached) {
     try {
-      list = JSON.parse(cached);
+      const list: Project[] = JSON.parse(cached);
+      if (Array.isArray(list)) {
+        return list
+          .filter((p) => p.status !== 'draft')
+          .sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
+      }
     } catch {}
   }
-  return list
-    .filter((p) => p.status !== 'draft')
-    .sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
+  return [];
 };
 
 const getInitialSkills = (): SkillCategory[] => {
   const cached = localStorage.getItem('portfolio_local_skills');
   if (cached) {
     try {
-      return JSON.parse(cached);
+      const parsed = JSON.parse(cached);
+      if (Array.isArray(parsed)) return parsed;
     } catch {}
   }
-  return skillsData;
+  return [];
 };
 
 const getInitialCertifications = (): Certification[] => {
   const cached = localStorage.getItem('portfolio_local_certifications');
   if (cached) {
     try {
-      return JSON.parse(cached);
+      const parsed = JSON.parse(cached);
+      if (Array.isArray(parsed)) return parsed;
     } catch {}
   }
-  return certificationsData;
+  return [];
 };
 
 const getInitialExperience = (): Experience[] => {
   const cached = localStorage.getItem('portfolio_local_experience');
   if (cached) {
     try {
-      return JSON.parse(cached);
+      const parsed = JSON.parse(cached);
+      if (Array.isArray(parsed)) return parsed;
     } catch {}
   }
-  return experienceData;
+  return [];
 };
 
 const getInitialEducation = (): Education[] => {
   const cached = localStorage.getItem('portfolio_local_education');
   if (cached) {
     try {
-      return JSON.parse(cached);
+      const parsed = JSON.parse(cached);
+      if (Array.isArray(parsed)) return parsed;
     } catch {}
   }
-  return educationData;
+  return [];
 };
 
 const getInitialSocialLinks = (): SocialLink[] => {
   const cached = localStorage.getItem('portfolio_local_social_links');
   if (cached) {
     try {
-      return JSON.parse(cached);
+      const parsed = JSON.parse(cached);
+      if (Array.isArray(parsed)) return parsed;
     } catch {}
   }
-  return socialLinksData;
+  return [];
 };
 
 const getInitialHeroModules = (): HeroModule[] => {
@@ -199,12 +200,12 @@ export const App: React.FC = () => {
       ]);
 
       if (prof) setProfile(prof);
-      if (projs && projs.length > 0) setProjects(projs);
-      if (skls && skls.length > 0) setSkills(skls);
-      if (certs && certs.length > 0) setCertifications(certs);
-      if (exp && exp.length > 0) setExperience(exp);
-      if (edu && edu.length > 0) setEducation(edu);
-      if (soc && soc.length > 0) setSocialLinks(soc);
+      setProjects(projs || []);
+      setSkills(skls || []);
+      setCertifications(certs || []);
+      setExperience(exp || []);
+      setEducation(edu || []);
+      setSocialLinks(soc || []);
       if (hMods && hMods.length > 0) setHeroModules(hMods);
       if (custSecs) setCustomSections(custSecs);
     } catch (err: any) {
@@ -447,7 +448,13 @@ export const App: React.FC = () => {
         <Navbar
           profile={profile}
           currentRoute={currentRoute}
-          sectionOrder={sectionOrder}
+          sectionOrder={sectionOrder.filter((key) => {
+            if (key === 'work') return projects.length > 0;
+            if (key === 'skills') return skills.length > 0 || certifications.length > 0;
+            if (key === 'experience') return experience.length > 0;
+            if (key === 'education') return education.length > 0;
+            return true;
+          })}
           onNavigate={handleNavigate}
         />
 

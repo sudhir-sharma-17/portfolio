@@ -1,21 +1,23 @@
 import { Certification } from '../types/portfolio';
-import { certificationsData } from '../data/certifications';
 import { supabase } from './supabase';
 import { withTimeout } from './serviceUtils';
 
-const getCachedOrFallbackCertifications = (): Certification[] => {
-  const local = localStorage.getItem('portfolio_local_certifications');
+const STORAGE_KEY = 'portfolio_local_certifications';
+
+const getCachedCertifications = (): Certification[] => {
+  const local = localStorage.getItem(STORAGE_KEY);
   if (local) {
     try {
-      return JSON.parse(local);
+      const parsed = JSON.parse(local);
+      if (Array.isArray(parsed)) return parsed;
     } catch {}
   }
-  return certificationsData;
+  return [];
 };
 
 export const certificationService = {
   getCertifications: async (): Promise<Certification[]> => {
-    const fallback = getCachedOrFallbackCertifications();
+    const fallback = getCachedCertifications();
     const client = supabase;
     if (!client) {
       return fallback;
@@ -28,11 +30,11 @@ export const certificationService = {
           .select('*')
           .order('display_order', { ascending: true });
 
-        if (error || !data || data.length === 0) {
+        if (error || !data) {
           return fallback;
         }
 
-        return data.map((item: any) => ({
+        const mapped: Certification[] = data.map((item: any) => ({
           id: item.id,
           name: item.name,
           issuer: item.issuer,
@@ -46,7 +48,10 @@ export const certificationService = {
           displayOrder: item.display_order ?? 0,
           featured: item.featured ?? false,
         }));
-      } catch (err) {
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(mapped));
+        return mapped;
+      } catch {
         return fallback;
       }
     };
@@ -95,10 +100,11 @@ export const certificationService = {
   },
 
   deleteCertification: async (id: string): Promise<{ success: boolean; error?: string }> => {
+    const current = getCachedCertifications();
+    const updated = current.filter((c) => c.id !== id);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+
     if (!supabase) {
-      const current = await certificationService.getCertifications();
-      const updated = current.filter((c) => c.id !== id);
-      localStorage.setItem('portfolio_local_certifications', JSON.stringify(updated));
       return { success: true };
     }
 
