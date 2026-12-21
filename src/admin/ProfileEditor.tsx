@@ -13,10 +13,14 @@ import {
   MessageCircle,
   Plus,
   Trash2,
+  Lock,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { Profile, AboutHighlight } from '../types/portfolio';
 import { profileService } from '../services/profileService';
 import { storageService } from '../services/storageService';
+import { authService, isSupabaseConfigured } from '../services/supabase';
 import { validateProfileForm } from '../services/validation';
 import { useToast } from '../components/common/Toast';
 import { ConfirmModal } from '../components/common/ConfirmModal';
@@ -44,6 +48,53 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
   const [newHeadlineSentence, setNewHeadlineSentence] = useState('');
   const [uploadingResume, setUploadingResume] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<{ [field: string]: string }>({});
+
+  // CMS Password change state
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [updatingPassword, setUpdatingPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+
+  const handleUpdatePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPasswordError(null);
+
+    if (!isSupabaseConfigured()) {
+      setPasswordError('Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to change the password.');
+      return;
+    }
+
+    if (newPassword.length < 8) {
+      setPasswordError('Password must be at least 8 characters long.');
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setPasswordError('Passwords do not match.');
+      return;
+    }
+
+    setUpdatingPassword(true);
+    try {
+      const { error } = await authService.updatePassword(newPassword);
+      if (error) {
+        setPasswordError(error.message || 'Failed to update password.');
+        toast.error(error.message || 'Failed to update password.');
+      } else {
+        setNewPassword('');
+        setConfirmPassword('');
+        toast.success('CMS password updated successfully!');
+      }
+    } catch (err: any) {
+      const msg = err?.message || 'An unexpected error occurred while updating password.';
+      setPasswordError(msg);
+      toast.error(msg);
+    } finally {
+      setUpdatingPassword(false);
+    }
+  };
 
   useEffect(() => {
     setIsDirty(JSON.stringify(profile) !== initialSnapshot);
@@ -1336,6 +1387,116 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
             )}
             {saveState === 'idle' && (
               <span>SAVE PROFILE CHANGES</span>
+            )}
+          </button>
+        </div>
+      </form>
+
+      {/* CMS Security: Change Password */}
+      <form
+        onSubmit={handleUpdatePassword}
+        className="card-silver-beam bg-surface border border-border rounded-2xl p-6 sm:p-8 space-y-5 shadow-xl"
+      >
+        <div className="flex items-start gap-3 pb-4 border-b border-border/70">
+          <div className="w-10 h-10 rounded-xl bg-accent/15 border border-accent/30 flex items-center justify-center text-accent-light flex-shrink-0">
+            <Lock className="w-4 h-4" />
+          </div>
+          <div>
+            <h3 className="text-base sm:text-lg font-bold text-primary uppercase tracking-tight">
+              CMS Security &amp; Password
+            </h3>
+            <p className="text-xs font-mono text-primary-muted mt-0.5">
+              Update your admin login password directly without leaving the CMS.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <label
+              htmlFor="cms-new-password"
+              className="block text-xs font-mono font-medium text-primary-muted uppercase"
+            >
+              New Password
+            </label>
+            <div className="relative">
+              <input
+                id="cms-new-password"
+                type={showNewPassword ? 'text' : 'password'}
+                value={newPassword}
+                onChange={(e) => {
+                  setNewPassword(e.target.value);
+                  if (passwordError) setPasswordError(null);
+                }}
+                placeholder="Min. 8 characters"
+                autoComplete="new-password"
+                className="w-full px-3.5 py-2.5 pr-10 rounded-lg bg-surface-elevated border border-border focus:border-accent text-sm font-mono text-primary outline-none transition-colors"
+              />
+              <button
+                type="button"
+                onClick={() => setShowNewPassword((v) => !v)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-primary-dim hover:text-primary transition-colors"
+                aria-label={showNewPassword ? 'Hide new password' : 'Show new password'}
+              >
+                {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label
+              htmlFor="cms-confirm-password"
+              className="block text-xs font-mono font-medium text-primary-muted uppercase"
+            >
+              Confirm New Password
+            </label>
+            <div className="relative">
+              <input
+                id="cms-confirm-password"
+                type={showConfirmPassword ? 'text' : 'password'}
+                value={confirmPassword}
+                onChange={(e) => {
+                  setConfirmPassword(e.target.value);
+                  if (passwordError) setPasswordError(null);
+                }}
+                placeholder="Re-enter new password"
+                autoComplete="new-password"
+                className="w-full px-3.5 py-2.5 pr-10 rounded-lg bg-surface-elevated border border-border focus:border-accent text-sm font-mono text-primary outline-none transition-colors"
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword((v) => !v)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-primary-dim hover:text-primary transition-colors"
+                aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+              >
+                {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {passwordError && (
+          <p className="text-xs font-mono text-red-400 bg-red-950/40 border border-red-800/50 rounded-lg px-3 py-2">
+            {passwordError}
+          </p>
+        )}
+
+        <div className="flex justify-end pt-1">
+          <button
+            type="submit"
+            disabled={updatingPassword}
+            className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-accent hover:bg-accent-hover disabled:opacity-60 text-white font-semibold text-xs font-mono tracking-wider uppercase transition-all shadow-md"
+          >
+            {updatingPassword ? (
+              <>
+                <div className="w-3.5 h-3.5 rounded-full border-2 border-white border-t-transparent animate-spin" />
+                <span>UPDATING...</span>
+              </>
+            ) : (
+              <>
+                <Lock className="w-3.5 h-3.5" />
+                <span>UPDATE PASSWORD</span>
+              </>
             )}
           </button>
         </div>
